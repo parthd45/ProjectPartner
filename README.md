@@ -17,4 +17,8 @@ Date:- 21-11-2026
 Done with ERD Diagram and Database structure (diagrams)
 along with use case 
 
+Date:- 12-12-22026
+Done with ui design on figma evaluation also done 
+started ork on backend and improvement in ui
+
 More updates coming soon!
