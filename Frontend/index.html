@@ -3,268 +3,999 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProjectPartner</title>
+  <title>ProjectPartner — Great ideas deserve great teammates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header>
-    <nav aria-label="Primary navigation">
-      <a href="#top">ProjectPartner</a>
-      <ul>
-        <li><a href="#explore">Explore Projects</a></li>
-        <li><a href="#how-it-works">How It Works</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#about">About</a></li>
-      </ul>
-      <a href="#login">Log In</a>
-      <a href="#get-started">Get Started</a>
-    </nav>
+  <!-- 01 · Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="public-nav" aria-label="Primary navigation">
+        <a href="#top" class="brand-wordmark">
+          <img src="./assets/9f571c9a9c0ce7b1.svg" alt="ProjectPartner logo" width="32" height="32" />
+          <span>ProjectPartner</span>
+        </a>
+
+        <div class="nav-links" id="navLinks">
+          <a href="#explore" class="nav-link">Explore Projects</a>
+          <a href="#how-it-works" class="nav-link">How It Works</a>
+          <a href="#features" class="nav-link">Features</a>
+          <a href="#about" class="nav-link">About</a>
+        </div>
+
+        <div class="nav-actions">
+          <a href="#login" class="btn-ghost" data-demo-action="Log In">Log In</a>
+          <a href="#get-started" class="btn-primary" data-demo-action="Get Started">
+            <span>Get Started</span>
+            <img src="./assets/0fe55b7f8ce1b870.svg" alt="" width="16" height="16" />
+          </a>
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </nav>
+      <div class="nav-divider"></div>
+    </div>
   </header>
 
   <main id="top">
-    <section>
-      <p>The smarter way to build together.</p>
-      <h1>Great ideas deserve great teammates.</h1>
-      <p>
-        Find people with complementary skills, build your dream team, and turn your ideas into real projects — all in one collaborative workspace.
-      </p>
-      <p>
-        <a href="#get-started">Get Started</a>
-        <a href="#explore">Explore Projects</a>
-      </p>
-      <p>Browse public projects without an account.</p>
+    <!-- 02 · Hero -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-message">
+          <div class="eyebrow-pill">
+            <img src="./assets/4e1fdd137fefd807.svg" alt="" width="14" height="14" />
+            <span>The smarter way to build together.</span>
+          </div>
+
+          <h1 class="hero-title">
+            Great ideas deserve
+            <span class="hero-title-accent">great teammates.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Find people with complementary skills, build your dream team, and turn your ideas into real projects — all in one collaborative workspace.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#get-started" class="btn-primary" data-demo-action="Get Started">
+              <span>Get Started</span>
+              <img src="./assets/0fe55b7f8ce1b870.svg" alt="" width="16" height="16" />
+            </a>
+            <a href="#explore" class="btn-secondary">
+              <span>Explore Projects</span>
+              <img src="./assets/7f3874693784b7b0.svg" alt="" width="16" height="16" />
+            </a>
+          </div>
+
+          <div class="guest-note">
+            <img src="./assets/994fde7de471150d.svg" alt="" width="16" height="16" />
+            <span>Browse public projects without an account.</span>
+          </div>
+        </div>
+
+        <div class="hero-preview" aria-label="Product preview using demo data">
+          <img class="match-map-backdrop" src="./assets/1a11c4ae5f826842.svg" alt="" />
+
+          <div class="demo-preview-label">
+            <img src="./assets/434ceba76b423dd4.svg" alt="" width="6" height="6" />
+            <span>PRODUCT PREVIEW · DEMO DATA</span>
+          </div>
+
+          <div class="workspace-preview-card">
+            <div class="workspace-browser-toolbar">
+              <div class="browser-dots">
+                <img src="./assets/d7e18eb626f9c6ed.svg" alt="" width="6" height="6" />
+                <img src="./assets/9195fbd8d8c73318.svg" alt="" width="6" height="6" />
+                <img src="./assets/e089195d786dea5a.svg" alt="" width="6" height="6" />
+              </div>
+              <span class="workspace-toolbar-title">AI Resume Analyzer / Workspace</span>
+            </div>
+            <div class="card-divider"></div>
+
+            <div class="workspace-preview-body">
+              <div class="workspace-mini-sidebar" role="tablist" aria-label="Workspace preview sections">
+                <button type="button" class="mini-nav-item is-active" data-hero-tab="overview">
+                  <img src="./assets/c4add549848dca26.svg" alt="" width="12" height="12" />
+                  <span>Overview</span>
+                </button>
+                <button type="button" class="mini-nav-item" data-hero-tab="tasks">
+                  <img src="./assets/6252c9c297683784.svg" alt="" width="12" height="12" />
+                  <span>Tasks</span>
+                </button>
+                <button type="button" class="mini-nav-item" data-hero-tab="team">
+                  <img src="./assets/e71e7c4e353856b7.svg" alt="" width="12" height="12" />
+                  <span>Team</span>
+                </button>
+                <button type="button" class="mini-nav-item" data-hero-tab="resources">
+                  <img src="./assets/ea3034fc3f46f160.svg" alt="" width="12" height="12" />
+                  <span>Resources</span>
+                </button>
+              </div>
+
+              <div class="workspace-mini-content">
+                <div class="mini-project-header">
+                  <span class="mini-project-title">AI Resume Analyzer</span>
+                  <span class="chip chip-success">In progress</span>
+                </div>
+
+                <div class="mini-progress-box">
+                  <div class="mini-progress-top">
+                    <span class="mini-progress-label">Project progress</span>
+                    <span class="mini-progress-pct" id="heroProgressPct">67%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="heroProgressFill" style="width: 67.15%"></div>
+                  </div>
+                  <span class="mini-progress-sub" id="heroProgressSub">8 of 12 tasks complete</span>
+                </div>
+
+                <div class="mini-task-list" id="heroTaskList">
+                  <div class="mini-task-row">
+                    <div class="mini-task-name">
+                      <img src="./assets/fe4e6fae390f0ffe.svg" alt="" width="12" height="12" />
+                      <span>Define scoring rubric</span>
+                    </div>
+                    <span class="chip chip-success">Done</span>
+                  </div>
+                  <div class="mini-task-row">
+                    <div class="mini-task-name">
+                      <img src="./assets/6252c9c297683784.svg" alt="" width="12" height="12" />
+                      <span>Design results screen</span>
+                    </div>
+                    <span class="chip chip-tint">In progress</span>
+                  </div>
+                  <div class="mini-task-row">
+                    <div class="mini-task-name">
+                      <img src="./assets/6252c9c297683784.svg" alt="" width="12" height="12" />
+                      <span>Test the parsing pipeline</span>
+                    </div>
+                    <span class="chip chip-neutral">To do</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="floating-collab floating-maya">
+            <div class="collab-identity">
+              <img src="./assets/e712d55c47070ca4.png" alt="Maya Chen" width="32" height="32" />
+              <div>
+                <p class="collab-name">Maya Chen</p>
+                <p class="collab-role">Product Designer</p>
+              </div>
+            </div>
+            <div class="collab-chips">
+              <span class="chip chip-tint">UI/UX</span>
+              <span class="chip chip-neutral">Figma</span>
+              <span class="chip chip-success">96% match</span>
+            </div>
+          </div>
+
+          <div class="floating-collab floating-jordan">
+            <div class="collab-identity">
+              <img src="./assets/26f59bf4ae1ecf6e.png" alt="Jordan Ellis" width="32" height="32" />
+              <div>
+                <p class="collab-name">Jordan Ellis</p>
+                <p class="collab-role">Python Developer</p>
+              </div>
+            </div>
+            <div class="collab-chips">
+              <span class="chip chip-tint">Python</span>
+              <span class="chip chip-neutral">NLP</span>
+              <span class="chip chip-success">92% match</span>
+            </div>
+          </div>
+
+          <div class="floating-open-role">
+            <div class="open-role-eyebrow">
+              <img src="./assets/f07dbd81747cc2af.svg" alt="" width="15" height="15" />
+              <span>OPEN ROLE</span>
+            </div>
+            <p class="open-role-title">Frontend Collaborator</p>
+            <p class="open-role-meta">AI Resume Analyzer · Remote</p>
+          </div>
+
+          <div class="match-explanation">
+            <img src="./assets/0328775080b133a0.svg" alt="" width="12" height="12" />
+            <span>Matches use skills, interests and availability.</span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section id="explore">
-      <h2>Find your next project</h2>
-      <p>Explore public projects by skill or interest.</p>
-      <form role="search">
-        <label for="project-search">Search projects</label>
-        <input id="project-search" type="search" placeholder="Search projects, skills or opportunities..." />
-        <button type="submit">Search Projects</button>
-      </form>
-      <p>Popular:</p>
-      <ul>
-        <li><button type="button">Web Development</button></li>
-        <li><button type="button">AI &amp; ML</button></li>
-        <li><button type="button">UI/UX</button></li>
-        <li><button type="button">Data Science</button></li>
-        <li><button type="button">Mobile Development</button></li>
-        <li><button type="button">Creative</button></li>
-        <li><button type="button">Open Source</button></li>
-      </ul>
+    <!-- 03 · Project Search -->
+    <section class="search-section" id="explore">
+      <div class="container search-inner">
+        <div class="search-top-row">
+          <div class="search-heading">
+            <h2 class="heading-sm">Find your next project</h2>
+            <p class="body-muted">Explore public projects by skill or interest.</p>
+          </div>
+
+          <form class="project-search-field" id="projectSearchForm" role="search">
+            <div class="search-input-wrap">
+              <img src="./assets/8c3ebfcac8ce2184.svg" alt="" width="18" height="18" />
+              <input
+                type="search"
+                id="projectSearchInput"
+                class="search-input"
+                placeholder="Search projects, skills or opportunities..."
+                aria-label="Search projects, skills or opportunities"
+              />
+            </div>
+            <button type="submit" class="btn-primary btn-sm">
+              <span>Search Projects</span>
+              <img src="./assets/ca7ad18d21169fe9.svg" alt="" width="14" height="14" />
+            </button>
+          </form>
+        </div>
+
+        <div class="popular-categories" role="group" aria-label="Popular categories">
+          <span class="popular-label">POPULAR:</span>
+          <button type="button" class="filter-chip" data-filter="Web Development">Web Development</button>
+          <button type="button" class="filter-chip" data-filter="AI & ML">AI &amp; ML</button>
+          <button type="button" class="filter-chip" data-filter="UI/UX">UI/UX</button>
+          <button type="button" class="filter-chip" data-filter="Data Science">Data Science</button>
+          <button type="button" class="filter-chip" data-filter="Mobile Development">Mobile Development</button>
+          <button type="button" class="filter-chip" data-filter="Creative">Creative</button>
+          <button type="button" class="filter-chip" data-filter="Open Source">Open Source</button>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <p>CHOOSE YOUR PATH</p>
-      <h2>Two ways to build something great.</h2>
-      <p>Start with an idea of your own or bring your skills to a team that needs them.</p>
+    <!-- 04 · Two Ways to Build -->
+    <section class="paths-section">
+      <div class="container section-stack-md">
+        <div class="section-header-left">
+          <div class="section-eyebrow">
+            <img src="./assets/434ceba76b423dd4.svg" alt="" width="6" height="6" />
+            <span>CHOOSE YOUR PATH</span>
+          </div>
+          <h2 class="section-title">Two ways to build something great.</h2>
+          <p class="section-subtitle">Start with an idea of your own or bring your skills to a team that needs them.</p>
+        </div>
 
-      <article>
-        <p>PATH 01</p>
-        <h3>I Have a Project Idea</h3>
-        <p>Set the direction and find the people to help you ship it.</p>
-        <ul>
-          <li>Post your project</li>
-          <li>Define required skills</li>
-          <li>Find suitable collaborators</li>
-          <li>Build your team</li>
-        </ul>
-        <a href="#create-project">Create a Project</a>
-      </article>
+        <div class="paths-grid">
+          <article class="path-card path-card-tint">
+            <div class="path-card-top">
+              <div class="icon-badge icon-badge-white">
+                <img src="./assets/5f3e0ac40a8d7912.svg" alt="" width="22" height="22" />
+              </div>
+              <span class="path-number">PATH 01</span>
+            </div>
 
-      <article>
-        <p>PATH 02</p>
-        <h3>I Want to Join a Project</h3>
-        <p>Contribute where your strengths make a real difference.</p>
-        <ul>
-          <li>Discover exciting opportunities</li>
-          <li>Match with your skills</li>
-          <li>Connect with project owners</li>
-          <li>Build your portfolio</li>
-        </ul>
-        <a href="#featured">Find Projects</a>
-      </article>
+            <div class="path-copy">
+              <h3 class="heading-sm">I Have a Project Idea</h3>
+              <p class="body-muted">Set the direction and find the people to help you ship it.</p>
+            </div>
+
+            <ul class="path-steps">
+              <li><img src="./assets/9b49c823a34d2a41.svg" alt="" width="14" height="14" /><span>Post your project</span></li>
+              <li><img src="./assets/9b49c823a34d2a41.svg" alt="" width="14" height="14" /><span>Define required skills</span></li>
+              <li><img src="./assets/9b49c823a34d2a41.svg" alt="" width="14" height="14" /><span>Find suitable collaborators</span></li>
+              <li><img src="./assets/9b49c823a34d2a41.svg" alt="" width="14" height="14" /><span>Build your team</span></li>
+            </ul>
+
+            <a href="#create-project" class="btn-primary" data-demo-action="Create a Project">
+              <span>Create a Project</span>
+              <img src="./assets/0fe55b7f8ce1b870.svg" alt="" width="16" height="16" />
+            </a>
+          </article>
+
+          <article class="path-card path-card-white">
+            <div class="path-card-top">
+              <div class="icon-badge icon-badge-tint">
+                <img src="./assets/b1cec32ac7abce21.svg" alt="" width="22" height="22" />
+              </div>
+              <span class="path-number">PATH 02</span>
+            </div>
+
+            <div class="path-copy">
+              <h3 class="heading-sm">I Want to Join a Project</h3>
+              <p class="body-muted">Contribute where your strengths make a real difference.</p>
+            </div>
+
+            <ul class="path-steps">
+              <li><img src="./assets/9b49c823a34d2a41.svg" alt="" width="14" height="14" /><span>Discover exciting opportunities</span></li>
+              <li><img src="./assets/9b49c823a34d2a41.svg" alt="" width="14" height="14" /><span>Match with your skills</span></li>
+              <li><img src="./assets/9b49c823a34d2a41.svg" alt="" width="14" height="14" /><span>Connect with project owners</span></li>
+              <li><img src="./assets/9b49c823a34d2a41.svg" alt="" width="14" height="14" /><span>Build your portfolio</span></li>
+            </ul>
+
+            <a href="#featured" class="btn-secondary">
+              <span>Find Projects</span>
+              <img src="./assets/7f3874693784b7b0.svg" alt="" width="16" height="16" />
+            </a>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section id="featured">
-      <p>OPEN FOR COLLABORATION</p>
-      <h2>Find a project worth building.</h2>
-      <p>Explore open roles on these sample projects.</p>
-      <p><a href="#explore">Explore all projects</a></p>
+    <!-- 05 · Featured Projects -->
+    <section class="featured-section" id="featured">
+      <div class="container section-stack-md">
+        <div class="featured-header">
+          <div class="section-header-left">
+            <div class="section-eyebrow">
+              <img src="./assets/434ceba76b423dd4.svg" alt="" width="6" height="6" />
+              <span>OPEN FOR COLLABORATION</span>
+            </div>
+            <h2 class="section-title featured-title">Find a project worth building.</h2>
+            <p class="section-subtitle">Explore open roles on these sample projects.</p>
+          </div>
 
-      <article>
-        <p>AI &amp; ML · Recruiting</p>
-        <h3>AI Resume Analyzer</h3>
-        <p>Help build a tool that gives jobseekers useful, actionable résumé feedback.</p>
-        <p>Skills: Python, NLP, UI/UX</p>
-        <p>Available roles: Frontend · Product Designer</p>
-        <p>Looking for 2 collaborators</p>
-        <a href="#project-ai-resume">View Project</a>
-      </article>
+          <a href="#explore" class="btn-secondary" id="resetFilterBtn">
+            <span>Explore all projects</span>
+            <img src="./assets/7f3874693784b7b0.svg" alt="" width="16" height="16" />
+          </a>
+        </div>
 
-      <article>
-        <p>Web Development · Recruiting</p>
-        <h3>Smart Campus Management</h3>
-        <p>Centralize campus bookings, events and student services in one accessible app.</p>
-        <p>Skills: JavaScript, Node.js, PostgreSQL</p>
-        <p>Available roles: Frontend · Backend · QA</p>
-        <p>Looking for 3 collaborators</p>
-        <a href="#project-smart-campus">View Project</a>
-      </article>
+        <p class="filter-status-note" id="filterStatusNote" hidden></p>
 
-      <article>
-        <p>Open Source · In progress</p>
-        <h3>Open Source Finance Tracker</h3>
-        <p>Make personal finance easier with an open-source budget and spending tracker.</p>
-        <p>Skills: JavaScript, UI/UX, Data Analytics</p>
-        <p>Available roles: Frontend · Data Analyst</p>
-        <p>Looking for 2 collaborators</p>
-        <a href="#project-finance-tracker">View Project</a>
-      </article>
+        <div class="featured-grid" id="featuredGrid">
+          <article class="project-card" data-category="AI & ML" data-skills="Python NLP UI/UX Frontend Product Designer">
+            <div class="project-card-top">
+              <div class="icon-badge icon-badge-tint">
+                <img src="./assets/a2ec5bad6f132451.svg" alt="" width="21" height="21" />
+              </div>
+              <span class="chip chip-success-md">Recruiting</span>
+            </div>
+
+            <div class="project-summary">
+              <span class="project-category">AI &amp; ML</span>
+              <h3 class="project-title">AI Resume Analyzer</h3>
+              <p class="project-desc">Help build a tool that gives jobseekers useful, actionable résumé feedback.</p>
+            </div>
+
+            <div class="skill-tags">
+              <span class="skill-chip">Python</span>
+              <span class="skill-chip">NLP</span>
+              <span class="skill-chip">UI/UX</span>
+            </div>
+
+            <div class="available-roles">
+              <span class="roles-label">AVAILABLE ROLES</span>
+              <p class="roles-list">Frontend · Product Designer</p>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <div class="team-row">
+              <div class="avatar-stack">
+                <img src="./assets/ca6f3befd3e8019a.png" alt="Team member 1" width="28" height="28" />
+                <img src="./assets/d9cbdbf350054adf.png" alt="Team member 2" width="28" height="28" />
+                <img src="./assets/7136044f8c0efd6c.png" alt="Team member 3" width="28" height="28" />
+              </div>
+              <span class="collab-count">Looking for 2 collaborators</span>
+            </div>
+
+            <a href="#project-ai-resume" class="btn-card-action" data-demo-action="View AI Resume Analyzer">
+              <span>View Project</span>
+              <img src="./assets/df7ed85ca81b7d37.svg" alt="" width="14" height="14" />
+            </a>
+          </article>
+
+          <article class="project-card" data-category="Web Development" data-skills="JavaScript Node.js PostgreSQL Frontend Backend QA">
+            <div class="project-card-top">
+              <div class="icon-badge icon-badge-indigo">
+                <img src="./assets/b6b45b020cd39b0d.svg" alt="" width="21" height="21" />
+              </div>
+              <span class="chip chip-success-md">Recruiting</span>
+            </div>
+
+            <div class="project-summary">
+              <span class="project-category">Web Development</span>
+              <h3 class="project-title">Smart Campus Management</h3>
+              <p class="project-desc">Centralize campus bookings, events and student services in one accessible app.</p>
+            </div>
+
+            <div class="skill-tags">
+              <span class="skill-chip">JavaScript</span>
+              <span class="skill-chip">Node.js</span>
+              <span class="skill-chip">PostgreSQL</span>
+            </div>
+
+            <div class="available-roles">
+              <span class="roles-label">AVAILABLE ROLES</span>
+              <p class="roles-list">Frontend · Backend · QA</p>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <div class="team-row">
+              <div class="avatar-stack">
+                <img src="./assets/8fdbd6502732df16.png" alt="Team member 1" width="28" height="28" />
+                <img src="./assets/7136044f8c0efd6c.png" alt="Team member 2" width="28" height="28" />
+                <img src="./assets/d9cbdbf350054adf.png" alt="Team member 3" width="28" height="28" />
+              </div>
+              <span class="collab-count">Looking for 3 collaborators</span>
+            </div>
+
+            <a href="#project-smart-campus" class="btn-card-action" data-demo-action="View Smart Campus Management">
+              <span>View Project</span>
+              <img src="./assets/df7ed85ca81b7d37.svg" alt="" width="14" height="14" />
+            </a>
+          </article>
+
+          <article class="project-card" data-category="Open Source" data-skills="JavaScript UI/UX Data Analytics Data Science Frontend Data Analyst">
+            <div class="project-card-top">
+              <div class="icon-badge icon-badge-mint">
+                <img src="./assets/81eac549336502e1.svg" alt="" width="21" height="21" />
+              </div>
+              <span class="chip chip-success-md">In progress</span>
+            </div>
+
+            <div class="project-summary">
+              <span class="project-category">Open Source</span>
+              <h3 class="project-title">Open Source Finance Tracker</h3>
+              <p class="project-desc">Make personal finance easier with an open-source budget and spending tracker.</p>
+            </div>
+
+            <div class="skill-tags">
+              <span class="skill-chip">JavaScript</span>
+              <span class="skill-chip">UI/UX</span>
+              <span class="skill-chip">Data Analytics</span>
+            </div>
+
+            <div class="available-roles">
+              <span class="roles-label">AVAILABLE ROLES</span>
+              <p class="roles-list">Frontend · Data Analyst</p>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <div class="team-row">
+              <div class="avatar-stack">
+                <img src="./assets/d9cbdbf350054adf.png" alt="Team member 1" width="28" height="28" />
+                <img src="./assets/ca6f3befd3e8019a.png" alt="Team member 2" width="28" height="28" />
+                <img src="./assets/8fdbd6502732df16.png" alt="Team member 3" width="28" height="28" />
+              </div>
+              <span class="collab-count">Looking for 2 collaborators</span>
+            </div>
+
+            <a href="#project-finance-tracker" class="btn-card-action" data-demo-action="View Open Source Finance Tracker">
+              <span>View Project</span>
+              <img src="./assets/df7ed85ca81b7d37.svg" alt="" width="14" height="14" />
+            </a>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section id="how-it-works">
-      <p>HOW IT WORKS</p>
-      <h2>From first hello to finished project.</h2>
-      <p>A clear path from finding the right people to shipping something together.</p>
-      <ol>
-        <li>
-          <h3>Create your profile</h3>
-          <p>Show your skills and availability.</p>
-        </li>
-        <li>
-          <h3>Discover suitable projects</h3>
-          <p>Explore ideas and find open roles.</p>
-        </li>
-        <li>
-          <h3>Match with collaborators</h3>
-          <p>See what makes someone a fit.</p>
-        </li>
-        <li>
-          <h3>Build your team</h3>
-          <p>Agree on roles and start together.</p>
-        </li>
-        <li>
-          <h3>Collaborate and complete</h3>
-          <p>Track progress, ship and review.</p>
-        </li>
-      </ol>
+    <!-- 06 · How It Works -->
+    <section class="how-section" id="how-it-works">
+      <div class="container section-stack-lg">
+        <div class="section-header-center">
+          <div class="section-eyebrow">
+            <img src="./assets/434ceba76b423dd4.svg" alt="" width="6" height="6" />
+            <span>HOW IT WORKS</span>
+          </div>
+          <h2 class="section-title">From first hello to finished project.</h2>
+          <p class="section-subtitle">A clear path from finding the right people to shipping something together.</p>
+        </div>
+
+        <div class="workflow-grid">
+          <article class="workflow-card">
+            <div class="workflow-card-top">
+              <div class="icon-badge-sm">
+                <img src="./assets/11ee0620559543d7.svg" alt="" width="18" height="18" />
+              </div>
+              <span class="step-marker">01 &nbsp;→</span>
+            </div>
+            <h3 class="workflow-title">Create your profile</h3>
+            <p class="workflow-desc">Show your skills and availability.</p>
+          </article>
+
+          <article class="workflow-card">
+            <div class="workflow-card-top">
+              <div class="icon-badge-sm">
+                <img src="./assets/ab48596b375e3698.svg" alt="" width="18" height="18" />
+              </div>
+              <span class="step-marker">02 &nbsp;→</span>
+            </div>
+            <h3 class="workflow-title">Discover suitable projects</h3>
+            <p class="workflow-desc">Explore ideas and find open roles.</p>
+          </article>
+
+          <article class="workflow-card">
+            <div class="workflow-card-top">
+              <div class="icon-badge-sm">
+                <img src="./assets/9e3166a7d330c143.svg" alt="" width="18" height="18" />
+              </div>
+              <span class="step-marker">03 &nbsp;→</span>
+            </div>
+            <h3 class="workflow-title">Match with collaborators</h3>
+            <p class="workflow-desc">See what makes someone a fit.</p>
+          </article>
+
+          <article class="workflow-card">
+            <div class="workflow-card-top">
+              <div class="icon-badge-sm">
+                <img src="./assets/1c4bd816a3e1f7f6.svg" alt="" width="18" height="18" />
+              </div>
+              <span class="step-marker">04 &nbsp;→</span>
+            </div>
+            <h3 class="workflow-title">Build your team</h3>
+            <p class="workflow-desc">Agree on roles and start together.</p>
+          </article>
+
+          <article class="workflow-card">
+            <div class="workflow-card-top">
+              <div class="icon-badge-sm">
+                <img src="./assets/4d087745dd22e59d.svg" alt="" width="18" height="18" />
+              </div>
+              <span class="step-marker">05</span>
+            </div>
+            <h3 class="workflow-title">Collaborate and complete</h3>
+            <p class="workflow-desc">Track progress, ship and review.</p>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section id="features">
-      <p>A WORKSPACE FOR THE WHOLE TEAM</p>
-      <h2>Everything you need to build together.</h2>
-      <p>Find the right people, organize the work, and make progress everyone can see.</p>
+    <!-- 07 · Platform Features -->
+    <section class="features-section" id="features">
+      <div class="container section-stack-md">
+        <div class="section-header-left">
+          <div class="section-eyebrow">
+            <img src="./assets/434ceba76b423dd4.svg" alt="" width="6" height="6" />
+            <span>A WORKSPACE FOR THE WHOLE TEAM</span>
+          </div>
+          <h2 class="section-title">Everything you need to build together.</h2>
+          <p class="section-subtitle">Find the right people, organize the work, and make progress everyone can see.</p>
+        </div>
 
-      <article>
-        <h3>Skill-based matching</h3>
-        <p>See which skills, interests and availability make someone a good fit.</p>
-      </article>
+        <div class="feature-highlights-grid">
+          <article class="highlight-card highlight-card-tint">
+            <div class="icon-badge-md">
+              <img src="./assets/ef3b602595ec7e8a.svg" alt="" width="20" height="20" />
+            </div>
+            <h3 class="highlight-title">Skill-based matching</h3>
+            <p class="body-muted">See which skills, interests and availability make someone a good fit.</p>
+            <div class="embedded-preview">
+              <div class="embedded-row">
+                <span class="embedded-strong">Frontend collaborator</span>
+                <span class="chip chip-success">96% match</span>
+              </div>
+              <div class="embedded-chips">
+                <span class="chip chip-tint">UI/UX</span>
+                <span class="chip chip-tint">Figma</span>
+                <span class="chip chip-tint">Remote</span>
+              </div>
+            </div>
+          </article>
 
-      <article>
-        <h3>Shared project workspace</h3>
-        <p>Keep the team, decisions and day-to-day work together.</p>
-      </article>
+          <article class="highlight-card highlight-card-muted">
+            <div class="icon-badge-md">
+              <img src="./assets/5718a52a97dd637f.svg" alt="" width="20" height="20" />
+            </div>
+            <h3 class="highlight-title">Shared project workspace</h3>
+            <p class="body-muted">Keep the team, decisions and day-to-day work together.</p>
+            <div class="embedded-preview">
+              <div class="embedded-row">
+                <span class="embedded-icon-label">
+                  <img src="./assets/a86ce3e9832c21b4.svg" alt="" width="13" height="13" />
+                  <span>Project brief</span>
+                </span>
+                <span class="embedded-meta">Updated today</span>
+              </div>
+              <div class="embedded-row">
+                <span class="embedded-icon-label">
+                  <img src="./assets/928cc022d9527567.svg" alt="" width="13" height="13" />
+                  <span>Team discussion</span>
+                </span>
+                <span class="embedded-meta">2 replies</span>
+              </div>
+            </div>
+          </article>
 
-      <article>
-        <h3>Task and milestone management</h3>
-        <p>Give every task an owner and every milestone a clear finish line.</p>
-      </article>
+          <article class="highlight-card highlight-card-muted">
+            <div class="icon-badge-md">
+              <img src="./assets/b16b23873b2d5791.svg" alt="" width="20" height="20" />
+            </div>
+            <h3 class="highlight-title">Task and milestone management</h3>
+            <p class="body-muted">Give every task an owner and every milestone a clear finish line.</p>
+            <div class="embedded-preview">
+              <div class="embedded-row">
+                <span class="embedded-strong">Beta release</span>
+                <span class="embedded-accent">6 / 8 tasks</span>
+              </div>
+              <div class="progress-track progress-track-md">
+                <div class="progress-fill" style="width: 75%"></div>
+              </div>
+            </div>
+          </article>
+        </div>
 
-      <ul>
-        <li>
-          <h3>Professional profiles and portfolios</h3>
-          <p>Share your work, strengths and experience.</p>
-        </li>
-        <li>
-          <h3>Project discovery</h3>
-          <p>Filter real opportunities by category, role or skill.</p>
-        </li>
-        <li>
-          <h3>Smart team formation</h3>
-          <p>Manage roles, requests and invitations in one place.</p>
-        </li>
-        <li>
-          <h3>File and resource sharing</h3>
-          <p>Give everyone one place to find key files and links.</p>
-        </li>
-        <li>
-          <h3>Progress and contribution analytics</h3>
-          <p>Track task completion, deadlines and team activity.</p>
-        </li>
-        <li>
-          <h3>Peer reviews and reputation</h3>
-          <p>Build credibility through feedback after projects end.</p>
-        </li>
-      </ul>
+        <div class="more-features-grid">
+          <article class="compact-feature-card">
+            <div class="compact-feature-head">
+              <img src="./assets/11ee0620559543d7.svg" alt="" width="18" height="18" />
+              <h3>Professional profiles and portfolios</h3>
+            </div>
+            <p>Share your work, strengths and experience.</p>
+          </article>
+
+          <article class="compact-feature-card">
+            <div class="compact-feature-head">
+              <img src="./assets/ab48596b375e3698.svg" alt="" width="18" height="18" />
+              <h3>Project discovery</h3>
+            </div>
+            <p>Filter real opportunities by category, role or skill.</p>
+          </article>
+
+          <article class="compact-feature-card">
+            <div class="compact-feature-head">
+              <img src="./assets/1c4bd816a3e1f7f6.svg" alt="" width="18" height="18" />
+              <h3>Smart team formation</h3>
+            </div>
+            <p>Manage roles, requests and invitations in one place.</p>
+          </article>
+
+          <article class="compact-feature-card">
+            <div class="compact-feature-head">
+              <img src="./assets/58a7ea6e693d3da6.svg" alt="" width="18" height="18" />
+              <h3>File and resource sharing</h3>
+            </div>
+            <p>Give everyone one place to find key files and links.</p>
+          </article>
+
+          <article class="compact-feature-card">
+            <div class="compact-feature-head">
+              <img src="./assets/4c98d50f3f279774.svg" alt="" width="18" height="18" />
+              <h3>Progress and contribution analytics</h3>
+            </div>
+            <p>Track task completion, deadlines and team activity.</p>
+          </article>
+
+          <article class="compact-feature-card">
+            <div class="compact-feature-head">
+              <img src="./assets/44829a6050bddb7a.svg" alt="" width="18" height="18" />
+              <h3>Peer reviews and reputation</h3>
+            </div>
+            <p>Build credibility through feedback after projects end.</p>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <p>THE PRODUCT IN ACTION</p>
-      <h2>One place to see what matters.</h2>
-      <p>Your personal dashboard connects active work with new opportunities.</p>
+    <!-- 08 · Dashboard Showcase -->
+    <section class="showcase-section">
+      <div class="container showcase-stack">
+        <div class="section-header-center">
+          <div class="section-eyebrow section-eyebrow-light">
+            <img src="./assets/4efa47e29abe6f46.svg" alt="" width="6" height="6" />
+            <span>THE PRODUCT IN ACTION</span>
+          </div>
+          <h2 class="section-title text-white">One place to see what matters.</h2>
+          <p class="section-subtitle text-lavender-muted">Your personal dashboard connects active work with new opportunities.</p>
+        </div>
+
+        <div class="browser-window">
+          <div class="browser-address-bar">
+            <img src="./assets/351220634bb66433.svg" alt="" width="33" height="7" />
+            <div class="browser-url-pill">
+              <img src="./assets/ebc5dc4cc8b8bc26.svg" alt="" width="11" height="11" />
+              <span>app.projectpartner.example / overview</span>
+            </div>
+            <span class="chip chip-tint">DEMO DATA</span>
+          </div>
+
+          <div class="dashboard-surface">
+            <aside class="dash-sidebar" aria-label="Dashboard preview navigation">
+              <div class="dash-wordmark">
+                <img src="./assets/9f571c9a9c0ce7b1.svg" alt="" width="32" height="32" />
+                <span>ProjectPartner</span>
+              </div>
+
+              <div class="dash-nav-group">
+                <span class="dash-nav-label">WORKSPACE</span>
+                <button type="button" class="dash-nav-item is-active" data-dash-nav="Overview">
+                  <img src="./assets/57e77085c3866ee5.svg" alt="" width="13" height="13" />
+                  <span>Overview</span>
+                </button>
+                <button type="button" class="dash-nav-item" data-dash-nav="Explore Projects">
+                  <img src="./assets/3bcf2bf1851990c9.svg" alt="" width="13" height="13" />
+                  <span>Explore Projects</span>
+                </button>
+                <button type="button" class="dash-nav-item" data-dash-nav="My Projects">
+                  <img src="./assets/4ee53e0afe376be9.svg" alt="" width="13" height="13" />
+                  <span>My Projects</span>
+                </button>
+                <button type="button" class="dash-nav-item" data-dash-nav="Find Collaborators">
+                  <img src="./assets/b08272c432de6bed.svg" alt="" width="13" height="13" />
+                  <span>Find Collaborators</span>
+                </button>
+                <button type="button" class="dash-nav-item" data-dash-nav="Recommendations">
+                  <img src="./assets/0f093b8beefaddc3.svg" alt="" width="13" height="13" />
+                  <span>Recommendations</span>
+                </button>
+              </div>
+
+              <div class="dash-nav-group">
+                <span class="dash-nav-label">PERSONAL</span>
+                <button type="button" class="dash-nav-item" data-dash-nav="My Tasks">
+                  <img src="./assets/6b4088b62abdbeaa.svg" alt="" width="13" height="13" />
+                  <span>My Tasks</span>
+                </button>
+                <button type="button" class="dash-nav-item" data-dash-nav="Requests & Invitations">
+                  <img src="./assets/c698740a58291d9f.svg" alt="" width="13" height="13" />
+                  <span>Requests &amp; Invitations</span>
+                </button>
+                <button type="button" class="dash-nav-item" data-dash-nav="Saved Projects">
+                  <img src="./assets/ee4e43c5758c2e78.svg" alt="" width="13" height="13" />
+                  <span>Saved Projects</span>
+                </button>
+              </div>
+            </aside>
+
+            <div class="dash-main">
+              <div class="dash-greeting-row">
+                <div>
+                  <h3 class="dash-greeting-title">Good morning, Alex!</h3>
+                  <p class="dash-greeting-sub">Here’s what’s happening with your projects today.</p>
+                </div>
+                <button type="button" class="btn-primary btn-sm" data-demo-action="Create Project">
+                  <span>Create Project</span>
+                  <img src="./assets/931afbe1f5c6fc4e.svg" alt="" width="14" height="14" />
+                </button>
+              </div>
+
+              <div class="dash-metrics-grid">
+                <div class="dash-metric-card">
+                  <div class="dash-metric-label">
+                    <img src="./assets/dedea0f3de219b36.svg" alt="" width="12" height="12" />
+                    <span>Active projects</span>
+                  </div>
+                  <p class="dash-metric-value">4</p>
+                </div>
+                <div class="dash-metric-card">
+                  <div class="dash-metric-label">
+                    <img src="./assets/a073c639cbd3fb4b.svg" alt="" width="12" height="12" />
+                    <span>Tasks completed</span>
+                  </div>
+                  <p class="dash-metric-value">18/24</p>
+                </div>
+                <div class="dash-metric-card">
+                  <div class="dash-metric-label">
+                    <img src="./assets/b766c828a5f02fea.svg" alt="" width="12" height="12" />
+                    <span>Pending requests</span>
+                  </div>
+                  <p class="dash-metric-value">3</p>
+                </div>
+                <div class="dash-metric-card">
+                  <div class="dash-metric-label">
+                    <img src="./assets/eb7a65a1a4fc39c0.svg" alt="" width="12" height="12" />
+                    <span>Upcoming deadlines</span>
+                  </div>
+                  <p class="dash-metric-value">2</p>
+                </div>
+              </div>
+
+              <div class="dash-content-grid">
+                <div class="dash-col-left">
+                  <div class="dash-panel">
+                    <h4 class="dash-panel-title">Active projects</h4>
+
+                    <div class="dash-project-row">
+                      <div class="dash-project-name">
+                        <span class="dash-mini-badge"><img src="./assets/3601dd043db74df2.svg" alt="" width="12" height="12" /></span>
+                        <span>AI Resume Analyzer</span>
+                      </div>
+                      <div class="dash-project-progress">
+                        <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 67%"></div></div>
+                        <span>8 / 12 tasks</span>
+                      </div>
+                    </div>
+
+                    <div class="dash-project-row">
+                      <div class="dash-project-name">
+                        <span class="dash-mini-badge"><img src="./assets/e48744dc5660df07.svg" alt="" width="12" height="12" /></span>
+                        <span>Smart Campus Management</span>
+                      </div>
+                      <div class="dash-project-progress">
+                        <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 75%"></div></div>
+                        <span>3 / 4 tasks</span>
+                      </div>
+                    </div>
+
+                    <div class="dash-project-row">
+                      <div class="dash-project-name">
+                        <span class="dash-mini-badge"><img src="./assets/6139d505bbe9a701.svg" alt="" width="12" height="12" /></span>
+                        <span>Open Source Finance Tracker</span>
+                      </div>
+                      <div class="dash-project-progress">
+                        <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 80%"></div></div>
+                        <span>4 / 5 tasks</span>
+                      </div>
+                    </div>
+
+                    <div class="dash-project-row">
+                      <div class="dash-project-name">
+                        <span class="dash-mini-badge"><img src="./assets/8d7ed65836efe55f.svg" alt="" width="12" height="12" /></span>
+                        <span>Studio Toolkit</span>
+                      </div>
+                      <div class="dash-project-progress">
+                        <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 100%"></div></div>
+                        <span>3 / 3 tasks</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="dash-panel">
+                    <div class="dash-panel-head">
+                      <h4 class="dash-panel-title-sm">Task progress</h4>
+                      <span class="dash-accent-sm">75% complete</span>
+                    </div>
+                    <div class="segmented-bar">
+                      <div class="seg-done" style="flex: 18"></div>
+                      <div class="seg-progress" style="flex: 4"></div>
+                      <div class="seg-todo" style="flex: 2"></div>
+                    </div>
+                    <p class="dash-caption">18 done &nbsp;·&nbsp; 4 in progress &nbsp;·&nbsp; 2 to do</p>
+                  </div>
+                </div>
+
+                <div class="dash-col-right">
+                  <div class="dash-panel">
+                    <h4 class="dash-panel-title-sm">Upcoming deadlines</h4>
+                    <div class="deadline-row">
+                      <span class="chip chip-tint">SEP 03</span>
+                      <span class="deadline-name">Design results screen</span>
+                    </div>
+                    <div class="deadline-row">
+                      <span class="chip chip-tint">SEP 08</span>
+                      <span class="deadline-name">Campus booking prototype</span>
+                    </div>
+                  </div>
+
+                  <div class="dash-panel">
+                    <h4 class="dash-panel-title-sm">Recommended project</h4>
+                    <div class="dash-panel-head">
+                      <span class="dash-item-strong">Community Climate Map</span>
+                      <span class="chip chip-success">89% match</span>
+                    </div>
+                    <p class="dash-caption">Based on UI/UX, civic tech and availability.</p>
+                  </div>
+
+                  <div class="dash-panel">
+                    <h4 class="dash-panel-title-sm">Collaborator suggestion</h4>
+                    <div class="collab-suggestion-row">
+                      <img src="./assets/b35dcee30420120f.png" alt="Jordan Ellis" width="24" height="24" />
+                      <span class="dash-item-strong">Jordan Ellis · Python Developer</span>
+                      <span class="chip chip-tint">92% match</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section id="about">
-      <p>WHO IT’S FOR</p>
-      <h2>Built for people who love building.</h2>
-      <p>Whatever you’re working on, find collaborators who share your curiosity.</p>
-      <ul>
-        <li>Students</li>
-        <li>Developers</li>
-        <li>Designers</li>
-        <li>Creators</li>
-        <li>Startup founders</li>
-        <li>Open-source contributors</li>
-      </ul>
+    <!-- 09 · Audience -->
+    <section class="audience-section" id="about">
+      <div class="container audience-stack">
+        <div class="section-header-center">
+          <div class="section-eyebrow">
+            <img src="./assets/434ceba76b423dd4.svg" alt="" width="6" height="6" />
+            <span>WHO IT’S FOR</span>
+          </div>
+          <h2 class="section-title">Built for people who love building.</h2>
+          <p class="section-subtitle">Whatever you’re working on, find collaborators who share your curiosity.</p>
+        </div>
+
+        <div class="audience-grid">
+          <article class="audience-card">
+            <div class="audience-badge"><img src="./assets/6ee31eba947a13ac.svg" alt="" width="19" height="19" /></div>
+            <p>Students</p>
+          </article>
+          <article class="audience-card">
+            <div class="audience-badge"><img src="./assets/6202fdaabc0d5767.svg" alt="" width="19" height="19" /></div>
+            <p>Developers</p>
+          </article>
+          <article class="audience-card">
+            <div class="audience-badge"><img src="./assets/118464c994dfafae.svg" alt="" width="19" height="19" /></div>
+            <p>Designers</p>
+          </article>
+          <article class="audience-card">
+            <div class="audience-badge"><img src="./assets/95501e941ade8b1e.svg" alt="" width="19" height="19" /></div>
+            <p>Creators</p>
+          </article>
+          <article class="audience-card">
+            <div class="audience-badge"><img src="./assets/7dabf96fdd74877a.svg" alt="" width="19" height="19" /></div>
+            <p>Startup founders</p>
+          </article>
+          <article class="audience-card">
+            <div class="audience-badge"><img src="./assets/127ae87363cdfa7d.svg" alt="" width="19" height="19" /></div>
+            <p class="audience-label-sm">Open-source contributors</p>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <p>READY WHEN YOU ARE</p>
-      <h2>Your next great project starts with the right people.</h2>
-      <p>Bring your ideas, find your people, and build something meaningful together.</p>
-      <p><a href="#get-started">Start Building</a></p>
+    <!-- 10 · Final Call to Action -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-callout">
+          <div class="cta-message">
+            <div class="section-eyebrow">
+              <img src="./assets/434ceba76b423dd4.svg" alt="" width="6" height="6" />
+              <span>READY WHEN YOU ARE</span>
+            </div>
+            <h2 class="cta-title">
+              Your next great project starts<br />with the right people.
+            </h2>
+            <p class="cta-subtitle">
+              Bring your ideas, find your people, and build something meaningful together.
+            </p>
+          </div>
+
+          <a href="#get-started" class="btn-primary" data-demo-action="Start Building">
+            <span>Start Building</span>
+            <img src="./assets/0fe55b7f8ce1b870.svg" alt="" width="16" height="16" />
+          </a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer>
-    <section>
-      <h2>ProjectPartner</h2>
-      <p>A shared workspace for finding your team and building something together.</p>
-      <ul>
-        <li><a href="#github">GitHub</a></li>
-        <li><a href="#linkedin">LinkedIn</a></li>
-      </ul>
-    </section>
+  <!-- 11 · Footer -->
+  <footer class="site-footer">
+    <div class="container footer-stack">
+      <div class="footer-directory">
+        <div class="footer-identity">
+          <a href="#top" class="brand-wordmark brand-wordmark-dark">
+            <img src="./assets/08893a190979928c.svg" alt="ProjectPartner logo" width="32" height="32" />
+            <span>ProjectPartner</span>
+          </a>
+          <p class="footer-tagline">A shared workspace for finding your team and building something together.</p>
+          <div class="footer-socials">
+            <a href="#github" class="social-btn" aria-label="GitHub" data-demo-action="GitHub">
+              <img src="./assets/879179073639f45b.svg" alt="" width="16" height="16" />
+            </a>
+            <a href="#linkedin" class="social-btn" aria-label="LinkedIn" data-demo-action="LinkedIn">
+              <img src="./assets/e0f2c3d5bf9049d9.svg" alt="" width="16" height="16" />
+            </a>
+          </div>
+        </div>
 
-    <section>
-      <h3>Product</h3>
-      <ul>
-        <li><a href="#explore">Explore Projects</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#how-it-works">How It Works</a></li>
-      </ul>
-    </section>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#explore">Explore Projects</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+        </div>
 
-    <section>
-      <h3>Company</h3>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#support">Help and Support</a></li>
-      </ul>
-    </section>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#about">About</a>
+          <a href="#support" data-demo-action="Help and Support">Help and Support</a>
+        </div>
 
-    <section>
-      <h3>Legal</h3>
-      <ul>
-        <li><a href="#privacy">Privacy Policy</a></li>
-        <li><a href="#terms">Terms and Conditions</a></li>
-      </ul>
-    </section>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#privacy" data-demo-action="Privacy Policy">Privacy Policy</a>
+          <a href="#terms" data-demo-action="Terms and Conditions">Terms and Conditions</a>
+        </div>
+      </div>
 
-    <p>© 2026 ProjectPartner</p>
-    <p>Project previews and match scores use demo data.</p>
+      <div class="footer-divider"></div>
+
+      <div class="footer-bottom">
+        <span>© 2026 ProjectPartner</span>
+        <span>Project previews and match scores use demo data.</span>
+      </div>
+    </div>
   </footer>
+
+  <div class="demo-toast" id="demoToast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
 </body>
 </html>
