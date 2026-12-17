@@ -1,0 +1,207 @@
+/* Basic ProjectPartner stylesheet — Step 2 */
+
+:root {
+  --color-brand: #635bff;
+  --color-hover: #5145e5;
+  --color-page: #f8fafc;
+  --color-card: #ffffff;
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-tint: #f0eeff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-card);
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Header & Navigation */
+header {
+  background-color: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+  padding: 16px 24px;
+}
+
+nav {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+nav > a:first-child {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+nav ul a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+nav ul a:hover {
+  color: var(--color-text);
+}
+
+nav > a:last-child {
+  background-color: var(--color-hover);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Main Sections */
+main section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+main section:nth-child(odd) {
+  background-color: var(--color-page);
+}
+
+h1 {
+  font-size: 48px;
+  line-height: 1.12;
+  margin: 12px 0 16px;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 8px 0 12px;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--color-text-secondary);
+}
+
+/* Cards & Lists */
+article {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+ul,
+ol {
+  padding-left: 20px;
+  margin: 12px 0;
+}
+
+li {
+  margin-bottom: 8px;
+}
+
+/* Form & Buttons */
+form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input[type="search"] {
+  flex: 1;
+  min-width: 240px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+button[type="submit"] {
+  background-color: var(--color-hover);
+  border-color: var(--color-hover);
+  color: #ffffff;
+  padding: 10px 16px;
+}
+
+/* Footer */
+footer {
+  background-color: var(--color-text);
+  color: #ffffff;
+  padding: 40px 24px;
+}
+
+footer section,
+footer > p {
+  max-width: 1200px;
+  margin: 0 auto 20px;
+}
+
+footer h2,
+footer h3 {
+  color: #ffffff;
+}
+
+footer p,
+footer a {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+footer ul {
+  list-style: none;
+  padding: 0;
+}
