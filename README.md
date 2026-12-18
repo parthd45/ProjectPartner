@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="./Frontend/assets/9f571c9a9c0ce7b1.svg" width="68" height="68" alt="ProjectPartner logo">
-
 # ProjectPartner
 
 **Great ideas deserve great teammates.**
@@ -74,7 +72,7 @@ flowchart LR
 
 | Layer | Current implementation |
 | --- | --- |
-| Interface | Responsive HTML and CSS, vanilla JavaScript, local SVG and PNG assets |
+| Interface | Responsive HTML and CSS, vanilla JavaScript, inline SVG icons and CSS avatars |
 | Server | [Node.js HTTP handler](./Backend/server.js) for local development and Vercel |
 | Email | Brevo transactional email and HMAC-based verification tokens |
 | Deployment | [Vercel routes](./vercel.json) serve `Frontend/` at the site root and direct `/api/*` to `Backend/server.js` |
@@ -118,7 +116,7 @@ The database design covers **17 tables** across four domains — profiles, proje
 
 | Path | Contents |
 | --- | --- |
-| [`Frontend/`](./Frontend/) | Six HTML pages, stylesheets, scripts and visual assets |
+| [`Frontend/`](./Frontend/) | Six HTML pages, stylesheets and scripts |
 | [`Frontend/app.js`](./Frontend/app.js) | Project search, categories and landing page interactions |
 | [`Frontend/auth.js`](./Frontend/auth.js) | Form validation, email verification and demo authentication flows |
 | [`Frontend/dashboard.js`](./Frontend/dashboard.js) | Theme, navigation, project filters and request interactions |
