@@ -95,7 +95,48 @@ document.addEventListener("DOMContentLoaded", () => {
     const emailVerifiedBadge = document.getElementById("emailVerifiedBadge");
 
     let verifiedEmail = "";
+    let pendingOtpToken = "";
     let resendTimer = null;
+
+    function resolveApiUrl(endpoint) {
+      const { protocol, hostname, port } = window.location;
+      const staticPorts = new Set(["5500", "5501", "5502", "5173", "8080"]);
+      if (protocol === "file:") {
+        return `http://localhost:3000${endpoint}`;
+      }
+      if ((hostname === "localhost" || hostname === "127.0.0.1") && staticPorts.has(port)) {
+        return `http://${hostname}:3000${endpoint}`;
+      }
+      return endpoint;
+    }
+
+    async function postApiJson(endpoint, payload) {
+      const res = await fetch(resolveApiUrl(endpoint), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const rawText = await res.text();
+      let data = null;
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = null;
+        }
+      }
+      if (!data) {
+        throw new Error(
+          res.status === 404
+            ? "Verification API endpoint (/api) was not found. Make sure Backend/server.js is running or Vercel API routes are deployed."
+            : `Unexpected server response (${res.status}).`
+        );
+      }
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Request failed (${res.status}).`);
+      }
+      return data;
+    }
 
     clearOnInput(nameInput, nameError);
     clearOnInput(emailInput, emailError);
@@ -105,6 +146,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (emailInput) {
       emailInput.addEventListener("input", () => {
         const current = emailInput.value.trim().toLowerCase();
+        if (current !== verifiedEmail) {
+          pendingOtpToken = "";
+        }
         if (verifiedEmail && current !== verifiedEmail) {
           verifiedEmail = "";
           if (emailVerifiedBadge) emailVerifiedBadge.hidden = true;
@@ -156,15 +200,8 @@ document.addEventListener("DOMContentLoaded", () => {
       sendOtpBtn.textContent = "Sending…";
 
       try {
-        const res = await fetch("/api/send-otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || "Could not send verification code.");
-        }
+        const data = await postApiJson("/api/send-otp", { email });
+        pendingOtpToken = data.otpToken || "";
 
         if (otpGroup) otpGroup.hidden = false;
         if (otpHint) otpHint.textContent = `Code sent to ${email}. Expires in 10 minutes.`;
@@ -191,17 +228,10 @@ document.addEventListener("DOMContentLoaded", () => {
       verifyOtpBtn.textContent = "Verifying…";
 
       try {
-        const res = await fetch("/api/verify-otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, code }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || "Invalid verification code.");
-        }
+        await postApiJson("/api/verify-otp", { email, code, otpToken: pendingOtpToken });
 
         verifiedEmail = email;
+        pendingOtpToken = "";
         clearInterval(resendTimer);
         if (otpCodeInput) otpCodeInput.value = "";
         if (emailVerifiedBadge) emailVerifiedBadge.hidden = false;

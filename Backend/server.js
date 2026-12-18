@@ -5,7 +5,7 @@ const crypto = require("crypto");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const FRONTEND_DIR = path.join(ROOT_DIR, "Frontend");
-const ENV_PATH = path.join(ROOT_DIR, ".env");
+const ENV_PATHS = [path.join(__dirname, ".env"), path.join(ROOT_DIR, ".env")];
 
 // Load .env without external dependencies
 function loadEnv(filePath) {
@@ -24,12 +24,15 @@ function loadEnv(filePath) {
   }
 }
 
-loadEnv(ENV_PATH);
+for (const envPath of ENV_PATHS) {
+  loadEnv(envPath);
+}
 
 const PORT = Number(process.env.PORT) || 3000;
 const BREVO_API_KEY = process.env.BREVO_API_KEY || "";
 const BREVO_SENDER_EMAIL = process.env.BREVO_SENDER_EMAIL || "";
 const BREVO_SENDER_NAME = process.env.BREVO_SENDER_NAME || "Project Partner";
+const OTP_SECRET = process.env.OTP_SECRET || BREVO_API_KEY || "projectpartner-local-otp-secret";
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_ATTEMPTS = 5;
@@ -60,7 +63,75 @@ function sendJson(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
+function hashOtpCode(email, code, expiresAt) {
+  return crypto
+    .createHmac("sha256", OTP_SECRET)
+    .update(`${email}:${code}:${expiresAt}`)
+    .digest("hex");
+}
+
+function createOtpToken(email, code, expiresAt) {
+  const payloadObj = {
+    email,
+    exp: expiresAt,
+    hash: hashOtpCode(email, code, expiresAt),
+  };
+  const payload = Buffer.from(JSON.stringify(payloadObj)).toString("base64url");
+  const sig = crypto.createHmac("sha256", OTP_SECRET).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+function verifyOtpToken(token, email, code) {
+  if (!token || typeof token !== "string" || !token.includes(".")) {
+    return { valid: false, reason: "missing" };
+  }
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) {
+    return { valid: false, reason: "invalid_token" };
+  }
+
+  const expectedSig = crypto.createHmac("sha256", OTP_SECRET).update(payload).digest("base64url");
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return { valid: false, reason: "invalid_token" };
+  }
+
+  let data;
+  try {
+    data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch {
+    return { valid: false, reason: "invalid_token" };
+  }
+
+  if (data.email !== email) {
+    return { valid: false, reason: "email_mismatch" };
+  }
+  if (Date.now() > Number(data.exp)) {
+    return { valid: false, reason: "expired" };
+  }
+
+  const actualHash = hashOtpCode(email, code, data.exp);
+  const actualBuf = Buffer.from(actualHash);
+  const expectedHashBuf = Buffer.from(String(data.hash || ""));
+  if (actualBuf.length !== expectedHashBuf.length || !crypto.timingSafeEqual(actualBuf, expectedHashBuf)) {
+    return { valid: false, reason: "wrong_code" };
+  }
+
+  return { valid: true };
+}
+
 function readJsonBody(req) {
+  if (req.body && typeof req.body === "object") {
+    return Promise.resolve(req.body);
+  }
+  if (typeof req.body === "string") {
+    try {
+      return Promise.resolve(req.body ? JSON.parse(req.body) : {});
+    } catch {
+      return Promise.reject(new Error("Invalid JSON body"));
+    }
+  }
   return new Promise((resolve, reject) => {
     let raw = "";
     req.on("data", (chunk) => {
@@ -153,8 +224,10 @@ async function handleSendOtp(req, res) {
   try {
     await sendBrevoOtpEmail(email, code);
     otpStore.set(email, { code, expiresAt, attempts: 0, verified: false });
+    const otpToken = createOtpToken(email, code, expiresAt);
     return sendJson(res, 200, {
       ok: true,
+      otpToken,
       message: `A 6-digit verification code has been sent to ${email}.`,
     });
   } catch (err) {
@@ -176,12 +249,33 @@ async function handleVerifyOtp(req, res) {
 
   const email = String(body.email || "").trim().toLowerCase();
   const code = String(body.code || "").trim();
+  const otpToken = String(body.otpToken || "").trim();
 
   if (!isValidEmail(email)) {
     return sendJson(res, 400, { ok: false, error: "Please enter a valid email address." });
   }
   if (!/^\d{6}$/.test(code)) {
     return sendJson(res, 400, { ok: false, error: "Please enter the 6-digit verification code." });
+  }
+
+  // Stateless HMAC verification (works across Vercel serverless invocations)
+  if (otpToken) {
+    const tokenCheck = verifyOtpToken(otpToken, email, code);
+    if (tokenCheck.valid) {
+      otpStore.delete(email);
+      return sendJson(res, 200, {
+        ok: true,
+        verified: true,
+        message: "Email verified successfully!",
+      });
+    }
+    if (tokenCheck.reason === "expired") {
+      return sendJson(res, 400, { ok: false, error: "Verification code expired. Please request a new code." });
+    }
+    if (tokenCheck.reason === "wrong_code") {
+      return sendJson(res, 400, { ok: false, error: "Invalid verification code. Please check and try again." });
+    }
+    return sendJson(res, 400, { ok: false, error: "Invalid verification session. Please click Send Code again." });
   }
 
   const record = otpStore.get(email);
@@ -238,7 +332,16 @@ function serveStatic(req, res, pathname) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+async function requestHandler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    return res.end();
+  }
+
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const { pathname } = url;
 
@@ -253,9 +356,14 @@ const server = http.createServer(async (req, res) => {
   }
 
   sendJson(res, 404, { ok: false, error: "Not found" });
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`ProjectPartner server running at http://localhost:${PORT}`);
-  console.log(`Register page: http://localhost:${PORT}/register.html`);
-});
+module.exports = requestHandler;
+
+if (require.main === module) {
+  const server = http.createServer(requestHandler);
+  server.listen(PORT, () => {
+    console.log(`ProjectPartner server running at http://localhost:${PORT}`);
+    console.log(`Register page: http://localhost:${PORT}/register.html`);
+  });
+}
