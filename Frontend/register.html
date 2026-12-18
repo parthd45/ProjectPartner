@@ -76,17 +76,42 @@
           </div>
 
           <div class="field-group">
-            <label for="email" class="field-label">Email address</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              class="field-input"
-              placeholder="you@example.com"
-              autocomplete="email"
-              required
-            />
+            <label for="email" class="field-label">
+              Email address
+              <span class="verified-badge" id="emailVerifiedBadge" hidden>✓ Verified</span>
+            </label>
+            <div class="inline-field-row">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="field-input"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+              <button type="button" class="btn-inline" id="sendOtpBtn">Send Code</button>
+            </div>
             <p class="field-error" id="emailError" hidden></p>
+          </div>
+
+          <div class="field-group otp-group" id="otpGroup" hidden>
+            <label for="otpCode" class="field-label">Verification code</label>
+            <div class="inline-field-row">
+              <input
+                type="text"
+                id="otpCode"
+                name="otpCode"
+                class="field-input otp-input"
+                placeholder="Enter 6-digit code"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="one-time-code"
+              />
+              <button type="button" class="btn-inline btn-inline-primary" id="verifyOtpBtn">Verify</button>
+            </div>
+            <p class="field-hint" id="otpHint">Enter the 6-digit code sent to your email (valid for 10 min).</p>
+            <p class="field-error" id="otpError" hidden></p>
           </div>
 
           <div class="field-group">

@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 2. Register Form
+  // 2. Register Form (with Brevo 6-digit email verification)
   const registerForm = document.getElementById("registerForm");
   if (registerForm) {
     const nameInput = document.getElementById("fullName");
@@ -86,16 +86,151 @@ document.addEventListener("DOMContentLoaded", () => {
     const emailError = document.getElementById("emailError");
     const passwordError = document.getElementById("passwordError");
 
+    const sendOtpBtn = document.getElementById("sendOtpBtn");
+    const otpGroup = document.getElementById("otpGroup");
+    const otpCodeInput = document.getElementById("otpCode");
+    const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+    const otpError = document.getElementById("otpError");
+    const otpHint = document.getElementById("otpHint");
+    const emailVerifiedBadge = document.getElementById("emailVerifiedBadge");
+
+    let verifiedEmail = "";
+    let resendTimer = null;
+
     clearOnInput(nameInput, nameError);
     clearOnInput(emailInput, emailError);
     clearOnInput(passwordInput, passwordError);
+    clearOnInput(otpCodeInput, otpError);
+
+    if (emailInput) {
+      emailInput.addEventListener("input", () => {
+        const current = emailInput.value.trim().toLowerCase();
+        if (verifiedEmail && current !== verifiedEmail) {
+          verifiedEmail = "";
+          if (emailVerifiedBadge) emailVerifiedBadge.hidden = true;
+          if (sendOtpBtn) {
+            sendOtpBtn.disabled = false;
+            sendOtpBtn.classList.remove("btn-inline-verified");
+            sendOtpBtn.textContent = "Send Code";
+          }
+          if (verifyOtpBtn) {
+            verifyOtpBtn.disabled = false;
+            verifyOtpBtn.classList.remove("btn-inline-verified");
+            verifyOtpBtn.textContent = "Verify";
+          }
+          if (otpCodeInput) otpCodeInput.value = "";
+        }
+      });
+    }
+
+    function startResendCooldown(seconds = 30) {
+      if (!sendOtpBtn) return;
+      clearInterval(resendTimer);
+      let left = seconds;
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = `Resend (${left}s)`;
+      resendTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(resendTimer);
+          sendOtpBtn.disabled = false;
+          sendOtpBtn.textContent = "Resend Code";
+        } else {
+          sendOtpBtn.textContent = `Resend (${left}s)`;
+        }
+      }, 1000);
+    }
+
+    sendOtpBtn?.addEventListener("click", async () => {
+      if (formStatus) formStatus.hidden = true;
+      setError(emailInput, emailError, "");
+      setError(otpCodeInput, otpError, "");
+
+      const email = (emailInput?.value || "").trim().toLowerCase();
+      if (!isValidEmail(email)) {
+        setError(emailInput, emailError, "Please enter a valid email address first.");
+        return;
+      }
+
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = "Sending…";
+
+      try {
+        const res = await fetch("/api/send-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Could not send verification code.");
+        }
+
+        if (otpGroup) otpGroup.hidden = false;
+        if (otpHint) otpHint.textContent = `Code sent to ${email}. Expires in 10 minutes.`;
+        if (otpCodeInput) otpCodeInput.focus();
+        startResendCooldown(30);
+      } catch (err) {
+        setError(emailInput, emailError, err.message || "Failed to send code. Make sure Backend/server.js is running.");
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.textContent = "Send Code";
+      }
+    });
+
+    verifyOtpBtn?.addEventListener("click", async () => {
+      setError(otpCodeInput, otpError, "");
+      const email = (emailInput?.value || "").trim().toLowerCase();
+      const code = (otpCodeInput?.value || "").trim();
+
+      if (!/^\d{6}$/.test(code)) {
+        setError(otpCodeInput, otpError, "Please enter the 6-digit code.");
+        return;
+      }
+
+      verifyOtpBtn.disabled = true;
+      verifyOtpBtn.textContent = "Verifying…";
+
+      try {
+        const res = await fetch("/api/verify-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, code }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Invalid verification code.");
+        }
+
+        verifiedEmail = email;
+        clearInterval(resendTimer);
+        if (otpCodeInput) otpCodeInput.value = "";
+        if (emailVerifiedBadge) emailVerifiedBadge.hidden = false;
+        if (otpGroup) otpGroup.hidden = true;
+        if (sendOtpBtn) {
+          sendOtpBtn.disabled = true;
+          sendOtpBtn.classList.add("btn-inline-verified");
+          sendOtpBtn.textContent = "✓ Verified";
+        }
+        verifyOtpBtn.disabled = true;
+        verifyOtpBtn.classList.add("btn-inline-verified");
+        verifyOtpBtn.textContent = "✓";
+        if (formStatus) {
+          formStatus.textContent = `Email ${email} verified! You can now create your account.`;
+          formStatus.hidden = false;
+        }
+      } catch (err) {
+        setError(otpCodeInput, otpError, err.message || "Verification failed.");
+        verifyOtpBtn.disabled = false;
+        verifyOtpBtn.textContent = "Verify";
+      }
+    });
 
     registerForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (formStatus) formStatus.hidden = true;
 
       const fullName = (nameInput?.value || "").trim();
-      const email = (emailInput?.value || "").trim();
+      const email = (emailInput?.value || "").trim().toLowerCase();
       const password = passwordInput?.value || "";
       let valid = true;
 
@@ -106,6 +241,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!isValidEmail(email)) {
         setError(emailInput, emailError, "Please enter a valid email address.");
         valid = false;
+      } else if (verifiedEmail !== email) {
+        setError(emailInput, emailError, "Please verify your email address with the 6-digit code first.");
+        valid = false;
       }
       if (password.length < 8) {
         setError(passwordInput, passwordError, "Password must be at least 8 characters.");
@@ -113,7 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (!valid || !formStatus) return;
-      formStatus.textContent = `Account created for ${fullName} (${email}) — demo preview.`;
+      formStatus.innerHTML = `Account created for <strong>${fullName}</strong> (${email})! <a href="./dashboard.html">Go to Dashboard →</a>`;
       formStatus.hidden = false;
     });
   }

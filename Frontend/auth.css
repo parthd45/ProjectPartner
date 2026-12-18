@@ -34,6 +34,10 @@ a {
   text-decoration: none;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 button,
 input {
   font-family: inherit;
@@ -294,10 +298,90 @@ input {
 }
 
 .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
   color: var(--color-dark);
+}
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background-color: var(--color-success-bg);
+  color: var(--color-success-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.inline-field-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.inline-field-row .field-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-inline {
+  flex-shrink: 0;
+  padding: 0 14px;
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-hover);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-inline:hover:not(:disabled) {
+  background-color: #f0eeff;
+  border-color: var(--color-brand);
+}
+
+.btn-inline:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-inline-primary {
+  background-color: var(--color-brand);
+  border-color: var(--color-brand);
+  color: #ffffff;
+}
+
+.btn-inline-primary:hover:not(:disabled) {
+  background-color: var(--color-hover);
+  border-color: var(--color-hover);
+}
+
+.btn-inline-verified {
+  background-color: var(--color-success-bg);
+  border-color: #6ee7b7;
+  color: var(--color-success-text);
+  opacity: 1 !important;
+}
+
+.otp-input {
+  letter-spacing: 0.18em;
+  font-weight: 600;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--color-muted);
 }
 
 .field-input {
