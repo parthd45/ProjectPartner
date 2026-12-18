@@ -1,66 +1,45 @@
+# Frontend — ProjectPartner
 
-# Frontend – ProjectPartner
+The **ProjectPartner** frontend is a multi-page web application built with semantic **HTML5**, modular **CSS3**, and **Vanilla JavaScript**, converted from the finalized Figma design system.
 
-## 🎨 Frontend Development – In Progress
+---
 
-The frontend design for **ProjectPartner** is currently being created in **Figma**.
+## Implemented Pages & Files
 
-Our focus is to design a clean, user-friendly, and responsive interface before starting frontend development.
+| File | Purpose |
+|---|---|
+| `index.html`, `styles.css`, `app.js` | Public landing page: interactive hero workspace preview tabs, project search & category filtering, Two Ways to Build, Featured Projects, How It Works workflow, Platform Features, Dashboard Showcase, Target Audience, and CTA/Footer. |
+| `login.html`, `auth.css`, `auth.js` | User sign-in page with client-side email/password validation, password visibility toggle, and demo redirect to `dashboard.html`. |
+| `register.html`, `auth.css`, `auth.js` | Account registration page with validation and demo flow. |
+| `forgot-password.html`, `auth.css`, `auth.js` | Password recovery request form with email validation and demo confirmation state. |
+| `reset-password.html`, `auth.css`, `auth.js` | Password reset form with matching confirmation check and redirect to login. |
+| `dashboard.html`, `dashboard.css`, `dashboard.js` | Authenticated workspace preview: light/dark theme toggle (`localStorage`), collapsible mobile sidebar drawer, project role filter tabs, task overview, recommended projects, deadlines, interactive requests (`Accept`/`Decline`), activity feed, and profile completion. |
+| `assets/` | SVG icons, brand marks, background graphics, and user avatars. |
 
-## 📌 Current Progress
+---
 
-- ✅ Home Page design completed in Figma
-- 🔄 UI/UX design and wireframes in progress
-- 🔄 Page layout and navigation planning in progress
-- 🔄 Design system creation in progress
-- ⏳ Frontend development not started yet
+## Current Status
 
-## 🎯 Design Goals
+- ✅ **Figma UI/UX Design & Evaluation:** Completed
+- ✅ **Landing Page (`index.html`):** Built with interactive search, category filters, and preview tabs
+- ✅ **Authentication Pages (`login`, `register`, `forgot-password`, `reset-password`):** Built with form validation and demo transitions
+- ✅ **Dashboard Page (`dashboard.html`):** Built with light/dark mode and interactive UI controls
+- ✅ **Vercel Deployment Config:** Configured via root `vercel.json` (`"outputDirectory": "Frontend"`)
+- ⏳ **Backend API Integration:** Pending — currently uses client-side demo data and preview states
 
-- Create a simple and modern user interface
-- Make the website easy to navigate
-- Keep the design clean, responsive, and user-friendly
-- Maintain consistent colors, typography, buttons, and components
-- Prepare all screens for frontend development
+---
 
-## 🖼️ Figma Design
+## Running Locally
 
-The Home Page design is ready on Figma.
+All frontend files live inside `Frontend/` and use relative (`./`) paths, so you can serve the `Frontend/` folder directly:
 
-More pages and UI components will be added soon.
+- **VS Code / Antigravity Live Server:** Open `Frontend/index.html` and click **Go Live** (configured for `Frontend/` root).
+- **Node / Python Static Server:** Serve `Frontend/` as the root directory and open `http://localhost:<port>/`.
 
-## 🧩 Design System
+---
 
-We are building a consistent design system that includes:
+## Next Steps
 
-- Colors
-- Typography
-- Buttons
-- Cards
-- Navigation bar
-- Forms
-- Icons
-- Spacing and layout rules
-
-A clear design system helps keep the UI consistent across all pages. Figma recommends documenting styles, components, and naming conventions to make design handoff easier. [1][2]
-
-## 📱 Pages Planned
-
-- Home Page ✅
-- Login / Signup Page
-- Dashboard Page
-- Project Page
-- Profile Page
-- Contact / About Page
-
-## 🚀 Next Steps
-
-- Complete remaining page designs
-- Finalize the design system
-- Review UI/UX flow
-- Start frontend development using the finalized Figma designs
-
-## 📈 Current Status
-
-**UI/UX Design & Frontend Planning in Progress 🚀**  
-**Home Page Design is Ready on Figma ✅**
+1. Connect authentication forms (`login`, `register`, `forgot-password`, `reset-password`) to Backend / Supabase Auth endpoints.
+2. Replace static demo cards in `index.html` and `dashboard.html` with live API responses.
+3. Add dedicated workspace views (Project Details, Profile & Skills editor, Team & Tasks board).
