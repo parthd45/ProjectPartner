@@ -10,12 +10,53 @@
   <link rel="stylesheet" href="./dashboard.css" />
 </head>
 <body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="icon-down-icon-f82" viewBox="0 0 14 14" fill="none"><path d="M3.5 5.25L7 8.75L10.5 5.25" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-grid-icon-c3e" viewBox="0 0 16 16" fill="none"><path d="M2 2H6.66667V6.66667H2V2ZM9.33333 2H14V6.66667H9.33333V2ZM2 9.33333H6.66667V14H2V9.33333ZM9.33333 9.33333H14V14H9.33333V9.33333Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-compass-icon-011" viewBox="0 0 16 16" fill="none"><path d="M8 14.6667C9.76811 14.6667 11.4638 13.9643 12.714 12.714C13.9643 11.4638 14.6667 9.76811 14.6667 8C14.6667 6.23189 13.9643 4.5362 12.714 3.28595C11.4638 2.03571 9.76811 1.33333 8 1.33333C6.23189 1.33333 4.5362 2.03571 3.28595 3.28595C2.03571 4.5362 1.33333 6.23189 1.33333 8C1.33333 9.76811 2.03571 11.4638 3.28595 12.714C4.5362 13.9643 6.23189 14.6667 8 14.6667ZM10.6667 5.33333L9.33333 9.33333L5.33333 10.6667L6.66667 6.66667L10.6667 5.33333Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-folder-icon-111" viewBox="0 0 16 16" fill="none"><path d="M2 4.66667C2 4.31304 2.14048 3.97391 2.39052 3.72386C2.64057 3.47381 2.97971 3.33333 3.33333 3.33333H6L7.33333 4.66667H12.6667C13.0203 4.66667 13.3594 4.80714 13.6095 5.05719C13.8595 5.30724 14 5.64638 14 6V12C14 12.3536 13.8595 12.6928 13.6095 12.9428C13.3594 13.1929 13.0203 13.3333 12.6667 13.3333H3.33333C2.97971 13.3333 2.64057 13.1929 2.39052 12.9428C2.14048 12.6928 2 12.3536 2 12V4.66667Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-users-icon-d6f" viewBox="0 0 16 16" fill="none"><path d="M10.6667 14V12.6667C10.6667 11.9594 10.3857 11.2811 9.88562 10.781C9.38552 10.281 8.70724 10 8 10H4C3.29276 10 2.61448 10.281 2.11438 10.781C1.61428 11.2811 1.33333 11.9594 1.33333 12.6667V14M14.6667 14V12.6667C14.6858 12.0611 14.4982 11.467 14.1347 10.9823C13.7711 10.4976 13.2534 10.1512 12.6667 10M10.6667 2C11.3739 2 12.0522 2.28095 12.5523 2.78105C13.0524 3.28115 13.3333 3.95942 13.3333 4.66667C13.3333 5.37391 13.0524 6.05219 12.5523 6.55228C12.0522 7.05238 11.3739 7.33333 10.6667 7.33333M8.66667 4.66667C8.66667 5.37391 8.38572 6.05219 7.88562 6.55228C7.38552 7.05238 6.70724 7.33333 6 7.33333C5.29276 7.33333 4.61448 7.05238 4.11438 6.55228C3.61428 6.05219 3.33333 5.37391 3.33333 4.66667C3.33333 3.95942 3.61428 3.28115 4.11438 2.78105C4.61448 2.28095 5.29276 2 6 2C6.70724 2 7.38552 2.28095 7.88562 2.78105C8.38572 3.28115 8.66667 3.95942 8.66667 4.66667Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-spark-icon-c41" viewBox="0 0 16 16" fill="none"><path d="M8 1.33333L9.66667 6.33333L14.6667 8L9.66667 9.66667L8 14.6667L6.33333 9.66667L1.33333 8L6.33333 6.33333L8 1.33333Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-check-icon-722" viewBox="0 0 16 16" fill="none"><path d="M6 7.33333L7.33333 8.66667L10 6M3.33333 2H12.6667C13.0203 2 13.3594 2.14048 13.6095 2.39052C13.8595 2.64057 14 2.97971 14 3.33333V12.6667C14 13.0203 13.8595 13.3594 13.6095 13.6095C13.3594 13.8595 13.0203 14 12.6667 14H3.33333C2.97971 14 2.64057 13.8595 2.39052 13.6095C2.14048 13.3594 2 13.0203 2 12.6667V3.33333C2 2.97971 2.14048 2.64057 2.39052 2.39052C2.64057 2.14048 2.97971 2 3.33333 2Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-inbox-icon-bcf" viewBox="0 0 16 16" fill="none"><path d="M1.33333 9.33333V12.6667C1.33333 12.8435 1.40357 13.013 1.5286 13.1381C1.65362 13.2631 1.82319 13.3333 2 13.3333H14C14.1768 13.3333 14.3464 13.2631 14.4714 13.1381C14.5964 13.013 14.6667 12.8435 14.6667 12.6667V9.33333L13.3333 2.66667H2.66667L1.33333 9.33333ZM14.6667 9.33333H10.6667L9.33333 11.3333H6.66667L5.33333 9.33333H1.33333" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-save-icon-aa4" viewBox="0 0 16 16" fill="none"><path d="M4 2H12V14L8 11.3333L4 14V2Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-bell-icon-e60" viewBox="0 0 16 16" fill="none"><path d="M6.66667 14H9.33333M12 5.33333C12 4.27247 11.5786 3.25505 10.8284 2.50491C10.0783 1.75476 9.06087 1.33333 8 1.33333C6.93913 1.33333 5.92172 1.75476 5.17157 2.50491C4.42143 3.25505 4 4.27247 4 5.33333C4 10 2 10 2 11.3333H14C14 10 12 10 12 5.33333Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-user-icon-4f7" viewBox="0 0 16 16" fill="none"><path d="M13.3333 14V12.6667C13.3333 11.9594 13.0524 11.2811 12.5523 10.781C12.0522 10.281 11.3739 10 10.6667 10H5.33333C4.62609 10 3.94781 10.281 3.44771 10.781C2.94762 11.2811 2.66667 11.9594 2.66667 12.6667V14M10.6667 4.66667C10.6667 5.37391 10.3857 6.05219 9.88562 6.55228C9.38552 7.05238 8.70724 7.33333 8 7.33333C7.29276 7.33333 6.61448 7.05238 6.11438 6.55228C5.61428 6.05219 5.33333 5.37391 5.33333 4.66667C5.33333 3.95942 5.61428 3.28115 6.11438 2.78105C6.61448 2.28095 7.29276 2 8 2C8.70724 2 9.38552 2.28095 9.88562 2.78105C10.3857 3.28115 10.6667 3.95942 10.6667 4.66667Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-gear-icon-1fa" viewBox="0 0 16 16" fill="none"><path d="M8 1.33333L9.33333 3.33333L12 4L12.6667 6.66667L14.6667 8L12.6667 9.33333L12 12L9.33333 12.6667L8 14.6667L6.66667 12.6667L4 12L3.33333 9.33333L1.33333 8L3.33333 6.66667L4 4L6.66667 3.33333L8 1.33333ZM10 8C10 8.53043 9.78929 9.03914 9.41421 9.41421C9.03914 9.78929 8.53043 10 8 10C7.46957 10 6.96086 9.78929 6.58579 9.41421C6.21071 9.03914 6 8.53043 6 8C6 7.46957 6.21071 6.96086 6.58579 6.58579C6.96086 6.21071 7.46957 6 8 6C8.53043 6 9.03914 6.21071 9.41421 6.58579C9.78929 6.96086 10 7.46957 10 8Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-logout-icon-3a5" viewBox="0 0 16 16" fill="none"><path d="M6.66667 4.66667L10 8L6.66667 11.3333M10 8H2M10 2.66667H12.6667C13.0203 2.66667 13.3594 2.80714 13.6095 3.05719C13.8595 3.30724 14 3.64638 14 4V12C14 12.3536 13.8595 12.6928 13.6095 12.9428C13.3594 13.1929 13.0203 13.3333 12.6667 13.3333H10" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-panel-icon-947" viewBox="0 0 17 17" fill="none"><path d="M6.375 2.83333V14.1667M2.125 2.83333H14.875V14.1667H2.125V2.83333Z" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-chev-icon-c88" viewBox="0 0 12 12" fill="none"><path d="M4.5 3L7.5 6L4.5 9" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-search-icon-88d" viewBox="0 0 16 16" fill="none"><path d="M14 14L11 11M7.33333 12.6667C8.74782 12.6667 10.1044 12.1048 11.1046 11.1046C12.1048 10.1044 12.6667 8.74782 12.6667 7.33333C12.6667 5.91885 12.1048 4.56229 11.1046 3.5621C10.1044 2.5619 8.74782 2 7.33333 2C5.91885 2 4.56229 2.5619 3.5621 3.5621C2.5619 4.56229 2 5.91885 2 7.33333C2 8.74782 2.5619 10.1044 3.5621 11.1046C4.56229 12.1048 5.91885 12.6667 7.33333 12.6667Z" stroke-width="1.13333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-bell-icon-06f" viewBox="0 0 17 17" fill="none"><path d="M7.08333 14.875H9.91667M12.75 5.66667C12.75 4.5395 12.3022 3.45849 11.5052 2.66146C10.7082 1.86443 9.62717 1.41667 8.5 1.41667C7.37283 1.41667 6.29183 1.86443 5.4948 2.66146C4.69777 3.45849 4.25 4.5395 4.25 5.66667C4.25 10.625 2.125 10.625 2.125 12.0417H14.875C14.875 10.625 12.75 10.625 12.75 5.66667Z" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-moon-icon-d6b" viewBox="0 0 17 17" fill="none"><path d="M14.875 8.5C14.875 9.76086 14.5011 10.9934 13.8006 12.0418C13.1001 13.0901 12.1045 13.9072 10.9396 14.3897C9.77473 14.8722 8.49293 14.9985 7.2563 14.7525C6.01967 14.5065 4.88375 13.8994 3.99219 13.0078C3.10063 12.1162 2.49347 10.9803 2.24749 9.7437C2.00151 8.50707 2.12776 7.22527 2.61027 6.06039C3.09278 4.89551 3.90988 3.89988 4.95824 3.19938C6.0066 2.49889 7.23914 2.125 8.5 2.125C8.16923 3.01506 8.10099 3.98137 8.30337 4.90908C8.50576 5.8368 8.97028 6.68689 9.6417 7.3583C10.3131 8.02972 11.1632 8.49424 12.0909 8.69663C13.0186 8.89901 13.9849 8.83077 14.875 8.5Z" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-plus-icon-8f5" viewBox="0 0 15 15" fill="none"><path d="M7.5 3.125V11.875M3.125 7.5H11.875" stroke-width="1.0625" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></symbol>
+    <symbol id="icon-cal-icon-fa1" viewBox="0 0 14 14" fill="none"><path d="M4.08333 1.75V4.08333M9.91667 1.75V4.08333M1.75 5.83333H12.25M1.75 2.91667H12.25V12.25H1.75V2.91667Z" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-compass-icon-fbe" viewBox="0 0 15 15" fill="none"><path d="M7.5 13.75C9.1576 13.75 10.7473 13.0915 11.9194 11.9194C13.0915 10.7473 13.75 9.1576 13.75 7.5C13.75 5.8424 13.0915 4.25269 11.9194 3.08058C10.7473 1.90848 9.1576 1.25 7.5 1.25C5.8424 1.25 4.25269 1.90848 3.08058 3.08058C1.90848 4.25269 1.25 5.8424 1.25 7.5C1.25 9.1576 1.90848 10.7473 3.08058 11.9194C4.25269 13.0915 5.8424 13.75 7.5 13.75ZM10 5L8.75 8.75L5 10L6.25 6.25L10 5Z" stroke-width="1.0625" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-folder-icon-8a4" viewBox="0 0 17 17" fill="none"><path d="M2.125 4.95833C2.125 4.58261 2.27426 4.22228 2.53993 3.9566C2.80561 3.69092 3.16594 3.54167 3.54167 3.54167H6.375L7.79167 4.95833H13.4583C13.8341 4.95833 14.1944 5.10759 14.4601 5.37327C14.7257 5.63894 14.875 5.99928 14.875 6.375V12.75C14.875 13.1257 14.7257 13.4861 14.4601 13.7517C14.1944 14.0174 13.8341 14.1667 13.4583 14.1667H3.54167C3.16594 14.1667 2.80561 14.0174 2.53993 13.7517C2.27426 13.4861 2.125 13.1257 2.125 12.75V4.95833Z" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-check-icon-5ba" viewBox="0 0 17 17" fill="none"><path d="M6.375 7.79167L7.79167 9.20833L10.625 6.375M3.54167 2.125H13.4583C13.8341 2.125 14.1944 2.27426 14.4601 2.53993C14.7257 2.80561 14.875 3.16594 14.875 3.54167V13.4583C14.875 13.8341 14.7257 14.1944 14.4601 14.4601C14.1944 14.7257 13.8341 14.875 13.4583 14.875H3.54167C3.16594 14.875 2.80561 14.7257 2.53993 14.4601C2.27426 14.1944 2.125 13.8341 2.125 13.4583V3.54167C2.125 3.16594 2.27426 2.80561 2.53993 2.53993C2.80561 2.27426 3.16594 2.125 3.54167 2.125Z" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="#047857"/></symbol>
+    <symbol id="icon-inbox-icon-c5c" viewBox="0 0 17 17" fill="none"><path d="M1.41667 9.91667V13.4583C1.41667 13.6462 1.49129 13.8264 1.62413 13.9592C1.75697 14.092 1.93714 14.1667 2.125 14.1667H14.875C15.0629 14.1667 15.243 14.092 15.3759 13.9592C15.5087 13.8264 15.5833 13.6462 15.5833 13.4583V9.91667L14.1667 2.83333H2.83333L1.41667 9.91667ZM15.5833 9.91667H11.3333L9.91667 12.0417H7.08333L5.66667 9.91667H1.41667" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-cal-icon-71e" viewBox="0 0 17 17" fill="none"><path d="M4.95833 2.125V4.95833M12.0417 2.125V4.95833M2.125 7.08333H14.875M2.125 3.54167H14.875V14.875H2.125V3.54167Z" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="#92400E"/></symbol>
+    <symbol id="icon-arrow-icon-993" viewBox="0 0 14 14" fill="none"><path d="M2.33333 7H11.0833M7.58333 10.5L11.0833 7L7.58333 3.5" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-spark-icon-68c" viewBox="0 0 17 17" fill="none"><path d="M8.5 1.41667L10.2708 6.72917L15.5833 8.5L10.2708 10.2708L8.5 15.5833L6.72917 10.2708L1.41667 8.5L6.72917 6.72917L8.5 1.41667Z" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-arrow-icon-0aa" viewBox="0 0 14 14" fill="none"><path d="M2.33333 7H11.0833M7.58333 10.5L11.0833 7L7.58333 3.5" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-book-icon-d21" viewBox="0 0 17 17" fill="none"><path d="M2.83333 13.4583V3.54167C2.83333 3.16594 2.98259 2.80561 3.24827 2.53993C3.51394 2.27426 3.87428 2.125 4.25 2.125H14.1667V12.0417M2.83333 13.4583C2.83333 13.8341 2.98259 14.1944 3.24827 14.4601C3.51394 14.7257 3.87428 14.875 4.25 14.875H14.1667V12.0417M2.83333 13.4583C2.83333 13.0826 2.98259 12.7223 3.24827 12.4566C3.51394 12.1909 3.87428 12.0417 4.25 12.0417H14.1667M5.66667 4.95833H11.3333M5.66667 7.79167H9.91667" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="#0369A1"/></symbol>
+    <symbol id="icon-pen-icon-f0d" viewBox="0 0 17 17" fill="none"><path d="M9.20833 4.25L12.75 7.79167M2.125 14.875L4.95833 14.3083L14.875 4.25L12.0417 1.41667L2.125 11.3333V14.875Z" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="#9A3412"/></symbol>
+    <symbol id="icon-code-icon-3b0" viewBox="0 0 17 17" fill="none"><path d="M5.66667 4.25L1.41667 8.5L5.66667 12.75M11.3333 4.25L15.5833 8.5L11.3333 12.75M9.20833 2.83333L7.79167 14.1667" stroke-width="1.20417" stroke-linecap="round" stroke-linejoin="round" stroke="#047857"/></symbol>
+    <symbol id="icon-task-status-donut-aa5" viewBox="0 0 112 112" fill="none"><path d="M57.1249 11.0141C65.9265 11.2341 74.4702 14.0313 81.6978 19.0592C88.9253 24.087 94.5192 31.1246 97.7866 39.3003C101.054 47.4759 101.851 56.4304 100.08 65.0547C98.308 73.679 94.0454 81.5942 87.8198 87.8198C81.5942 94.0454 73.679 98.308 65.0547 100.08C56.4304 101.851 47.4759 101.054 39.3003 97.7866C31.1246 94.5192 24.087 88.9253 19.0592 81.6978C14.0313 74.4702 11.2341 65.9265 11.0141 57.1249" stroke-width="10" stroke-linecap="round" stroke="#635BFF"/>
+<path d="M11.0141 54.8751C11.293 43.7216 15.7052 33.0695 23.3947 24.9855" stroke-width="10" stroke-linecap="round" stroke="#14B8A6"/>
+<path d="M24.9855 23.3947C33.0695 15.7052 43.7216 11.293 54.8751 11.0141" stroke-width="10" stroke-linecap="round" stroke="#E2E8F0"/></symbol>
+    <symbol id="icon-check-icon-a69" viewBox="0 0 14 14" fill="none"><path d="M2.91667 7L5.25 9.33333L11.0833 3.5" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-users-icon-0e9" viewBox="0 0 14 14" fill="none"><path d="M9.33333 12.25V11.0833C9.33333 10.4645 9.0875 9.871 8.64992 9.43342C8.21233 8.99583 7.61884 8.75 7 8.75H3.5C2.88116 8.75 2.28767 8.99583 1.85008 9.43342C1.4125 9.871 1.16667 10.4645 1.16667 11.0833V12.25M12.8333 12.25V11.0833C12.8501 10.5535 12.6859 10.0337 12.3678 9.60954C12.0497 9.18542 11.5967 8.88227 11.0833 8.75M9.33333 1.75C9.95217 1.75 10.5457 1.99583 10.9832 2.43342C11.4208 2.871 11.6667 3.4645 11.6667 4.08333C11.6667 4.70217 11.4208 5.29566 10.9832 5.73325C10.5457 6.17083 9.95217 6.41667 9.33333 6.41667M7.58333 4.08333C7.58333 4.70217 7.3375 5.29566 6.89992 5.73325C6.46233 6.17083 5.86884 6.41667 5.25 6.41667C4.63116 6.41667 4.03767 6.17083 3.60008 5.73325C3.1625 5.29566 2.91667 4.70217 2.91667 4.08333C2.91667 3.4645 3.1625 2.871 3.60008 2.43342C4.03767 1.99583 4.63116 1.75 5.25 1.75C5.86884 1.75 6.46233 1.99583 6.89992 2.43342C7.3375 2.871 7.58333 3.4645 7.58333 4.08333Z" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-file-icon-216" viewBox="0 0 14 14" fill="none"><path d="M7.58333 1.16667V4.66667H11.0833M4.66667 7H9.33333M4.66667 9.33333H9.33333M2.91667 1.16667H8.16667L11.0833 4.08333V12.8333H2.91667V1.16667Z" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-flag-icon-352" viewBox="0 0 14 14" fill="none"><path d="M2.33333 12.8333V1.75C4.66667 -0.583333 8.75 4.08333 11.6667 1.75V8.16667C8.75 10.5 4.66667 5.83333 2.33333 8.16667" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></symbol>
+    <symbol id="icon-arrow-icon-32b" viewBox="0 0 14 14" fill="none"><path d="M2.33333 7H11.0833M7.58333 10.5L11.0833 7L7.58333 3.5" stroke-width="0.991667" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></symbol>
+  </svg>
   <div class="app-shell">
     <!-- Left Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
       <div class="sidebar-top">
         <a href="./index.html" class="brand">
-          <img src="./assets/dedfb5600037a6f8.svg" alt="ProjectPartner logo" width="32" height="32" />
+          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#635bff"/><path d="M14 18l-1.5 1.5a4 4 0 0 1-6-5.5l7-7 5 5M18 14l1.5-1.5a4 4 0 0 1 6 5.5l-7 7-5-5M10 18l3-3 6 2 3-3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>ProjectPartner</span>
         </a>
 
@@ -24,29 +65,29 @@
             <strong>Personal workspace</strong>
             <small>Alex Morgan</small>
           </div>
-          <img src="./assets/f823147871828625.svg" alt="" width="14" height="14" />
+          <svg aria-hidden="true" width="14" height="14"><use href="#icon-down-icon-f82"/></svg>
         </button>
 
         <nav class="nav-group">
           <p class="nav-heading">MAIN</p>
           <a href="#overview" class="nav-item is-active">
-            <img src="./assets/c3e4b4e043f1555e.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-grid-icon-c3e"/></svg>
             <span>Overview</span>
           </a>
           <a href="#recommended" class="nav-item">
-            <img src="./assets/011f4a8f1b10581a.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-compass-icon-011"/></svg>
             <span>Explore Projects</span>
           </a>
           <a href="#projects" class="nav-item">
-            <img src="./assets/111d1d1bc939a97e.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-folder-icon-111"/></svg>
             <span>My Projects</span>
           </a>
           <a href="#requests" class="nav-item" data-toast="Find Collaborators page is next">
-            <img src="./assets/d6f5e7d21f66f9c3.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-users-icon-d6f"/></svg>
             <span>Find Collaborators</span>
           </a>
           <a href="#recommended" class="nav-item">
-            <img src="./assets/c4168ab8125424db.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-spark-icon-c41"/></svg>
             <span>Recommendations</span>
           </a>
         </nav>
@@ -54,20 +95,20 @@
         <nav class="nav-group">
           <p class="nav-heading">WORKSPACE</p>
           <a href="#tasks" class="nav-item">
-            <img src="./assets/72291bf0d6fb17ab.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-check-icon-722"/></svg>
             <span>My Tasks</span>
           </a>
           <a href="#requests" class="nav-item">
-            <img src="./assets/bcfb380095afc5d2.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-inbox-icon-bcf"/></svg>
             <span>Requests &amp; Invitations</span>
             <span class="nav-badge" id="sidebarPendingBadge">3</span>
           </a>
           <a href="#projects" class="nav-item" data-toast="Saved Projects opened (demo preview)">
-            <img src="./assets/aa41ef6b17691697.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-save-icon-aa4"/></svg>
             <span>Saved Projects</span>
           </a>
           <a href="#activity" class="nav-item">
-            <img src="./assets/e60bb71c7d89b20f.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-bell-icon-e60"/></svg>
             <span>Notifications</span>
           </a>
         </nav>
@@ -75,11 +116,11 @@
         <nav class="nav-group">
           <p class="nav-heading">ACCOUNT</p>
           <a href="#profile" class="nav-item">
-            <img src="./assets/4f7f5ad52131dee3.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-user-icon-4f7"/></svg>
             <span>My Profile</span>
           </a>
           <a href="#profile" class="nav-item" data-toast="Settings opened (demo preview)">
-            <img src="./assets/1faf7e3aea72a784.svg" alt="" width="16" height="16" />
+            <svg aria-hidden="true" width="16" height="16"><use href="#icon-gear-icon-1fa"/></svg>
             <span>Settings</span>
           </a>
         </nav>
@@ -87,14 +128,14 @@
 
       <div class="sidebar-bottom">
         <div class="profile-mini">
-          <img src="./assets/ece265025be079d9.png" alt="Alex Morgan" width="32" height="32" />
+          <span class="initials size-32" role="img" aria-label="Alex Morgan">AM</span>
           <div>
             <strong>Alex Morgan</strong>
             <small class="status-online">● Available to collaborate</small>
           </div>
         </div>
         <a href="./login.html" class="nav-item nav-logout">
-          <img src="./assets/3a5264741d94e685.svg" alt="" width="16" height="16" />
+          <svg aria-hidden="true" width="16" height="16"><use href="#icon-logout-icon-3a5"/></svg>
           <span>Log Out</span>
         </a>
       </div>
@@ -108,32 +149,32 @@
       <header class="topbar">
         <div class="topbar-left">
           <button type="button" class="icon-btn mobile-only" id="menuToggleBtn" aria-label="Toggle sidebar">
-            <img src="./assets/947a3793ef1dac69.svg" alt="" width="18" height="18" />
+            <svg aria-hidden="true" width="18" height="18"><use href="#icon-panel-icon-947"/></svg>
           </button>
           <div class="breadcrumb">
             <span class="crumb-muted">Workspace</span>
-            <img src="./assets/c88fe6121bd9607b.svg" alt="" width="12" height="12" />
+            <svg aria-hidden="true" width="12" height="12"><use href="#icon-chev-icon-c88"/></svg>
             <strong>Overview</strong>
           </div>
         </div>
 
         <div class="topbar-search">
-          <img src="./assets/88d06c2d290c8ec5.svg" alt="" width="15" height="15" />
+          <svg aria-hidden="true" width="15" height="15"><use href="#icon-search-icon-88d"/></svg>
           <input type="search" id="dashSearch" placeholder="Search anything…" aria-label="Search dashboard" />
           <kbd>⌘ K</kbd>
         </div>
 
         <div class="topbar-actions">
           <button type="button" class="icon-btn has-badge" data-toast="3 unread notifications" aria-label="Notifications">
-            <img src="./assets/06f87b777ded1dc7.svg" alt="" width="17" height="17" />
+            <svg aria-hidden="true" width="17" height="17"><use href="#icon-bell-icon-06f"/></svg>
             <span class="dot-badge">3</span>
           </button>
           <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode">
-            <img src="./assets/d6b1c5738ca582b4.svg" alt="" width="17" height="17" />
+            <svg aria-hidden="true" width="17" height="17"><use href="#icon-moon-icon-d6b"/></svg>
           </button>
-          <img src="./assets/5fc5a77637b51e92.png" alt="Alex Morgan" class="topbar-avatar" width="32" height="32" />
+          <span class="initials topbar-avatar size-32" role="img" aria-label="Alex Morgan">AM</span>
           <button type="button" class="btn btn-primary btn-sm" data-toast="Create Project modal is in Project Discovery">
-            <img src="./assets/8f596d4b37aa218c.svg" alt="" width="14" height="14" />
+            <svg aria-hidden="true" width="14" height="14"><use href="#icon-plus-icon-8f5"/></svg>
             <span>Create Project</span>
           </button>
         </div>
@@ -145,7 +186,7 @@
           <div>
             <div class="greeting-meta">
               <span class="date-label">
-                <img src="./assets/fa176a34abe0313c.svg" alt="" width="13" height="13" />
+                <svg aria-hidden="true" width="13" height="13"><use href="#icon-cal-icon-fa1"/></svg>
                 Monday, August 10, 2026
               </span>
               <span class="demo-chip">DEMO DATA</span>
@@ -156,11 +197,11 @@
 
           <div class="greeting-actions">
             <a href="#recommended" class="btn btn-secondary">
-              <img src="./assets/fbe3e96b7e139a0a.svg" alt="" width="15" height="15" />
+              <svg aria-hidden="true" width="15" height="15"><use href="#icon-compass-icon-fbe"/></svg>
               <span>Explore Projects</span>
             </a>
             <button type="button" class="btn btn-primary" data-toast="Create Project modal is in Project Discovery">
-              <img src="./assets/8f596d4b37aa218c.svg" alt="" width="15" height="15" />
+              <svg aria-hidden="true" width="15" height="15"><use href="#icon-plus-icon-8f5"/></svg>
               <span>Create Project</span>
             </button>
           </div>
@@ -171,7 +212,7 @@
           <article class="metric-card">
             <div class="metric-head">
               <span>Active Projects</span>
-              <span class="metric-icon tint"><img src="./assets/8a4bf6b6d4c1889e.svg" alt="" width="16" height="16" /></span>
+              <span class="metric-icon tint"><svg aria-hidden="true" width="16" height="16"><use href="#icon-folder-icon-8a4"/></svg></span>
             </div>
             <p class="metric-value">4</p>
             <p class="metric-sub">2 owned · 2 joined</p>
@@ -180,7 +221,7 @@
           <article class="metric-card">
             <div class="metric-head">
               <span>Tasks Completed</span>
-              <span class="metric-icon success"><img src="./assets/5ba5299089cda9f7.svg" alt="" width="16" height="16" /></span>
+              <span class="metric-icon success"><svg aria-hidden="true" width="16" height="16"><use href="#icon-check-icon-5ba"/></svg></span>
             </div>
             <p class="metric-value">18/24</p>
             <p class="metric-sub">75% of your tasks</p>
@@ -189,7 +230,7 @@
           <article class="metric-card">
             <div class="metric-head">
               <span>Pending Requests</span>
-              <span class="metric-icon warning"><img src="./assets/c5c09669eea00bbe.svg" alt="" width="16" height="16" /></span>
+              <span class="metric-icon warning"><svg aria-hidden="true" width="16" height="16"><use href="#icon-inbox-icon-c5c"/></svg></span>
             </div>
             <p class="metric-value" id="metricPendingValue">3</p>
             <p class="metric-sub">Across requests and invites</p>
@@ -198,7 +239,7 @@
           <article class="metric-card">
             <div class="metric-head">
               <span>Upcoming Deadlines</span>
-              <span class="metric-icon tint"><img src="./assets/71e7f06f58caec73.svg" alt="" width="16" height="16" /></span>
+              <span class="metric-icon tint"><svg aria-hidden="true" width="16" height="16"><use href="#icon-cal-icon-71e"/></svg></span>
             </div>
             <p class="metric-value">2</p>
             <p class="metric-sub">In the next 7 days</p>
@@ -218,7 +259,7 @@
                 </div>
                 <button type="button" class="link-btn" data-filter-projects="all">
                   <span>All workspaces</span>
-                  <img src="./assets/993297f6de062f07.svg" alt="" width="13" height="13" />
+                  <svg aria-hidden="true" width="13" height="13"><use href="#icon-arrow-icon-993"/></svg>
                 </button>
               </div>
 
@@ -232,7 +273,7 @@
               <div class="projects-grid">
                 <article class="project-card" data-role="owned">
                   <div class="project-card-head">
-                    <span class="project-symbol tint"><img src="./assets/68cb71f9354e62c8.svg" alt="" width="17" height="17" /></span>
+                    <span class="project-symbol tint"><svg aria-hidden="true" width="17" height="17"><use href="#icon-spark-icon-68c"/></svg></span>
                     <div>
                       <h3>AI Resume Analyzer</h3>
                       <p>AI &amp; ML · Owner</p>
@@ -240,9 +281,9 @@
                   </div>
                   <div class="project-meta-row">
                     <div class="avatar-stack">
-                      <img src="./assets/ece265025be079d9.png" alt="Alex Morgan" width="24" height="24" />
-                      <img src="./assets/108d9cf71a4128f8.png" alt="Maya Chen" width="24" height="24" />
-                      <img src="./assets/0bc3ca159d89f521.png" alt="Jordan Reed" width="24" height="24" />
+                      <span class="initials size-24" role="img" aria-label="Alex Morgan">AM</span>
+                      <span class="initials size-24" role="img" aria-label="Maya Chen">MC</span>
+                      <span class="initials size-24" role="img" aria-label="Jordan Reed">JR</span>
                     </div>
                     <span class="status-pill success">On track</span>
                   </div>
@@ -258,14 +299,14 @@
                     </div>
                     <button type="button" class="btn btn-outline btn-xs" data-toast="Opening AI Resume Analyzer workspace">
                       <span>Open Workspace</span>
-                      <img src="./assets/0aa618e5ab6070ff.svg" alt="" width="13" height="13" />
+                      <svg aria-hidden="true" width="13" height="13"><use href="#icon-arrow-icon-0aa"/></svg>
                     </button>
                   </div>
                 </article>
 
                 <article class="project-card" data-role="joined">
                   <div class="project-card-head">
-                    <span class="project-symbol tint"><img src="./assets/d2188d70e688471e.svg" alt="" width="17" height="17" /></span>
+                    <span class="project-symbol tint"><svg aria-hidden="true" width="17" height="17"><use href="#icon-book-icon-d21"/></svg></span>
                     <div>
                       <h3>Smart Campus Management</h3>
                       <p>Academic · Team member</p>
@@ -273,8 +314,8 @@
                   </div>
                   <div class="project-meta-row">
                     <div class="avatar-stack">
-                      <img src="./assets/6a238cce579a6874.png" alt="Alex Morgan" width="24" height="24" />
-                      <img src="./assets/84983106812a7f2a.png" alt="Sam Rivera" width="24" height="24" />
+                      <span class="initials size-24" role="img" aria-label="Alex Morgan">AM</span>
+                      <span class="initials size-24" role="img" aria-label="Sam Rivera">SR</span>
                     </div>
                     <span class="status-pill success">On track</span>
                   </div>
@@ -290,14 +331,14 @@
                     </div>
                     <button type="button" class="btn btn-outline btn-xs" data-toast="Opening Smart Campus Management workspace">
                       <span>Open Workspace</span>
-                      <img src="./assets/0aa618e5ab6070ff.svg" alt="" width="13" height="13" />
+                      <svg aria-hidden="true" width="13" height="13"><use href="#icon-arrow-icon-0aa"/></svg>
                     </button>
                   </div>
                 </article>
 
                 <article class="project-card" data-role="owned">
                   <div class="project-card-head">
-                    <span class="project-symbol warning"><img src="./assets/f0d2a1f6b38f75a0.svg" alt="" width="17" height="17" /></span>
+                    <span class="project-symbol warning"><svg aria-hidden="true" width="17" height="17"><use href="#icon-pen-icon-f0d"/></svg></span>
                     <div>
                       <h3>Studio Relay</h3>
                       <p>Creative · Owner</p>
@@ -305,8 +346,8 @@
                   </div>
                   <div class="project-meta-row">
                     <div class="avatar-stack">
-                      <img src="./assets/ece265025be079d9.png" alt="Alex Morgan" width="24" height="24" />
-                      <img src="./assets/84983106812a7f2a.png" alt="Sam Rivera" width="24" height="24" />
+                      <span class="initials size-24" role="img" aria-label="Alex Morgan">AM</span>
+                      <span class="initials size-24" role="img" aria-label="Sam Rivera">SR</span>
                     </div>
                     <span class="status-pill warning">Needs attention</span>
                   </div>
@@ -322,14 +363,14 @@
                     </div>
                     <button type="button" class="btn btn-outline btn-xs" data-toast="Opening Studio Relay workspace">
                       <span>Open Workspace</span>
-                      <img src="./assets/0aa618e5ab6070ff.svg" alt="" width="13" height="13" />
+                      <svg aria-hidden="true" width="13" height="13"><use href="#icon-arrow-icon-0aa"/></svg>
                     </button>
                   </div>
                 </article>
 
                 <article class="project-card" data-role="joined">
                   <div class="project-card-head">
-                    <span class="project-symbol tint"><img src="./assets/3b02661f64d1bd6c.svg" alt="" width="17" height="17" /></span>
+                    <span class="project-symbol tint"><svg aria-hidden="true" width="17" height="17"><use href="#icon-code-icon-3b0"/></svg></span>
                     <div>
                       <h3>API Starter Kit</h3>
                       <p>Open Source · Team member</p>
@@ -337,8 +378,8 @@
                   </div>
                   <div class="project-meta-row">
                     <div class="avatar-stack">
-                      <img src="./assets/0bc3ca159d89f521.png" alt="Jordan Reed" width="24" height="24" />
-                      <img src="./assets/108d9cf71a4128f8.png" alt="Maya Chen" width="24" height="24" />
+                      <span class="initials size-24" role="img" aria-label="Jordan Reed">JR</span>
+                      <span class="initials size-24" role="img" aria-label="Maya Chen">MC</span>
                     </div>
                     <span class="status-pill success">On track</span>
                   </div>
@@ -354,7 +395,7 @@
                     </div>
                     <button type="button" class="btn btn-outline btn-xs" data-toast="Opening API Starter Kit workspace">
                       <span>Open Workspace</span>
-                      <img src="./assets/0aa618e5ab6070ff.svg" alt="" width="13" height="13" />
+                      <svg aria-hidden="true" width="13" height="13"><use href="#icon-arrow-icon-0aa"/></svg>
                     </button>
                   </div>
                 </article>
@@ -371,14 +412,14 @@
                 </div>
                 <button type="button" class="link-btn" data-toast="My Tasks view opened (demo preview)">
                   <span>My Tasks</span>
-                  <img src="./assets/993297f6de062f07.svg" alt="" width="13" height="13" />
+                  <svg aria-hidden="true" width="13" height="13"><use href="#icon-arrow-icon-993"/></svg>
                 </button>
               </div>
 
               <div class="task-overview-body">
                 <div class="donut-summary">
                   <div class="donut-wrap">
-                    <img src="./assets/aa50bc65849fe6fa.svg" alt="Task status chart" width="128" height="128" />
+                    <svg aria-hidden="true" width="128" height="128"><use href="#icon-task-status-donut-aa5"/></svg>
                     <span class="donut-label">24 tasks</span>
                   </div>
                   <ul class="donut-legend">
@@ -436,7 +477,7 @@
                 </div>
                 <button type="button" class="link-btn" data-toast="Explore Projects page is next">
                   <span>Explore Projects</span>
-                  <img src="./assets/993297f6de062f07.svg" alt="" width="13" height="13" />
+                  <svg aria-hidden="true" width="13" height="13"><use href="#icon-arrow-icon-993"/></svg>
                 </button>
               </div>
 
@@ -534,7 +575,7 @@
               <div class="req-list">
                 <article class="req-card" data-req-type="incoming">
                   <div class="req-person">
-                    <img src="./assets/1eda786c83009048.png" alt="Maya Chen" width="36" height="36" />
+                    <span class="initials size-36" role="img" aria-label="Maya Chen">MC</span>
                     <div>
                       <strong>Maya Chen</strong>
                       <small>AI Resume Analyzer · NLP Engineer</small>
@@ -549,7 +590,7 @@
 
                 <article class="req-card" data-req-type="outgoing">
                   <div class="req-person">
-                    <img src="./assets/5008a8735045feff.png" alt="Jordan Reed" width="36" height="36" />
+                    <span class="initials size-36" role="img" aria-label="Jordan Reed">JR</span>
                     <div>
                       <strong>Jordan Reed</strong>
                       <small>Civic Map Studio · Design Contributor</small>
@@ -561,7 +602,7 @@
 
                 <article class="req-card" data-req-type="received">
                   <div class="req-person">
-                    <img src="./assets/1a4c4f11d0fe6298.png" alt="Sam Rivera" width="36" height="36" />
+                    <span class="initials size-36" role="img" aria-label="Sam Rivera">SR</span>
                     <div>
                       <strong>Sam Rivera</strong>
                       <small>Climate Data Commons · UI/UX Contributor</small>
@@ -587,35 +628,35 @@
 
               <ul class="activity-list">
                 <li>
-                  <span class="act-icon success"><img src="./assets/a69d8633a0adab57.svg" alt="" width="14" height="14" /></span>
+                  <span class="act-icon success"><svg aria-hidden="true" width="14" height="14"><use href="#icon-check-icon-a69"/></svg></span>
                   <div>
                     <p>Maya completed Parse sample CVs</p>
                     <small>Today, 10:42 AM</small>
                   </div>
                 </li>
                 <li>
-                  <span class="act-icon tint"><img src="./assets/0e93c269280073a6.svg" alt="" width="14" height="14" /></span>
+                  <span class="act-icon tint"><svg aria-hidden="true" width="14" height="14"><use href="#icon-users-icon-0e9"/></svg></span>
                   <div>
                     <p>Sam joined the Studio Relay team</p>
                     <small>Today, 9:15 AM</small>
                   </div>
                 </li>
                 <li>
-                  <span class="act-icon tint"><img src="./assets/216c4d69b927afc4.svg" alt="" width="14" height="14" /></span>
+                  <span class="act-icon tint"><svg aria-hidden="true" width="14" height="14"><use href="#icon-file-icon-216"/></svg></span>
                   <div>
                     <p>Jordan uploaded research-notes.pdf</p>
                     <small>Aug 9, 3:20 PM</small>
                   </div>
                 </li>
                 <li>
-                  <span class="act-icon warning"><img src="./assets/35293e2da47b5a82.svg" alt="" width="14" height="14" /></span>
+                  <span class="act-icon warning"><svg aria-hidden="true" width="14" height="14"><use href="#icon-flag-icon-352"/></svg></span>
                   <div>
                     <p>AI Resume Analyzer reached Alpha</p>
                     <small>Aug 8, 12:40 PM</small>
                   </div>
                 </li>
                 <li>
-                  <span class="act-icon success"><img src="./assets/a69d8633a0adab57.svg" alt="" width="14" height="14" /></span>
+                  <span class="act-icon success"><svg aria-hidden="true" width="14" height="14"><use href="#icon-check-icon-a69"/></svg></span>
                   <div>
                     <p>Alex approved Jordan’s join request</p>
                     <small>Aug 7, 4:05 PM</small>
@@ -642,7 +683,7 @@
               </ul>
               <button type="button" class="btn btn-primary btn-full" data-toast="Profile page is next in the roadmap">
                 <span>Complete Profile</span>
-                <img src="./assets/32bf3d24b04ff257.svg" alt="" width="14" height="14" />
+                <svg aria-hidden="true" width="14" height="14"><use href="#icon-arrow-icon-32b"/></svg>
               </button>
             </section>
           </div>
