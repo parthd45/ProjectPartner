@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ProjectPartner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-top">
+        <a href="./index.html" class="brand">
+          <img src="./assets/dedfb5600037a6f8.svg" alt="ProjectPartner logo" width="32" height="32" />
+          <span>ProjectPartner</span>
+        </a>
+
+        <button type="button" class="workspace-selector" data-toast="Personal workspace selected">
+          <div class="workspace-selector-text">
+            <strong>Personal workspace</strong>
+            <small>Alex Morgan</small>
+          </div>
+          <img src="./assets/f823147871828625.svg" alt="" width="14" height="14" />
+        </button>
+
+        <nav class="nav-group">
+          <p class="nav-heading">MAIN</p>
+          <a href="#overview" class="nav-item is-active">
+            <img src="./assets/c3e4b4e043f1555e.svg" alt="" width="16" height="16" />
+            <span>Overview</span>
+          </a>
+          <a href="#recommended" class="nav-item">
+            <img src="./assets/011f4a8f1b10581a.svg" alt="" width="16" height="16" />
+            <span>Explore Projects</span>
+          </a>
+          <a href="#projects" class="nav-item">
+            <img src="./assets/111d1d1bc939a97e.svg" alt="" width="16" height="16" />
+            <span>My Projects</span>
+          </a>
+          <a href="#requests" class="nav-item" data-toast="Find Collaborators page is next">
+            <img src="./assets/d6f5e7d21f66f9c3.svg" alt="" width="16" height="16" />
+            <span>Find Collaborators</span>
+          </a>
+          <a href="#recommended" class="nav-item">
+            <img src="./assets/c4168ab8125424db.svg" alt="" width="16" height="16" />
+            <span>Recommendations</span>
+          </a>
+        </nav>
+
+        <nav class="nav-group">
+          <p class="nav-heading">WORKSPACE</p>
+          <a href="#tasks" class="nav-item">
+            <img src="./assets/72291bf0d6fb17ab.svg" alt="" width="16" height="16" />
+            <span>My Tasks</span>
+          </a>
+          <a href="#requests" class="nav-item">
+            <img src="./assets/bcfb380095afc5d2.svg" alt="" width="16" height="16" />
+            <span>Requests &amp; Invitations</span>
+            <span class="nav-badge" id="sidebarPendingBadge">3</span>
+          </a>
+          <a href="#projects" class="nav-item" data-toast="Saved Projects opened (demo preview)">
+            <img src="./assets/aa41ef6b17691697.svg" alt="" width="16" height="16" />
+            <span>Saved Projects</span>
+          </a>
+          <a href="#activity" class="nav-item">
+            <img src="./assets/e60bb71c7d89b20f.svg" alt="" width="16" height="16" />
+            <span>Notifications</span>
+          </a>
+        </nav>
+
+        <nav class="nav-group">
+          <p class="nav-heading">ACCOUNT</p>
+          <a href="#profile" class="nav-item">
+            <img src="./assets/4f7f5ad52131dee3.svg" alt="" width="16" height="16" />
+            <span>My Profile</span>
+          </a>
+          <a href="#profile" class="nav-item" data-toast="Settings opened (demo preview)">
+            <img src="./assets/1faf7e3aea72a784.svg" alt="" width="16" height="16" />
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="profile-mini">
+          <img src="./assets/ece265025be079d9.png" alt="Alex Morgan" width="32" height="32" />
+          <div>
+            <strong>Alex Morgan</strong>
+            <small class="status-online">● Available to collaborate</small>
+          </div>
+        </div>
+        <a href="./login.html" class="nav-item nav-logout">
+          <img src="./assets/3a5264741d94e685.svg" alt="" width="16" height="16" />
+          <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Dashboard Surface -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="menuToggleBtn" aria-label="Toggle sidebar">
+            <img src="./assets/947a3793ef1dac69.svg" alt="" width="18" height="18" />
+          </button>
+          <div class="breadcrumb">
+            <span class="crumb-muted">Workspace</span>
+            <img src="./assets/c88fe6121bd9607b.svg" alt="" width="12" height="12" />
+            <strong>Overview</strong>
+          </div>
+        </div>
+
+        <div class="topbar-search">
+          <img src="./assets/88d06c2d290c8ec5.svg" alt="" width="15" height="15" />
+          <input type="search" id="dashSearch" placeholder="Search anything…" aria-label="Search dashboard" />
+          <kbd>⌘ K</kbd>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn has-badge" data-toast="3 unread notifications" aria-label="Notifications">
+            <img src="./assets/06f87b777ded1dc7.svg" alt="" width="17" height="17" />
+            <span class="dot-badge">3</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode">
+            <img src="./assets/d6b1c5738ca582b4.svg" alt="" width="17" height="17" />
+          </button>
+          <img src="./assets/5fc5a77637b51e92.png" alt="Alex Morgan" class="topbar-avatar" width="32" height="32" />
+          <button type="button" class="btn btn-primary btn-sm" data-toast="Create Project modal is in Project Discovery">
+            <img src="./assets/8f596d4b37aa218c.svg" alt="" width="14" height="14" />
+            <span>Create Project</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-content" id="overview">
+        <!-- Greeting Banner -->
+        <section class="greeting-row">
+          <div>
+            <div class="greeting-meta">
+              <span class="date-label">
+                <img src="./assets/fa176a34abe0313c.svg" alt="" width="13" height="13" />
+                Monday, August 10, 2026
+              </span>
+              <span class="demo-chip">DEMO DATA</span>
+            </div>
+            <h1 class="greeting-title">Good morning, Alex!</h1>
+            <p class="greeting-sub">Here’s what’s happening with your projects today.</p>
+          </div>
+
+          <div class="greeting-actions">
+            <a href="#recommended" class="btn btn-secondary">
+              <img src="./assets/fbe3e96b7e139a0a.svg" alt="" width="15" height="15" />
+              <span>Explore Projects</span>
+            </a>
+            <button type="button" class="btn btn-primary" data-toast="Create Project modal is in Project Discovery">
+              <img src="./assets/8f596d4b37aa218c.svg" alt="" width="15" height="15" />
+              <span>Create Project</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4 KPI Metrics -->
+        <section class="metrics-grid" aria-label="Key metrics">
+          <article class="metric-card">
+            <div class="metric-head">
+              <span>Active Projects</span>
+              <span class="metric-icon tint"><img src="./assets/8a4bf6b6d4c1889e.svg" alt="" width="16" height="16" /></span>
+            </div>
+            <p class="metric-value">4</p>
+            <p class="metric-sub">2 owned · 2 joined</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span>Tasks Completed</span>
+              <span class="metric-icon success"><img src="./assets/5ba5299089cda9f7.svg" alt="" width="16" height="16" /></span>
+            </div>
+            <p class="metric-value">18/24</p>
+            <p class="metric-sub">75% of your tasks</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span>Pending Requests</span>
+              <span class="metric-icon warning"><img src="./assets/c5c09669eea00bbe.svg" alt="" width="16" height="16" /></span>
+            </div>
+            <p class="metric-value" id="metricPendingValue">3</p>
+            <p class="metric-sub">Across requests and invites</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span>Upcoming Deadlines</span>
+              <span class="metric-icon tint"><img src="./assets/71e7f06f58caec73.svg" alt="" width="16" height="16" /></span>
+            </div>
+            <p class="metric-value">2</p>
+            <p class="metric-sub">In the next 7 days</p>
+          </article>
+        </section>
+
+        <!-- Main Two-Column Grid -->
+        <div class="content-grid">
+          <!-- Left Primary Column -->
+          <div class="col-primary">
+            <!-- Active Projects -->
+            <section class="panel" id="projects">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Active projects</h2>
+                  <p class="panel-sub">Pick up where you left off.</p>
+                </div>
+                <button type="button" class="link-btn" data-filter-projects="all">
+                  <span>All workspaces</span>
+                  <img src="./assets/993297f6de062f07.svg" alt="" width="13" height="13" />
+                </button>
+              </div>
+
+              <div class="tab-bar" role="tablist" aria-label="Filter projects">
+                <button type="button" class="tab-btn is-active" data-project-tab="all">All Projects</button>
+                <button type="button" class="tab-btn" data-project-tab="owned">Owned</button>
+                <button type="button" class="tab-btn" data-project-tab="joined">Joined</button>
+                <button type="button" class="tab-btn" data-project-tab="completed">Completed</button>
+              </div>
+
+              <div class="projects-grid">
+                <article class="project-card" data-role="owned">
+                  <div class="project-card-head">
+                    <span class="project-symbol tint"><img src="./assets/68cb71f9354e62c8.svg" alt="" width="17" height="17" /></span>
+                    <div>
+                      <h3>AI Resume Analyzer</h3>
+                      <p>AI &amp; ML · Owner</p>
+                    </div>
+                  </div>
+                  <div class="project-meta-row">
+                    <div class="avatar-stack">
+                      <img src="./assets/ece265025be079d9.png" alt="Alex Morgan" width="24" height="24" />
+                      <img src="./assets/108d9cf71a4128f8.png" alt="Maya Chen" width="24" height="24" />
+                      <img src="./assets/0bc3ca159d89f521.png" alt="Jordan Reed" width="24" height="24" />
+                    </div>
+                    <span class="status-pill success">On track</span>
+                  </div>
+                  <div class="progress-label">
+                    <span>6 of 8 tasks</span>
+                    <strong>75%</strong>
+                  </div>
+                  <div class="progress-track"><span style="width: 75%"></span></div>
+                  <div class="project-footer">
+                    <div>
+                      <strong>Beta feedback round</strong>
+                      <small>Target Aug 21</small>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-xs" data-toast="Opening AI Resume Analyzer workspace">
+                      <span>Open Workspace</span>
+                      <img src="./assets/0aa618e5ab6070ff.svg" alt="" width="13" height="13" />
+                    </button>
+                  </div>
+                </article>
+
+                <article class="project-card" data-role="joined">
+                  <div class="project-card-head">
+                    <span class="project-symbol tint"><img src="./assets/d2188d70e688471e.svg" alt="" width="17" height="17" /></span>
+                    <div>
+                      <h3>Smart Campus Management</h3>
+                      <p>Academic · Team member</p>
+                    </div>
+                  </div>
+                  <div class="project-meta-row">
+                    <div class="avatar-stack">
+                      <img src="./assets/6a238cce579a6874.png" alt="Alex Morgan" width="24" height="24" />
+                      <img src="./assets/84983106812a7f2a.png" alt="Sam Rivera" width="24" height="24" />
+                    </div>
+                    <span class="status-pill success">On track</span>
+                  </div>
+                  <div class="progress-label">
+                    <span>4 of 5 tasks</span>
+                    <strong>80%</strong>
+                  </div>
+                  <div class="progress-track"><span style="width: 80%"></span></div>
+                  <div class="project-footer">
+                    <div>
+                      <strong>Prototype handoff</strong>
+                      <small>Target Aug 18</small>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-xs" data-toast="Opening Smart Campus Management workspace">
+                      <span>Open Workspace</span>
+                      <img src="./assets/0aa618e5ab6070ff.svg" alt="" width="13" height="13" />
+                    </button>
+                  </div>
+                </article>
+
+                <article class="project-card" data-role="owned">
+                  <div class="project-card-head">
+                    <span class="project-symbol warning"><img src="./assets/f0d2a1f6b38f75a0.svg" alt="" width="17" height="17" /></span>
+                    <div>
+                      <h3>Studio Relay</h3>
+                      <p>Creative · Owner</p>
+                    </div>
+                  </div>
+                  <div class="project-meta-row">
+                    <div class="avatar-stack">
+                      <img src="./assets/ece265025be079d9.png" alt="Alex Morgan" width="24" height="24" />
+                      <img src="./assets/84983106812a7f2a.png" alt="Sam Rivera" width="24" height="24" />
+                    </div>
+                    <span class="status-pill warning">Needs attention</span>
+                  </div>
+                  <div class="progress-label">
+                    <span>3 of 5 tasks</span>
+                    <strong>60%</strong>
+                  </div>
+                  <div class="progress-track"><span style="width: 60%"></span></div>
+                  <div class="project-footer">
+                    <div>
+                      <strong>Design critique</strong>
+                      <small>Target Aug 17</small>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-xs" data-toast="Opening Studio Relay workspace">
+                      <span>Open Workspace</span>
+                      <img src="./assets/0aa618e5ab6070ff.svg" alt="" width="13" height="13" />
+                    </button>
+                  </div>
+                </article>
+
+                <article class="project-card" data-role="joined">
+                  <div class="project-card-head">
+                    <span class="project-symbol tint"><img src="./assets/3b02661f64d1bd6c.svg" alt="" width="17" height="17" /></span>
+                    <div>
+                      <h3>API Starter Kit</h3>
+                      <p>Open Source · Team member</p>
+                    </div>
+                  </div>
+                  <div class="project-meta-row">
+                    <div class="avatar-stack">
+                      <img src="./assets/0bc3ca159d89f521.png" alt="Jordan Reed" width="24" height="24" />
+                      <img src="./assets/108d9cf71a4128f8.png" alt="Maya Chen" width="24" height="24" />
+                    </div>
+                    <span class="status-pill success">On track</span>
+                  </div>
+                  <div class="progress-label">
+                    <span>5 of 6 tasks</span>
+                    <strong>83%</strong>
+                  </div>
+                  <div class="progress-track"><span style="width: 83%"></span></div>
+                  <div class="project-footer">
+                    <div>
+                      <strong>Release candidate</strong>
+                      <small>Target Aug 24</small>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-xs" data-toast="Opening API Starter Kit workspace">
+                      <span>Open Workspace</span>
+                      <img src="./assets/0aa618e5ab6070ff.svg" alt="" width="13" height="13" />
+                    </button>
+                  </div>
+                </article>
+              </div>
+              <p class="empty-msg" id="emptyProjectsMsg" hidden>No completed projects yet.</p>
+            </section>
+
+            <!-- Task Overview -->
+            <section class="panel" id="tasks">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Task overview</h2>
+                  <p class="panel-sub">Your work across active projects.</p>
+                </div>
+                <button type="button" class="link-btn" data-toast="My Tasks view opened (demo preview)">
+                  <span>My Tasks</span>
+                  <img src="./assets/993297f6de062f07.svg" alt="" width="13" height="13" />
+                </button>
+              </div>
+
+              <div class="task-overview-body">
+                <div class="donut-summary">
+                  <div class="donut-wrap">
+                    <img src="./assets/aa50bc65849fe6fa.svg" alt="Task status chart" width="128" height="128" />
+                    <span class="donut-label">24 tasks</span>
+                  </div>
+                  <ul class="donut-legend">
+                    <li><span class="dot done"></span> <strong>18 Done</strong></li>
+                    <li><span class="dot progress"></span> <strong>3 In Progress</strong></li>
+                    <li><span class="dot todo"></span> <strong>3 To Do</strong></li>
+                    <li class="legend-note">1 overdue · included in To Do</li>
+                  </ul>
+                </div>
+
+                <div class="task-list">
+                  <div class="task-item">
+                    <div>
+                      <strong>Write onboarding empty state</strong>
+                      <small>Studio Relay</small>
+                    </div>
+                    <div class="task-badges">
+                      <span class="priority high">High</span>
+                      <span class="task-due overdue">Aug 8</span>
+                      <span class="status-pill danger">To Do · overdue</span>
+                    </div>
+                  </div>
+                  <div class="task-item">
+                    <div>
+                      <strong>Review matching heuristics</strong>
+                      <small>AI Resume Analyzer</small>
+                    </div>
+                    <div class="task-badges">
+                      <span class="priority high">High</span>
+                      <span class="task-due">Aug 12</span>
+                      <span class="status-pill tint">In Progress</span>
+                    </div>
+                  </div>
+                  <div class="task-item">
+                    <div>
+                      <strong>Recheck mobile navigation</strong>
+                      <small>Smart Campus Management</small>
+                    </div>
+                    <div class="task-badges">
+                      <span class="priority medium">Medium</span>
+                      <span class="task-due">Aug 14</span>
+                      <span class="status-pill neutral">To Do</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Recommended Projects -->
+            <section class="panel" id="recommended">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Recommended projects</h2>
+                  <p class="panel-sub">Ranked by skills (60%), interests (25%) and availability (15%).</p>
+                </div>
+                <button type="button" class="link-btn" data-toast="Explore Projects page is next">
+                  <span>Explore Projects</span>
+                  <img src="./assets/993297f6de062f07.svg" alt="" width="13" height="13" />
+                </button>
+              </div>
+
+              <div class="rec-list">
+                <article class="rec-card">
+                  <div class="rec-head">
+                    <div>
+                      <h3>Open Source Finance Tracker</h3>
+                      <p>Product Designer · 2 seats</p>
+                    </div>
+                    <span class="match-pill">90%</span>
+                  </div>
+                  <p class="rec-detail"><strong>Required:</strong> JavaScript · UI/UX · Data Analytics</p>
+                  <p class="rec-detail"><strong>Matching:</strong> JavaScript, UI/UX · <span class="missing">Missing: Data Analytics</span></p>
+                  <p class="rec-scores">Skills 83% · Interests 100% · Availability 100%</p>
+                  <div class="rec-actions">
+                    <button type="button" class="btn btn-outline btn-xs" data-toast="Viewing Open Source Finance Tracker details">View Details</button>
+                    <button type="button" class="btn btn-primary btn-xs" data-toast="Join request sent to Open Source Finance Tracker">Request to Join</button>
+                  </div>
+                </article>
+
+                <article class="rec-card">
+                  <div class="rec-head">
+                    <div>
+                      <h3>Civic Map Studio</h3>
+                      <p>Design Contributor · 1 seat</p>
+                    </div>
+                    <span class="match-pill">84%</span>
+                  </div>
+                  <p class="rec-detail"><strong>Required:</strong> Figma · UI/UX · Mapbox</p>
+                  <p class="rec-detail"><strong>Matching:</strong> Figma, UI/UX · <span class="missing">Missing: Mapbox</span></p>
+                  <p class="rec-scores">Skills 80% · Interests 84% · Availability 100%</p>
+                  <div class="rec-actions">
+                    <button type="button" class="btn btn-outline btn-xs" data-toast="Viewing Civic Map Studio details">View Details</button>
+                    <button type="button" class="btn btn-primary btn-xs" data-toast="Join request sent to Civic Map Studio">Request to Join</button>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Secondary Column -->
+          <div class="col-secondary">
+            <!-- Upcoming Deadlines -->
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Upcoming deadlines</h2>
+                  <p class="panel-sub">Next on your schedule.</p>
+                </div>
+                <span class="subtle-link">Calendar</span>
+              </div>
+
+              <div class="deadline-list">
+                <div class="deadline-item">
+                  <div class="date-box"><strong>12</strong><span>WED</span></div>
+                  <div>
+                    <strong>Review matching heuristics</strong>
+                    <small>AI Resume Analyzer · Task · August</small>
+                  </div>
+                </div>
+                <div class="deadline-item">
+                  <div class="date-box"><strong>14</strong><span>FRI</span></div>
+                  <div>
+                    <strong>Recheck mobile navigation</strong>
+                    <small>Smart Campus Management · Task · August</small>
+                  </div>
+                </div>
+                <div class="deadline-item">
+                  <div class="date-box"><strong>17</strong><span>MON</span></div>
+                  <div>
+                    <strong>Design critique</strong>
+                    <small>Studio Relay · Milestone · August</small>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Requests & Invitations -->
+            <section class="panel" id="requests">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Requests &amp; invitations</h2>
+                  <p class="panel-sub"><span id="panelPendingCount">3</span> pending across your projects.</p>
+                </div>
+              </div>
+
+              <div class="tab-bar tab-bar-compact" role="tablist">
+                <button type="button" class="tab-btn is-active" data-req-tab="incoming">Incoming</button>
+                <button type="button" class="tab-btn" data-req-tab="outgoing">Outgoing</button>
+                <button type="button" class="tab-btn" data-req-tab="received">Received</button>
+                <button type="button" class="tab-btn" data-req-tab="sent">Sent</button>
+              </div>
+
+              <div class="req-list">
+                <article class="req-card" data-req-type="incoming">
+                  <div class="req-person">
+                    <img src="./assets/1eda786c83009048.png" alt="Maya Chen" width="36" height="36" />
+                    <div>
+                      <strong>Maya Chen</strong>
+                      <small>AI Resume Analyzer · NLP Engineer</small>
+                    </div>
+                  </div>
+                  <p class="req-meta">Python · NLP · <span class="text-success">94% match</span></p>
+                  <div class="req-actions">
+                    <button type="button" class="btn btn-primary btn-xs" data-resolve-req="Approved Maya Chen's request">Approve</button>
+                    <button type="button" class="btn btn-outline btn-xs" data-resolve-req="Rejected Maya Chen's request">Reject</button>
+                  </div>
+                </article>
+
+                <article class="req-card" data-req-type="outgoing">
+                  <div class="req-person">
+                    <img src="./assets/5008a8735045feff.png" alt="Jordan Reed" width="36" height="36" />
+                    <div>
+                      <strong>Jordan Reed</strong>
+                      <small>Civic Map Studio · Design Contributor</small>
+                    </div>
+                  </div>
+                  <p class="req-meta">Figma · Design systems · <span class="text-success">84% match</span></p>
+                  <span class="status-pill neutral">Pending response</span>
+                </article>
+
+                <article class="req-card" data-req-type="received">
+                  <div class="req-person">
+                    <img src="./assets/1a4c4f11d0fe6298.png" alt="Sam Rivera" width="36" height="36" />
+                    <div>
+                      <strong>Sam Rivera</strong>
+                      <small>Climate Data Commons · UI/UX Contributor</small>
+                    </div>
+                  </div>
+                  <p class="req-meta">Research · Figma · <span class="text-success">88% match</span></p>
+                  <div class="req-actions">
+                    <button type="button" class="btn btn-primary btn-xs" data-resolve-req="Accepted Sam Rivera's invite">Accept</button>
+                    <button type="button" class="btn btn-outline btn-xs" data-resolve-req="Declined Sam Rivera's invite">Decline</button>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section class="panel" id="activity">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Recent activity</h2>
+                  <p class="panel-sub">Latest updates from your teams.</p>
+                </div>
+              </div>
+
+              <ul class="activity-list">
+                <li>
+                  <span class="act-icon success"><img src="./assets/a69d8633a0adab57.svg" alt="" width="14" height="14" /></span>
+                  <div>
+                    <p>Maya completed Parse sample CVs</p>
+                    <small>Today, 10:42 AM</small>
+                  </div>
+                </li>
+                <li>
+                  <span class="act-icon tint"><img src="./assets/0e93c269280073a6.svg" alt="" width="14" height="14" /></span>
+                  <div>
+                    <p>Sam joined the Studio Relay team</p>
+                    <small>Today, 9:15 AM</small>
+                  </div>
+                </li>
+                <li>
+                  <span class="act-icon tint"><img src="./assets/216c4d69b927afc4.svg" alt="" width="14" height="14" /></span>
+                  <div>
+                    <p>Jordan uploaded research-notes.pdf</p>
+                    <small>Aug 9, 3:20 PM</small>
+                  </div>
+                </li>
+                <li>
+                  <span class="act-icon warning"><img src="./assets/35293e2da47b5a82.svg" alt="" width="14" height="14" /></span>
+                  <div>
+                    <p>AI Resume Analyzer reached Alpha</p>
+                    <small>Aug 8, 12:40 PM</small>
+                  </div>
+                </li>
+                <li>
+                  <span class="act-icon success"><img src="./assets/a69d8633a0adab57.svg" alt="" width="14" height="14" /></span>
+                  <div>
+                    <p>Alex approved Jordan’s join request</p>
+                    <small>Aug 7, 4:05 PM</small>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Profile Completion -->
+            <section class="panel" id="profile">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Profile completion</h2>
+                  <p class="panel-sub">Help teammates find and trust you.</p>
+                </div>
+                <strong class="pct-accent">50% complete</strong>
+              </div>
+              <div class="progress-track"><span style="width: 50%"></span></div>
+              <ul class="checklist">
+                <li class="done">✓ Add your skills</li>
+                <li>○ Add portfolio links</li>
+                <li class="done">✓ Set your availability</li>
+                <li>○ Complete your bio</li>
+              </ul>
+              <button type="button" class="btn btn-primary btn-full" data-toast="Profile page is next in the roadmap">
+                <span>Complete Profile</span>
+                <img src="./assets/32bf3d24b04ff257.svg" alt="" width="14" height="14" />
+              </button>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="dashToast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./dashboard.js"></script>
+</body>
+</html>

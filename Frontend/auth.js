@@ -63,8 +63,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (!valid || !formStatus) return;
-      formStatus.textContent = `Signed in as ${email} (demo preview — backend auth not connected yet).`;
+      const submitBtn = document.getElementById("loginSubmitBtn");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in…";
+      }
+      formStatus.textContent = `Signed in as ${email}. Opening your dashboard…`;
       formStatus.hidden = false;
+      setTimeout(() => {
+        window.location.href = "./dashboard.html";
+      }, 650);
     });
   }
 
