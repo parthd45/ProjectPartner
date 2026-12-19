@@ -98,18 +98,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let pendingOtpToken = "";
     let resendTimer = null;
 
-    function resolveApiUrl(endpoint) {
-      const { protocol, hostname, port } = window.location;
-      const staticPorts = new Set(["5500", "5501", "5502", "5173", "8080"]);
-      if (protocol === "file:") {
-        return `http://localhost:3000${endpoint}`;
-      }
-      if ((hostname === "localhost" || hostname === "127.0.0.1") && staticPorts.has(port)) {
-        return `http://${hostname}:3000${endpoint}`;
-      }
-      return endpoint;
-    }
-
     async function postApiJson(endpoint, payload) {
       const res = await fetch(resolveApiUrl(endpoint), {
         method: "POST",
