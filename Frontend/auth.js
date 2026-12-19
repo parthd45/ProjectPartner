@@ -44,123 +44,96 @@ document.addEventListener("DOMContentLoaded", () => {
     const code = byId("otpCode");
     const resend = byId("resendBtn");
     const submit = form.querySelector('[type="submit"]');
-    let pendingEmail = "";
+    let step = register ? "send-otp" : "login";
+    let details;
     let busy = false;
     let cooldown = 0;
 
-    async function restoreSession() {
-      try {
-        const { auth } = await getSupabaseClient();
-        const { data } = await auth.getSession();
-        if (!data.session || busy || pendingEmail) return;
-        const { data: current } = await auth.getUser();
-        if (current.user && !busy && !pendingEmail) location.replace("./dashboard.html");
-      } catch (error) {
-        if (!busy) status(error.message || "Could not check your session.");
-      }
-    }
-    restoreSession();
-
-    function status(message, success = false) {
-      formStatus.classList.toggle("field-error", !success);
-      formStatus.classList.toggle("form-status", success);
+    function status(message) {
+      formStatus.className = "field-error";
       formStatus.textContent = message;
       formStatus.hidden = !message;
     }
 
-    function refreshButtons() {
+    accountApi("session").then(({ user }) => {
+      if (user && !busy) location.replace("./dashboard.html");
+    }).catch(err => status(err.message));
+
+    function buttons() {
       submit.disabled = busy;
+      if (!resend) return;
       resend.disabled = busy || cooldown > 0;
       resend.textContent = cooldown ? "Resend (" + cooldown + "s)" : "Resend";
     }
 
-    function startCooldown() {
-      cooldown = 60;
-      const timer = setInterval(() => {
-        if (--cooldown === 0) clearInterval(timer);
-        refreshButtons();
-      }, 1000);
-    }
-
-    function showVerification(address, sent) {
-      pendingEmail = address;
-      password.value = "";
-      form.querySelectorAll(".field-group, .forgot-row, .legal-note").forEach(el => el.hidden = true);
-      byId("otpGroup").hidden = false;
-      byId("otpHint").textContent = "Enter the code for " + address + ".";
-      document.querySelector(".auth-title").textContent = "Verify your email";
-      document.querySelector(".auth-subtitle").textContent = sent
-        ? "Check your inbox or spam folder. If you already have an account, log in."
-        : "Your email is unconfirmed. Use your code or request another.";
-      const restart = document.createElement("a");
-      restart.className = "auth-link";
-      restart.href = location.pathname;
-      restart.textContent = "Use another email";
-      byId("otpGroup").append(restart);
-      submit.textContent = "Verify and continue";
-      if (sent) startCooldown();
-      code.focus();
+    function showStep(next, title, subtitle, label, ...fields) {
+      step = next;
+      form.querySelectorAll(".field-group").forEach(group => {
+        group.hidden = !fields.some(field => group.contains(field));
+      });
+      byId("restart").hidden = false;
+      document.querySelector(".legal-note").hidden = next !== "register";
+      document.querySelector(".auth-title").textContent = title;
+      document.querySelector(".auth-subtitle").textContent = subtitle;
+      submit.textContent = label;
+      fields[0].focus();
     }
 
     async function run(action) {
       if (busy) return;
       busy = true;
+      buttons();
       status("");
-      refreshButtons();
       try {
-        const client = await getSupabaseClient();
-        await action(client.auth);
-      } catch (error) {
-        status(error.message || "Unable to connect. Please try again.");
+        await action();
+      } catch (err) {
+        status(err.message);
       } finally {
         busy = false;
-        refreshButtons();
+        buttons();
       }
     }
 
-    resend.addEventListener("click", () => run(async auth => {
-      const { error } = await auth.resend({ type: "signup", email: pendingEmail });
-      if (error) throw error;
-      startCooldown();
+    async function sendCode() {
+      await accountApi("send-otp", details);
+      showStep("verify-otp", "Verify your email", "Check " + details.email + " for a six-digit code.",
+        "Verify OTP", code);
+      byId("otpHint").textContent = "The code expires in 10 minutes. Already registered? Log in instead.";
       code.value = "";
-      code.focus();
-      status("Check your inbox for a new code.", true);
-    }));
+      cooldown = 60;
+      const timer = setInterval(() => {
+        if (--cooldown === 0 || step !== "verify-otp") clearInterval(timer);
+        buttons();
+      }, 1000);
+    }
 
+    resend?.addEventListener("click", () => run(sendCode));
     form.addEventListener("submit", event => {
       event.preventDefault();
-      const address = email.value.trim().toLowerCase();
-      const name = fullName?.value.trim();
-      const token = code.value.trim();
-      const secret = password.value;
-      if (pendingEmail) {
-        if (!/^\d{6}$/.test(token)) return status("Enter the six-digit code.");
-      } else {
-        if (register && name.length < 2) return status("Enter your full name.");
-        if (!isValidEmail(address)) return status("Enter a valid email address.");
+      run(async () => {
+        const address = email.value.trim().toLowerCase();
+        if (step === "send-otp" || step === "login") {
+          if (!isValidEmail(address)) return status("Enter a valid email address.");
+          if (register) {
+            details = { fullName: fullName.value.trim(), email: address };
+            if (details.fullName.length < 2) return status("Enter your full name.");
+            return sendCode();
+          }
+        }
+        if (step === "verify-otp") {
+          const token = code.value.trim();
+          if (!/^\d{6}$/.test(token)) return status("Enter the six-digit code.");
+          await accountApi(step, { email: details.email, code: token });
+          code.value = "";
+          return showStep("register", "Set your password", "Email verified. Choose a password for " + details.email + ".",
+            "Create Account", password, byId("confirmPassword"));
+        }
+        const secret = password.value;
         if (!secret) return status("Enter your password.");
-        if (register && secret.length < 8) return status("Use at least eight characters for your password.");
-      }
-
-      run(async auth => {
-        let result;
-        if (pendingEmail) {
-          result = await auth.verifyOtp({ email: pendingEmail, token, type: "email" });
-        } else if (register) {
-          result = await auth.signUp({
-            email: address, password: secret, options: { data: { full_name: name } }
-          });
-        } else {
-          result = await auth.signInWithPassword({ email: address, password: secret });
-        }
-        const { data, error } = result;
-        if (!register && !pendingEmail && error?.code === "email_not_confirmed") {
-          return showVerification(address, false);
-        }
-        if (error) throw error;
-        if (data.session) return location.replace("./dashboard.html");
-        if (register && !pendingEmail) return showVerification(address, true);
-        status("Please log in again to continue.");
+        if (register && (secret.length < 8 || secret.length > 128)) return status("Use 8 to 128 characters for your password.");
+        if (register && secret !== byId("confirmPassword").value) return status("Passwords do not match.");
+        await accountApi(step, { email: register ? details.email : address, password: secret });
+        location.replace("./dashboard.html");
       });
     });
   }

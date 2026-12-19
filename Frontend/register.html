@@ -29,7 +29,7 @@
               name="fullName"
               class="field-input"
               placeholder="Alex Morgan"
-              autocomplete="name"
+              autocomplete="name" maxlength="100"
               required
             />
             <p class="field-error" id="fullNameError" hidden></p>
@@ -53,7 +53,7 @@
             <p class="field-error" id="emailError" hidden></p>
           </div>
 
-          <div class="field-group">
+          <div class="field-group" hidden>
             <label for="password" class="field-label">Password</label>
             <div class="password-wrap">
               <input
@@ -62,7 +62,7 @@
                 name="password"
                 class="field-input password-input"
                 placeholder="At least 8 characters"
-                autocomplete="new-password"
+                autocomplete="new-password" maxlength="128"
                 required
               />
               <button
@@ -78,7 +78,12 @@
             <p class="field-error" id="passwordError" hidden></p>
           </div>
 
-          <p class="legal-note">By signing up, you agree to the Terms and Privacy Policy.</p>
+          <div class="field-group" hidden>
+            <label for="confirmPassword" class="field-label">Confirm password</label>
+            <input type="password" id="confirmPassword" class="field-input" autocomplete="new-password" maxlength="128" />
+          </div>
+
+          <p class="legal-note" hidden>By signing up, you agree to the Terms and Privacy Policy.</p>
 
           <div class="field-group otp-group" id="otpGroup" hidden>
             <label for="otpCode" class="field-label">Verification code</label>
@@ -99,7 +104,8 @@
             <p class="field-error" id="otpError" hidden></p>
           </div>
 
-          <button type="submit" class="btn-submit">Create Account</button>
+          <button type="submit" class="btn-submit">Send OTP</button>
+          <a id="restart" class="auth-link" href="./register.html" hidden>Start again</a>
 
           <p class="form-status" id="formStatus" role="status" aria-live="polite" hidden></p>
 
@@ -112,7 +118,7 @@
     </section>
   </main>
 
-  <script src="./supabase-client.js"></script>
+  <script src="./account-api.js"></script>
   <script src="./auth.js"></script>
 </body>
 </html>

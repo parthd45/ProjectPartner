@@ -1,23 +1,17 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const login = () => location.replace("./login.html");
   try {
-    const client = await getSupabaseClient();
-    const { data: { user }, error } = await client.auth.getUser();
-    if (error || !user) return login();
-
-    client.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || (session && session.user.id !== user.id)) {
-        document.body.hidden = true;
-        login();
-      }
-    });
+    const { user } = await accountApi("session");
+    if (!user) return login();
     window.addEventListener("pageshow", event => {
       if (event.persisted) location.reload();
     });
-
-    const { data: profile } = await client.from("profiles")
-      .select("full_name").eq("id", user.id).maybeSingle();
-    const name = profile?.full_name || user.email || "Member";
+    document.addEventListener("visibilitychange", async () => {
+      if (document.hidden) return;
+      const session = await accountApi("session").catch(() => null);
+      if (session?.user?.id !== user.id) login();
+    });
+    const name = user.full_name;
     const words = name.trim().split(/\s+/);
     document.querySelector(".workspace-selector-text small").textContent = name;
     document.querySelector(".profile-mini strong").textContent = name;
@@ -30,8 +24,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelector(".nav-logout").addEventListener("click", async event => {
       event.preventDefault();
       try {
-        const { error } = await client.auth.signOut({ scope: "local" });
-        if (error) throw error;
+        await accountApi("logout", {});
         login();
       } catch {
         showToast("Could not log out. Please try again.");
