@@ -1,4 +1,4 @@
--- Step 2. Pass options.data.full_name when calling Supabase signUp.
+-- Step 2. The backend supplies user_metadata.full_name after Brevo verification.
 begin;
 create or replace function public.create_projectpartner_profile()
 returns trigger

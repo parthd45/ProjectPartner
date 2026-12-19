@@ -1,48 +1,26 @@
-# Backend — ProjectPartner
+# ProjectPartner accounts
 
-The **ProjectPartner** backend handles authentication, skill-based collaborator matching, team formation, workspace management, file metadata, and progress analytics.
+Brevo delivers the six-digit code. Node checks the code before creating a confirmed Supabase Auth user. Supabase manages passwords and sessions. The browser talks only to the same-origin backend for account operations.
 
----
+## Supabase setup
 
-## Current Status
+1. If you already ran `profiles.sql`, `register.sql` and `login_profile.sql`, keep those tables and policies. For a new project, run those files from `Backend/database` in that order first.
+2. Run `database/02_email_verifications.sql` in the SQL Editor. This creates private verification and rate limit records. The earlier draft's custom users and sessions tables are unused. This setup does not migrate or delete them.
+3. Keep the email/password provider enabled. At cutover turn off **Allow new users to sign up** under Authentication. This project-wide setting closes public signup. The backend uses the admin API after Brevo verification. Check other apps sharing this project before changing the setting.
 
-- ✅ **System Architecture & 17-Table ERD:** Designed across 4 domains (`Profile`, `Project`, `Work`, `Trust & Audit`)
-- ✅ **Environment Template (`Backend/.env.example`):** Added Brevo transactional email variables for authentication/notifications
-- 🔄 **Backend Implementation:** In progress (folder structured; server & API routes to be implemented here)
+## Vercel environment variables
 
----
+Use `Backend/.env.example` as the checklist. Keep secrets out of Git and client scripts.
 
-## Planned Architecture & Tech Stack
+- Keep `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Add a server-only `SUPABASE_SECRET_KEY` beginning with `sb_secret_` from Supabase API Keys. All three must belong to the same project.
+- In Supabase Connect, copy the transaction pooler URI (port 6543) into `DATABASE_URL`. Substitute the URL-encoded database password. Use the same project as Auth.
+- Generate `OTP_SECRET` once with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Store only the output in the environment variable.
+- Keep `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` and `BREVO_SENDER_NAME`. Use a verified sender. Brevo SMTP configuration is unnecessary.
 
-- **Runtime & Framework:** Node.js + Express.js (REST API)
-- **Database & Auth:** Supabase
-  - **Supabase Auth:** Signup, login, sessions, password recovery (`auth.users`)
-  - **PostgreSQL:** Profiles, skills, projects, roles, join requests, invitations, members, milestones, tasks, resources, comments, updates, notifications, activity logs, and reviews
-  - **Supabase Storage:** Profile photos and project attachments
-- **Email Service:** Brevo (transactional & email authentication flows)
+## Local checks
 
----
+Combine both branches' changes first. Put local variables in `Backend/.env`, run `npm ci --prefix Backend` then `node Backend/server.js`. Open http://localhost:3000/register.html.
 
-## Files in `Backend/`
+Register a fresh email. Check for one Brevo code, then verify, set a password, log out and sign in again. Confirm the profile appears in Supabase. Existing confirmed Supabase users can log in directly. A pre-existing unconfirmed account needs separate attention in Supabase Auth. Registration never overwrites existing accounts.
 
-- `.env.example` — Template for required environment variables:
-  - `BREVO_API_KEY`
-  - `BREVO_SENDER_EMAIL`
-  - `BREVO_SENDER_NAME`
-- `Readme.md` — Backend documentation and implementation roadmap
-
----
-
-## Environment Setup (Planned)
-
-1. Copy `Backend/.env.example` to `Backend/.env` (`.env` files are ignored by the root `.gitignore`).
-2. Fill in your Brevo credentials and upcoming Supabase configuration keys (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, etc.).
-
----
-
-## Next Steps
-
-1. Initialize Node.js project (`package.json`) and Express server inside `Backend/`.
-2. Provision Supabase PostgreSQL tables, foreign keys, and Row Level Security (RLS) policies from the finalized ERD.
-3. Implement Auth, Profile/Skills, Project Discovery, Matching, and Workspace CRUD endpoints.
-4. Connect Brevo transactional emails and wire the `Frontend/` pages to live API endpoints.
+Codes expire after ten minutes or five guesses. Verification grants ten minutes to choose a password. The server consumes the proof once before calling Supabase. If creation fails, restart verification. Session tokens stay in HTTP-only cookies. The refresh cookie lasts seven days from issue or renewal. Password recovery is still a demo.
