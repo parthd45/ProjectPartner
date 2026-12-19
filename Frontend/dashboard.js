@@ -1,4 +1,48 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  const login = () => location.replace("./login.html");
+  try {
+    const client = await getSupabaseClient();
+    const { data: { user }, error } = await client.auth.getUser();
+    if (error || !user) return login();
+
+    client.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || (session && session.user.id !== user.id)) {
+        document.body.hidden = true;
+        login();
+      }
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) location.reload();
+    });
+
+    const { data: profile } = await client.from("profiles")
+      .select("full_name").eq("id", user.id).maybeSingle();
+    const name = profile?.full_name || user.email || "Member";
+    const words = name.trim().split(/\s+/);
+    document.querySelector(".workspace-selector-text small").textContent = name;
+    document.querySelector(".profile-mini strong").textContent = name;
+    document.querySelector(".greeting-title").textContent = "Welcome, " + words[0] + "!";
+    document.querySelectorAll("[data-user-initials]").forEach(el => {
+      el.textContent = words.slice(0, 2).map(word => word[0]).join("").toUpperCase();
+      el.setAttribute("aria-label", name);
+    });
+
+    document.querySelector(".nav-logout").addEventListener("click", async event => {
+      event.preventDefault();
+      try {
+        const { error } = await client.auth.signOut({ scope: "local" });
+        if (error) throw error;
+        login();
+      } catch {
+        showToast("Could not log out. Please try again.");
+      }
+    });
+    document.body.hidden = false;
+  } catch {
+    return login();
+  }
+
+
   // Theme toggle (Light / Dark)
   const themeToggleBtn = document.getElementById("themeToggleBtn");
   const savedTheme = localStorage.getItem("pp-theme");

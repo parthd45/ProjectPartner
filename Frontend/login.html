@@ -20,7 +20,7 @@
           <p class="auth-subtitle">Sign in to get back to your projects.</p>
         </header>
 
-        <form class="auth-form" id="loginForm" novalidate>
+        <form class="auth-form" id="loginForm" method="post" novalidate>
           <div class="field-group">
             <label for="email" class="field-label">Email address</label>
             <input
@@ -64,6 +64,25 @@
             <a href="./forgot-password.html" class="auth-link">Forgot password?</a>
           </div>
 
+          <div class="field-group otp-group" id="otpGroup" hidden>
+            <label for="otpCode" class="field-label">Verification code</label>
+            <div class="inline-field-row">
+              <input
+                type="text"
+                id="otpCode"
+                name="otpCode"
+                class="field-input otp-input"
+                placeholder="Enter 6-digit code"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="one-time-code"
+              />
+              <button type="button" class="btn-inline" id="resendBtn">Resend</button>
+            </div>
+            <p class="field-hint" id="otpHint"></p>
+            <p class="field-error" id="otpError" hidden></p>
+          </div>
+
           <button type="submit" class="btn-submit" id="loginSubmitBtn">Log In</button>
 
           <p class="form-status" id="formStatus" role="status" aria-live="polite" hidden></p>
@@ -77,6 +96,7 @@
     </section>
   </main>
 
+  <script src="./supabase-client.js"></script>
   <script src="./auth.js"></script>
 </body>
 </html>
