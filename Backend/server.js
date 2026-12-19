@@ -345,6 +345,16 @@ async function requestHandler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const { pathname } = url;
 
+  if (req.method === "GET" && pathname === "/api/supabase-config") {
+    const supabaseUrl = process.env.SUPABASE_URL?.trim();
+    const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(supabaseUrl) ||
+        !publishableKey?.startsWith("sb_publishable_")) {
+      return sendJson(res, 503, { error: "Supabase configuration is missing or invalid." });
+    }
+    return sendJson(res, 200, { supabaseUrl, publishableKey });
+  }
+
   if (req.method === "POST" && pathname === "/api/send-otp") {
     return handleSendOtp(req, res);
   }
