@@ -2,125 +2,145 @@
 
 # ProjectPartner
 
-**Great ideas deserve great teammates.**
+### Great ideas deserve great teammates.
 
-Discover projects that fit your skills, find collaborators for your idea, and build together.
+Find a project that needs your skills. Meet the people building it.
 
-[Explore the prototype](#explore-the-prototype) · [Run locally](#run-locally) · [Architecture](#architecture) · [Roadmap](#roadmap)
+**[Explore projects](https://projectpartner-xi.vercel.app/#explore)** &nbsp; · &nbsp; **[Create an account](https://projectpartner-xi.vercel.app/register.html)** &nbsp; · &nbsp; **[Log in](https://projectpartner-xi.vercel.app/login.html)**
+
+[Progress](#progress) · [How registration works](#how-registration-works) · [Run locally](#run-locally) · [Roadmap](#roadmap)
 
 </div>
 
 ---
 
-ProjectPartner is for people on either side of a project idea. A student building a campus app might need a UI designer. A designer looking for portfolio work might want a team with a developer already on board. ProjectPartner aims to connect them through the skills a project needs, then give them a shared place to manage the work.
+Imagine a team building an **AI Resume Analyzer**. They have a working Python model. They need a designer to make the results understandable and a frontend developer to build the interface. ProjectPartner helps students discover where they could contribute, starting with the skills a project needs.
 
-> [!NOTE]
-> **December 2026 · Interactive prototype**
->
-> All six pages are in place. Registration can send and verify real email codes through Brevo. Account creation, sign-in and password recovery are still demos. Projects and dashboard activity use sample data.
+> [!TIP]
+> **Try it in a minute.** Search for `Python` on the [live site](https://projectpartner-xi.vercel.app/), expand **2 open roles** on AI Resume Analyzer, then select **All projects** to browse the other examples. You can explore without an account.
 
-## Explore the prototype
+## Progress
 
-| Where to start | What to try |
-| --- | --- |
-| [Discover projects](./Frontend/index.html) | Search for **AI Resume Analyzer**, combine a search with a skill or category filter, then reset the results. |
-| [Register](./Frontend/register.html) | Request a six-digit email code, verify it and complete the form. The success message ends the demo. |
-| [Sign in](./Frontend/login.html) | Try the form validation and follow the redirect to the dashboard. Credentials are checked for format only. |
-| [Recover access](./Frontend/forgot-password.html) | Follow the simulated recovery link to the [reset page](./Frontend/reset-password.html) and try entering mismatched passwords. |
-| [Open the dashboard](./Frontend/dashboard.html) | Filter owned, joined and completed projects. Respond to a request and watch the pending count change. Switch themes and reload. |
+**19 December 2026 · Verified accounts are live.** You can register with a one-time email code, set a password, sign in and return to your dashboard.
 
-The dashboard remembers your theme in `localStorage`. Reloading restores the sample requests and project data.
+| Feature | Status | What you can do |
+| --- | --- | --- |
+| Project discovery | 🟣 Interactive demo | Search three sample projects by skill, filter by category and inspect open roles. |
+| Registration | 🟢 Live | Verify your inbox through Brevo before choosing a password. |
+| Login and sessions | 🟢 Live | Sign in, reload the page, return to your session and log out. |
+| Profile | 🟢 Live | See your saved name and initials on the dashboard. |
+| Dashboard activity | 🟣 Interactive demo | Filter projects, respond to sample requests and switch themes. Your theme persists. Sample activity resets on reload. |
+| Password recovery | 🟡 Preview | Explore the forms. They do not send reset emails or change passwords. |
+
+## How registration works
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant App as ProjectPartner
+    participant Mail as Brevo
+    participant Auth as Supabase Auth
+    participant DB as PostgreSQL
+    User->>App: Enter name and email
+    App->>DB: Check rate limits and save a code hash
+    App->>Mail: Request verification email
+    Mail-->>User: Deliver six-digit code
+    User->>App: Enter code
+    App->>DB: Verify code and record one-time proof
+    App-->>User: Show password form
+    User->>App: Set and confirm password
+    App->>DB: Consume proof for this email
+    App->>Auth: Create confirmed account
+    Auth->>DB: Create profile through signup trigger
+    App->>Auth: Sign in
+    Auth-->>App: Issue session
+    App-->>User: Set HTTP-only cookies and open dashboard
+```
+
+**When does an account exist?** The backend asks Supabase Auth to create it only after the user verifies the code and submits a password. Leaving during verification creates no account. If account creation succeeds but automatic sign-in fails, the user can log in with the password they just set.
+
+- **Code lifetime** — 10 minutes, with up to five attempts and a 60-second resend cooldown.
+- **Password setup** — Verification gives the user 10 minutes to choose a password. The backend consumes the proof once.
+- **Returning users** — Registration skips code delivery for addresses already in Supabase Auth. Existing users should [log in](https://projectpartner-xi.vercel.app/login.html).
+
+<details>
+<summary><strong>Account API · six routes</strong></summary>
+
+The [browser client](./Frontend/account-api.js) sends requests to the same origin. POST requests use JSON and the `X-ProjectPartner: 1` header. The browser carries the verification and session cookies automatically.
+
+| Method | Endpoint | JSON fields | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/send-otp` | `fullName`, `email` | Request a Brevo code for a new address |
+| POST | `/api/verify-otp` | `email`, `code` | Verify the code and set a temporary proof cookie |
+| POST | `/api/register` | `email`, `password` | Consume the proof, create the account and sign in |
+| POST | `/api/login` | `email`, `password` | Start a Supabase session |
+| GET | `/api/session` | — | Read the signed-in user and refresh tokens when needed |
+| POST | `/api/logout` | `{}` | End the current session and clear cookies |
+
+</details>
 
 ## Run locally
 
-Use a recent Node.js LTS release with built-in `fetch`. The server uses Node.js built-ins, so there is no package installation or frontend build step.
+Use a recent Node.js LTS release and npm. The frontend uses plain HTML, CSS and JavaScript with no build step.
 
-From the repository root, run the following command.
+### 1. Install and preview
+
+From the repository root, run these commands.
 
 ```sh
+npm ci --prefix Backend
 node Backend/server.js
 ```
 
-Open [ProjectPartner on localhost](http://localhost:3000). The same server handles the frontend and both API routes. You can explore the sample projects and dashboard without email credentials.
+Open [localhost:3000](http://localhost:3000) to browse sample projects. For registration and login, complete the database and email setup below, then restart the server.
 
-### Enable email verification
+### 2. Set up accounts
 
-1. Copy [`Backend/.env.example`](./Backend/.env.example) to `Backend/.env`.
-2. Set the values below, then restart the server.
-3. Open [registration](http://localhost:3000/register.html) and request a code at an email address you control.
+1. In a fresh Supabase project, run [profiles.sql](./Backend/database/profiles.sql), [register.sql](./Backend/database/register.sql), [login_profile.sql](./Backend/database/login_profile.sql) and [02_email_verifications.sql](./Backend/database/02_email_verifications.sql) in order. If the first three are already installed, run only the verification script.
+2. Copy [Backend/.env.example](./Backend/.env.example) to `Backend/.env`. Follow the [backend setup guide](./Backend/Readme.md) for the Supabase keys, database connection, OTP secret and verified Brevo sender.
+3. Keep the Supabase email provider enabled. When switching to this flow, disable **Allow new users to sign up** so public signup cannot bypass Brevo verification. This setting affects every app sharing the project.
+4. Restart Node and [register locally](http://localhost:3000/register.html) with a fresh email address. Verify the code, set a password, reload the dashboard, log out and sign in again.
 
-| Variable | Purpose |
-| --- | --- |
-| `BREVO_API_KEY` | Required for sending transactional email |
-| `BREVO_SENDER_EMAIL` | Required sender address configured in Brevo |
-| `BREVO_SENDER_NAME` | Optional display name, defaults to `Project Partner` |
-| `OTP_SECRET` | Optional dedicated secret for signing verification tokens. Set the same value across server instances. |
-| `PORT` | Optional local server port, defaults to `3000` |
+> [!IMPORTANT]
+> Keep secrets in the ignored `Backend/.env` file locally and in Vercel environment variables for deployment. The [Supabase CA certificate](./Backend/supabase-prod-ca.crt) is public and required by the database driver.
 
-Keep credentials in the ignored `Backend/.env` file locally and in the hosting environment for deployment.
+### 3. Deploy on Vercel
 
-## Architecture
-
-```mermaid
-flowchart LR
-    A[Browser] -->|Page requests| B[Static frontend]
-    A -->|Send or verify code| C[Node.js API]
-    C -->|Send email| D[Brevo]
-    D --> E[User inbox]
-    C -. Planned .-> F[Supabase Auth, PostgreSQL and Storage]
-```
-
-| Layer | Current implementation |
-| --- | --- |
-| Interface | Responsive HTML and CSS, vanilla JavaScript, inline SVG icons and CSS avatars |
-| Server | [Node.js HTTP handler](./Backend/server.js) for local development and Vercel |
-| Email | Brevo transactional email and HMAC-based verification tokens |
-| Deployment | [Vercel routes](./vercel.json) serve `Frontend/` at the site root and direct `/api/*` to `Backend/server.js` |
-
-### Email verification API
-
-Both endpoints accept JSON. The registration page handles the verification token automatically.
-
-| Method | Route | Request fields | Result |
-| --- | --- | --- | --- |
-| `POST` | `/api/send-otp` | `email` | Sends a six-digit code and returns an `otpToken` |
-| `POST` | `/api/verify-otp` | `email`, `code`, `otpToken` | Returns `verified: true` on success |
-
-Codes expire after **10 minutes**. The registration page waits **30 seconds** before allowing a resend. The signed token allows a different serverless instance to verify the code. The server also supports an in-memory fallback when the token is omitted.
-
-Verification confirms access to an inbox. It does not create a user or start a session. Server-side resend limits and consistent attempt limits across verification paths remain open work.
+Deploy the repository root with [vercel.json](./vercel.json). Vercel serves `Frontend/` at the site root and routes `/api/*` to the Node.js backend. Set the variables from the environment template in the target environment, use the shared transaction pooler URI on port `6543`, then redeploy.
 
 ## Roadmap
 
-**Next milestone** — Two people can sign in, publish and discover a project, and form a team through an accepted join request.
+**Next milestone** — One student publishes a project. A second student discovers it, requests to join and becomes a team member when the owner accepts. Both see the same team after signing back in.
 
-- [ ] **Accounts** — Connect Supabase Auth, persist sessions, protect the dashboard and enable password recovery.
-- [ ] **Profiles** — Store skills, experience and portfolio links in PostgreSQL.
-- [ ] **Projects** — Let owners publish projects with open roles and required skills.
-- [ ] **Matching and teams** — Rank projects by skill fit, manage invitations and save membership decisions.
-- [ ] **Shared workspace** — Add tasks, milestones, comments and file sharing.
-- [ ] **Contributions** — Track activity, project progress and peer reviews.
+- [x] Build responsive discovery, account and dashboard pages.
+- [x] Verify email through Brevo and connect accounts, profiles and sessions to Supabase.
+- [ ] Complete password recovery and add skills, experience and portfolio links to profiles.
+- [ ] Save projects, open roles and required skills in PostgreSQL.
+- [ ] Persist join requests, invitations and team membership.
+- [ ] Add skill matching, shared tasks, milestones, file sharing and peer reviews.
 
-The database design covers **17 tables** across four domains — profiles, projects, work, and trust and audit. Database implementation is pending. The [backend notes](./Backend/Readme.md) describe the planned Express and Supabase stack.
+<details>
+<summary><strong>Project history</strong></summary>
 
-## Milestones
-
-| Date | Progress |
+| Date | Milestone |
 | --- | --- |
-| 19 Dec 2026 | Updated Vercel routing and added token-based email verification across serverless invocations. |
-| 18 Dec 2026 | Built the six-page prototype, added dashboard themes and filters, and connected registration to Brevo through Node.js. |
-| 12 Dec 2026 | Completed the Figma designs and evaluation for discovery, authentication and the dashboard. |
-| 21 Nov 2026 | Completed business use cases, level 0 and 1 data flow diagrams, three-tier architecture and the entity relationship design. |
+| 19 Dec 2026 | Integrated Brevo verification, Supabase Auth, automatic profile creation, session refresh and logout. Added database certificate verification for deployment. |
+| 18 Dec 2026 | Built the six-page prototype, added dashboard themes and filters, and connected the first Brevo emails. |
+| 12 Dec 2026 | Completed Figma designs and evaluation for discovery, authentication and the dashboard. |
+| 21 Nov 2026 | Completed use cases, data flow diagrams, three-tier architecture and the entity relationship design. |
 
-## Repository guide
+</details>
 
-| Path | Contents |
+## Code guide
+
+| Area | Start here |
 | --- | --- |
-| [`Frontend/`](./Frontend/) | Six HTML pages, stylesheets and scripts |
-| [`Frontend/app.js`](./Frontend/app.js) | Project search, categories and landing page interactions |
-| [`Frontend/auth.js`](./Frontend/auth.js) | Form validation, email verification and demo authentication flows |
-| [`Frontend/dashboard.js`](./Frontend/dashboard.js) | Theme, navigation, project filters and request interactions |
-| [`Backend/server.js`](./Backend/server.js) | Environment loading, email delivery, OTP verification and local static hosting |
-| [`vercel.json`](./vercel.json) | Static frontend and Node.js deployment configuration |
+| Interface | [Project search](./Frontend/app.js) · [Account forms](./Frontend/auth.js) · [Dashboard](./Frontend/dashboard.js) |
+| Backend | [HTTP routes and Brevo](./Backend/server.js) · [OTP checks](./Backend/auth.js) · [Supabase Auth](./Backend/supabase-auth.js) |
+| Database | [PostgreSQL connection](./Backend/db.js) · [SQL scripts](./Backend/database/) |
 
-[Frontend notes](./Frontend/Readme.md) · [Backend plans](./Backend/Readme.md) · [Back to top](#projectpartner)
+<div align="center">
+
+[Frontend notes](./Frontend/Readme.md) · [Backend setup](./Backend/Readme.md) · [Back to top](#projectpartner)
+
+</div>
