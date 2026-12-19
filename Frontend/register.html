@@ -20,7 +20,7 @@
           <p class="auth-subtitle">Find the right teammates and start building.</p>
         </header>
 
-        <form class="auth-form" id="registerForm" novalidate>
+        <form class="auth-form" id="registerForm" method="post" novalidate>
           <div class="field-group">
             <label for="fullName" class="field-label">Full name</label>
             <input
@@ -38,7 +38,6 @@
           <div class="field-group">
             <label for="email" class="field-label">
               Email address
-              <span class="verified-badge" id="emailVerifiedBadge" hidden>✓ Verified</span>
             </label>
             <div class="inline-field-row">
               <input
@@ -50,28 +49,8 @@
                 autocomplete="email"
                 required
               />
-              <button type="button" class="btn-inline" id="sendOtpBtn">Send Code</button>
             </div>
             <p class="field-error" id="emailError" hidden></p>
-          </div>
-
-          <div class="field-group otp-group" id="otpGroup" hidden>
-            <label for="otpCode" class="field-label">Verification code</label>
-            <div class="inline-field-row">
-              <input
-                type="text"
-                id="otpCode"
-                name="otpCode"
-                class="field-input otp-input"
-                placeholder="Enter 6-digit code"
-                inputmode="numeric"
-                maxlength="6"
-                autocomplete="one-time-code"
-              />
-              <button type="button" class="btn-inline btn-inline-primary" id="verifyOtpBtn">Verify</button>
-            </div>
-            <p class="field-hint" id="otpHint">Enter the 6-digit code sent to your email (valid for 10 min).</p>
-            <p class="field-error" id="otpError" hidden></p>
           </div>
 
           <div class="field-group">
@@ -100,6 +79,25 @@
           </div>
 
           <p class="legal-note">By signing up, you agree to the Terms and Privacy Policy.</p>
+
+          <div class="field-group otp-group" id="otpGroup" hidden>
+            <label for="otpCode" class="field-label">Verification code</label>
+            <div class="inline-field-row">
+              <input
+                type="text"
+                id="otpCode"
+                name="otpCode"
+                class="field-input otp-input"
+                placeholder="Enter 6-digit code"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="one-time-code"
+              />
+              <button type="button" class="btn-inline" id="resendBtn">Resend</button>
+            </div>
+            <p class="field-hint" id="otpHint"></p>
+            <p class="field-error" id="otpError" hidden></p>
+          </div>
 
           <button type="submit" class="btn-submit">Create Account</button>
 
