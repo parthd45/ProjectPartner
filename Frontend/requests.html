@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Requests &amp; Invitations — ProjectPartner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./dashboard.css" />
+  <link rel="stylesheet" href="./pages.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-top">
+        <a href="./index.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 15l4-4 4 4 6-6" />
+            </svg>
+          </span>
+          <span>ProjectPartner</span>
+        </a>
+
+        <a href="./profile.html" class="workspace-selector">
+          <span class="workspace-selector-text">
+            <strong>Personal workspace</strong>
+            <small data-user-owner>Your account</small>
+          </span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </a>
+
+        <nav class="nav-group" aria-label="MAIN">
+          <p class="nav-heading">MAIN</p>
+          <a href="./dashboard.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Overview</span>
+          </a>
+          <a href="./explore-projects.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Explore Projects</span>
+          </a>
+          <a href="./my-projects.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+            <span>My Projects</span>
+            <span class="nav-count" id="sidebarProjectsCount">0</span>
+          </a>
+          <a href="./collaborators.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Collaborators</span>
+          </a>
+        </nav>
+
+        <nav class="nav-group" aria-label="WORKSPACE">
+          <p class="nav-heading">WORKSPACE</p>
+          <a href="./my-tasks.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>My Tasks</span>
+            <span class="nav-count" id="sidebarTasksCount">0</span>
+          </a>
+          <a href="./requests.html" class="nav-item is-active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>Requests</span>
+            <span class="nav-count is-accent" id="reqSidebarBadge">4</span>
+          </a>
+          <a href="./activity.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Activity</span>
+          </a>
+        </nav>
+
+        <nav class="nav-group" aria-label="ACCOUNT">
+          <p class="nav-heading">ACCOUNT</p>
+          <a href="./profile.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            <span>My Profile</span>
+          </a>
+          <a href="./settings.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span>Profile Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <a href="./profile.html" class="profile-mini">
+          <span class="avatar-initials" data-user-avatar>U</span>
+          <span class="profile-mini-info">
+            <strong data-user-name>Set up profile</strong>
+            <small class="status-text" data-user-status>● Ready to collaborate</small>
+          </span>
+        </a>
+        <a href="./login.html" class="nav-item nav-logout">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Toggle sidebar" aria-expanded="true" title="Toggle sidebar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+          <div class="breadcrumb">
+            <span class="crumb-muted">Workspace</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            <strong>Requests &amp; Invitations</strong>
+          </div>
+        </div>
+
+        <label class="topbar-search" aria-label="Search requests">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="dashSearch" placeholder="Search requests, people, or projects…" />
+          <kbd>⌘ K</kbd>
+        </label>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <a href="./profile.html" class="avatar-btn" aria-label="View profile">
+            <span class="avatar-initials is-sm" data-user-avatar>U</span>
+          </a>
+          <a href="./collaborators.html" class="btn btn-primary btn-sm">+ Invite Teammate</a>
+        </div>
+      </header>
+
+      <div class="dashboard-scroll">
+        <main class="dashboard-content">
+          <!-- Page Header -->
+          <div class="page-header-row">
+            <div>
+              <div class="req-title-row">
+                <h1 class="page-title">Requests &amp; Invitations</h1>
+                <span class="demo-banner">DEMO DATA</span>
+              </div>
+              <p class="page-sub">Review join requests for your projects, respond to team invites, and track outgoing invitations.</p>
+            </div>
+            <div class="req-header-actions">
+              <a href="./explore-projects.html" class="btn btn-outline btn-sm">Explore Projects</a>
+              <a href="./collaborators.html" class="btn btn-primary btn-sm">Find Collaborators</a>
+            </div>
+          </div>
+
+          <!-- KPI Summary Strip -->
+          <section class="req-stats-grid" aria-label="Request summary">
+            <article class="metric-card">
+              <div class="metric-head">
+                <span>Pending Action</span>
+                <span class="metric-icon tint">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                </span>
+              </div>
+              <p class="metric-value" id="statTotalPending">4</p>
+              <p class="metric-sub">Awaiting response</p>
+            </article>
+
+            <article class="metric-card">
+              <div class="metric-head">
+                <span>Incoming Requests</span>
+                <span class="metric-icon success">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                </span>
+              </div>
+              <p class="metric-value" id="statIncoming">2</p>
+              <p class="metric-sub">Want to join your team</p>
+            </article>
+
+            <article class="metric-card">
+              <div class="metric-head">
+                <span>Outgoing Sent</span>
+                <span class="metric-icon warning">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                </span>
+              </div>
+              <p class="metric-value" id="statOutgoing">1</p>
+              <p class="metric-sub">Invites sent by you</p>
+            </article>
+
+            <article class="metric-card">
+              <div class="metric-head">
+                <span>Team Invites</span>
+                <span class="metric-icon tint">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </span>
+              </div>
+              <p class="metric-value" id="statReceived">1</p>
+              <p class="metric-sub">Invited you to join</p>
+            </article>
+          </section>
+
+          <!-- Toolbar -->
+          <section class="panel req-panel">
+            <div class="req-toolbar">
+              <div class="segmented-tabs" role="tablist" aria-label="Filter requests">
+                <button type="button" class="seg-tab is-active" data-req-filter="all">
+                  All <span class="seg-count" id="cntAll">4</span>
+                </button>
+                <button type="button" class="seg-tab" data-req-filter="incoming">
+                  Incoming <span class="seg-count" id="cntIncoming">2</span>
+                </button>
+                <button type="button" class="seg-tab" data-req-filter="received">
+                  Team Invites <span class="seg-count" id="cntReceived">1</span>
+                </button>
+                <button type="button" class="seg-tab" data-req-filter="outgoing">
+                  Outgoing <span class="seg-count" id="cntOutgoing">1</span>
+                </button>
+              </div>
+
+              <input type="search" class="filter-input req-search" id="reqSearchInput" placeholder="Filter by person, project, or skill…" />
+            </div>
+
+            <!-- Request Cards -->
+            <div class="req-cards-list" id="reqCardsList">
+              <!-- Card 1: Incoming -->
+              <article class="req-item-card is-pending" data-type="incoming">
+                <div class="req-item-top">
+                  <div class="req-person-block">
+                    <span class="person-avatar">MC</span>
+                    <div>
+                      <div class="req-name-line">
+                        <h3>Maya Chen</h3>
+                        <span class="req-dir-pill is-in">Incoming Request</span>
+                        <span class="req-time">2 hours ago</span>
+                      </div>
+                      <p class="req-target">
+                        wants to join <strong>AI Resume Analyzer</strong> as <strong>Product Designer</strong>
+                      </p>
+                    </div>
+                  </div>
+                  <div class="req-match-badge is-high">
+                    <strong>94%</strong>
+                    <span>match</span>
+                  </div>
+                </div>
+
+                <blockquote class="req-message">
+                  “I’ve designed SaaS dashboards and onboarding flows in Figma and would love to shape the results screen and user experience.”
+                </blockquote>
+
+                <div class="req-item-bottom">
+                  <div class="tag-row">
+                    <span class="skill-tag is-match">Figma</span>
+                    <span class="skill-tag is-match">UI/UX</span>
+                    <span class="skill-tag">Prototyping</span>
+                  </div>
+                  <div class="req-btn-group">
+                    <button type="button" class="btn btn-outline btn-xs" data-action="reject">Decline</button>
+                    <button type="button" class="btn btn-primary btn-xs" data-action="approve">✓ Approve Request</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 2: Incoming -->
+              <article class="req-item-card is-pending" data-type="incoming">
+                <div class="req-item-top">
+                  <div class="req-person-block">
+                    <span class="person-avatar is-teal">JE</span>
+                    <div>
+                      <div class="req-name-line">
+                        <h3>Jordan Ellis</h3>
+                        <span class="req-dir-pill is-in">Incoming Request</span>
+                        <span class="req-time">6 hours ago</span>
+                      </div>
+                      <p class="req-target">
+                        wants to join <strong>AI Resume Analyzer</strong> as <strong>Backend / NLP Engineer</strong>
+                      </p>
+                    </div>
+                  </div>
+                  <div class="req-match-badge is-high">
+                    <strong>91%</strong>
+                    <span>match</span>
+                  </div>
+                </div>
+
+                <blockquote class="req-message">
+                  “I build Python NLP parsing pipelines and REST APIs. Happy to help optimize résumé extraction accuracy and evaluation tests.”
+                </blockquote>
+
+                <div class="req-item-bottom">
+                  <div class="tag-row">
+                    <span class="skill-tag is-match">Python</span>
+                    <span class="skill-tag is-match">NLP</span>
+                    <span class="skill-tag">FastAPI</span>
+                  </div>
+                  <div class="req-btn-group">
+                    <button type="button" class="btn btn-outline btn-xs" data-action="reject">Decline</button>
+                    <button type="button" class="btn btn-primary btn-xs" data-action="approve">✓ Approve Request</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 3: Received Invite -->
+              <article class="req-item-card is-pending" data-type="received">
+                <div class="req-item-top">
+                  <div class="req-person-block">
+                    <span class="person-avatar is-amber">SR</span>
+                    <div>
+                      <div class="req-name-line">
+                        <h3>Sam Rivera</h3>
+                        <span class="req-dir-pill is-invite">Team Invite</span>
+                        <span class="req-time">Yesterday</span>
+                      </div>
+                      <p class="req-target">
+                        invited you to join <strong>Climate Data Commons</strong> as <strong>UI/UX Contributor</strong>
+                      </p>
+                    </div>
+                  </div>
+                  <div class="req-match-badge is-high">
+                    <strong>88%</strong>
+                    <span>match</span>
+                  </div>
+                </div>
+
+                <blockquote class="req-message">
+                  “Your portfolio matches what we need for our open environmental dashboard. Would you like to collaborate with our 3-person team?”
+                </blockquote>
+
+                <div class="req-item-bottom">
+                  <div class="tag-row">
+                    <span class="skill-tag is-match">UI/UX</span>
+                    <span class="skill-tag is-match">HTML/CSS</span>
+                    <span class="skill-tag">Data Viz</span>
+                  </div>
+                  <div class="req-btn-group">
+                    <button type="button" class="btn btn-outline btn-xs" data-action="decline">Decline</button>
+                    <button type="button" class="btn btn-primary btn-xs" data-action="accept">Accept Invite</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 4: Outgoing -->
+              <article class="req-item-card is-pending" data-type="outgoing">
+                <div class="req-item-top">
+                  <div class="req-person-block">
+                    <span class="person-avatar is-slate">AB</span>
+                    <div>
+                      <div class="req-name-line">
+                        <h3>Avery Brooks</h3>
+                        <span class="req-dir-pill is-out">Outgoing Invite</span>
+                        <span class="req-time">2 days ago</span>
+                      </div>
+                      <p class="req-target">
+                        you invited to <strong>Smart Campus Management</strong> as <strong>QA Engineer</strong>
+                      </p>
+                    </div>
+                  </div>
+                  <div class="req-match-badge is-mid">
+                    <strong>84%</strong>
+                    <span>match</span>
+                  </div>
+                </div>
+
+                <blockquote class="req-message">
+                  “Sent invitation with project brief and weekly milestone schedule. Waiting for Avery to respond.”
+                </blockquote>
+
+                <div class="req-item-bottom">
+                  <div class="tag-row">
+                    <span class="skill-tag is-match">Testing</span>
+                    <span class="skill-tag">JavaScript</span>
+                    <span class="skill-tag">Playwright</span>
+                  </div>
+                  <div class="req-btn-group">
+                    <span class="status-pill warning">Awaiting reply</span>
+                    <button type="button" class="btn btn-outline btn-xs" data-action="withdraw">Withdraw</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Empty state when search/filter matches nothing -->
+            <div class="empty-state is-compact" id="reqEmptyState" hidden>
+              <span class="empty-icon is-sm">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </span>
+              <h3>No matching requests</h3>
+              <p>Try clearing your search or switching to another tab.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="pageToast" role="status" aria-live="polite" hidden></div>
+  <script src="./pages.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const cards = Array.from(document.querySelectorAll(".req-item-card"));
+      const tabs = Array.from(document.querySelectorAll("[data-req-filter]"));
+      const searchEl = document.getElementById("reqSearchInput");
+      const topSearch = document.getElementById("dashSearch");
+      const emptyEl = document.getElementById("reqEmptyState");
+
+      let activeFilter = "all";
+
+      function updateCounts() {
+        const pending = cards.filter((c) => c.classList.contains("is-pending"));
+        const incoming = pending.filter((c) => c.dataset.type === "incoming").length;
+        const received = pending.filter((c) => c.dataset.type === "received").length;
+        const outgoing = pending.filter((c) => c.dataset.type === "outgoing").length;
+        const total = pending.length;
+
+        document.getElementById("statTotalPending").textContent = String(total);
+        document.getElementById("statIncoming").textContent = String(incoming);
+        document.getElementById("statReceived").textContent = String(received);
+        document.getElementById("statOutgoing").textContent = String(outgoing);
+        document.getElementById("reqSidebarBadge").textContent = String(total);
+        document.getElementById("cntAll").textContent = String(total);
+        document.getElementById("cntIncoming").textContent = String(incoming);
+        document.getElementById("cntReceived").textContent = String(received);
+        document.getElementById("cntOutgoing").textContent = String(outgoing);
+      }
+
+      function applyFilter() {
+        const q = ((searchEl?.value || "") + " " + (topSearch?.value || "")).trim().toLowerCase();
+        let shown = 0;
+        cards.forEach((card) => {
+          const matchTab = activeFilter === "all" || card.dataset.type === activeFilter;
+          const matchQ = !q || card.textContent.toLowerCase().includes(q);
+          const visible = matchTab && matchQ;
+          card.classList.toggle("is-hidden", !visible);
+          if (visible) shown += 1;
+        });
+        emptyEl.hidden = shown > 0;
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activeFilter = tab.dataset.reqFilter || "all";
+          tabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+          applyFilter();
+        });
+      });
+
+      searchEl?.addEventListener("input", applyFilter);
+      topSearch?.addEventListener("input", applyFilter);
+
+      const actionMeta = {
+        approve: { label: "✓ Approved", cls: "success", msg: "Request approved (demo)" },
+        reject: { label: "Declined", cls: "danger", msg: "Request declined (demo)" },
+        accept: { label: "✓ Joined Team", cls: "success", msg: "Invitation accepted (demo)" },
+        decline: { label: "Declined", cls: "danger", msg: "Invitation declined (demo)" },
+        withdraw: { label: "Withdrawn", cls: "neutral", msg: "Invitation withdrawn (demo)" },
+      };
+
+      document.querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".req-item-card");
+          const meta = actionMeta[btn.dataset.action];
+          if (!card || !meta) return;
+
+          card.classList.remove("is-pending");
+          card.classList.add("is-resolved");
+          const group = card.querySelector(".req-btn-group");
+          if (group) {
+            group.innerHTML = `<span class="status-pill ${meta.cls}">${meta.label}</span>`;
+          }
+          updateCounts();
+          window.ppToast?.(meta.msg);
+        });
+      });
+
+      updateCounts();
+    });
+  </script>
+</body>
+</html>
