@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Tasks — ProjectPartner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./dashboard.css" />
+  <link rel="stylesheet" href="./pages.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-top">
+        <a href="./index.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 15l4-4 4 4 6-6" />
+            </svg>
+          </span>
+          <span>ProjectPartner</span>
+        </a>
+
+        <a href="./profile.html" class="workspace-selector">
+          <span class="workspace-selector-text">
+            <strong>Personal workspace</strong>
+            <small data-user-owner>Your account</small>
+          </span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </a>
+
+        <nav class="nav-group" aria-label="MAIN">
+          <p class="nav-heading">MAIN</p>
+          <a href="./dashboard.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Overview</span>
+          </a>
+          <a href="./explore-projects.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Explore Projects</span>
+          </a>
+          <a href="./my-projects.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+            <span>My Projects</span>
+            <span class="nav-count" id="sidebarProjectsCount">0</span>
+          </a>
+          <a href="./collaborators.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Collaborators</span>
+          </a>
+        </nav>
+
+        <nav class="nav-group" aria-label="WORKSPACE">
+          <p class="nav-heading">WORKSPACE</p>
+          <a href="./my-tasks.html" class="nav-item is-active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>My Tasks</span>
+            <span class="nav-count is-accent" id="kanbanSidebarCount">0</span>
+          </a>
+          <a href="./requests.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>Requests</span>
+            <span class="nav-count is-accent">4</span>
+          </a>
+          <a href="./activity.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Activity</span>
+          </a>
+        </nav>
+
+        <nav class="nav-group" aria-label="ACCOUNT">
+          <p class="nav-heading">ACCOUNT</p>
+          <a href="./profile.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            <span>My Profile</span>
+          </a>
+          <a href="./settings.html" class="nav-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span>Profile Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <a href="./profile.html" class="profile-mini">
+          <span class="avatar-initials" data-user-avatar>U</span>
+          <span class="profile-mini-info">
+            <strong data-user-name>Set up profile</strong>
+            <small class="status-text" data-user-status>● Ready to collaborate</small>
+          </span>
+        </a>
+        <a href="./login.html" class="nav-item nav-logout">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Toggle sidebar" aria-expanded="true" title="Toggle sidebar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+          <div class="breadcrumb">
+            <span class="crumb-muted">Workspace</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            <strong>My Tasks</strong>
+          </div>
+        </div>
+
+        <label class="topbar-search" aria-label="Search tasks">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="dashSearch" placeholder="Search tasks…" />
+          <kbd>⌘ K</kbd>
+        </label>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <a href="./profile.html" class="avatar-btn" aria-label="View profile">
+            <span class="avatar-initials is-sm" data-user-avatar>U</span>
+          </a>
+          <button type="button" class="btn btn-primary btn-sm" id="openKanbanModalTop">+ Add Task</button>
+        </div>
+      </header>
+
+      <div class="dashboard-scroll">
+        <main class="dashboard-content">
+          <div class="page-header-row">
+            <div>
+              <div class="req-title-row">
+                <h1 class="page-title">My Tasks</h1>
+                <span class="demo-banner">KANBAN · DEMO</span>
+              </div>
+              <p class="page-sub">Drag and drop cards between columns or use the move buttons to update progress.</p>
+            </div>
+            <div class="req-header-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="resetKanbanBtn">Reset Demo</button>
+              <button type="button" class="btn btn-primary btn-sm" id="openKanbanModalHeader">+ Add Task</button>
+            </div>
+          </div>
+
+          <!-- Compact Filter Toolbar -->
+          <div class="kanban-toolbar">
+            <div class="segmented-tabs" role="tablist" aria-label="Filter by priority">
+              <button type="button" class="seg-tab is-active" data-priority-filter="all">All Priorities</button>
+              <button type="button" class="seg-tab" data-priority-filter="High">High</button>
+              <button type="button" class="seg-tab" data-priority-filter="Medium">Medium</button>
+              <button type="button" class="seg-tab" data-priority-filter="Low">Low</button>
+            </div>
+
+            <div class="kanban-summary-pills">
+              <span class="summary-chip">Total: <strong id="sumTotal">0</strong></span>
+              <span class="summary-chip">Completed: <strong id="sumDone">0%</strong></span>
+            </div>
+          </div>
+
+          <!-- 3-Column Kanban Board -->
+          <section class="kanban-board" aria-label="Task Kanban board">
+            <!-- To Do Column -->
+            <div class="kanban-column" data-col-status="todo">
+              <div class="kanban-col-head">
+                <div class="kanban-col-title">
+                  <span class="col-dot todo"></span>
+                  <h2>To Do</h2>
+                  <span class="col-count" id="countTodo">0</span>
+                </div>
+                <button type="button" class="col-add-btn" data-add-status="todo" aria-label="Add task to To Do">+</button>
+              </div>
+              <div class="kanban-dropzone" data-status="todo" id="colTodo"></div>
+              <button type="button" class="kanban-foot-add" data-add-status="todo">+ Add task</button>
+            </div>
+
+            <!-- In Progress Column -->
+            <div class="kanban-column" data-col-status="in_progress">
+              <div class="kanban-col-head">
+                <div class="kanban-col-title">
+                  <span class="col-dot progress"></span>
+                  <h2>In Progress</h2>
+                  <span class="col-count" id="countProgress">0</span>
+                </div>
+                <button type="button" class="col-add-btn" data-add-status="in_progress" aria-label="Add task to In Progress">+</button>
+              </div>
+              <div class="kanban-dropzone" data-status="in_progress" id="colProgress"></div>
+              <button type="button" class="kanban-foot-add" data-add-status="in_progress">+ Add task</button>
+            </div>
+
+            <!-- Done Column -->
+            <div class="kanban-column" data-col-status="done">
+              <div class="kanban-col-head">
+                <div class="kanban-col-title">
+                  <span class="col-dot done"></span>
+                  <h2>Done</h2>
+                  <span class="col-count" id="countDone">0</span>
+                </div>
+                <button type="button" class="col-add-btn" data-add-status="done" aria-label="Add task to Done">+</button>
+              </div>
+              <div class="kanban-dropzone" data-status="done" id="colDone"></div>
+              <button type="button" class="kanban-foot-add" data-add-status="done">+ Add task</button>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div class="modal-backdrop" id="kanbanModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="kanbanModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="kanbanModalTitle">Add task</h2>
+          <p>Create a new task card on the Kanban board.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeKanbanModal" aria-label="Close">✕</button>
+      </div>
+      <form class="modal-form" id="kanbanTaskForm">
+        <label class="field">
+          <span>Task title</span>
+          <input type="text" id="kTitle" placeholder="e.g. Build responsive navbar" required />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Project</span>
+            <input type="text" id="kProject" placeholder="e.g. AI Resume Analyzer" />
+          </label>
+          <label class="field">
+            <span>Priority</span>
+            <select id="kPriority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Column</span>
+            <select id="kStatus">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Due date</span>
+            <input type="text" id="kDue" placeholder="e.g. Aug 18" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancelKanbanModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to Board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="pageToast" role="status" aria-live="polite" hidden></div>
+  <script src="./pages.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const KANBAN_KEY = "pp_kanban_tasks_v1";
+      const DEMO_TASKS = [
+        { id: 1, title: "Write onboarding empty state", project: "Studio Relay", priority: "High", due: "Aug 8", overdue: true, status: "todo" },
+        { id: 2, title: "Recheck mobile navigation", project: "Smart Campus Management", priority: "Medium", due: "Aug 14", overdue: false, status: "todo" },
+        { id: 3, title: "Prepare beta release notes", project: "API Starter Kit", priority: "Low", due: "Aug 22", overdue: false, status: "todo" },
+        { id: 4, title: "Review matching heuristics", project: "AI Resume Analyzer", priority: "High", due: "Aug 12", overdue: false, status: "in_progress" },
+        { id: 5, title: "Design results screen layout", project: "AI Resume Analyzer", priority: "Medium", due: "Aug 15", overdue: false, status: "in_progress" },
+        { id: 6, title: "Define scoring rubric", project: "AI Resume Analyzer", priority: "Low", due: "Done", overdue: false, status: "done" },
+        { id: 7, title: "Set up project design tokens", project: "Studio Toolkit", priority: "Medium", due: "Done", overdue: false, status: "done" },
+      ];
+
+      function loadTasks() {
+        try {
+          const raw = localStorage.getItem(KANBAN_KEY);
+          if (!raw) return structuredClone(DEMO_TASKS);
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : structuredClone(DEMO_TASKS);
+        } catch {
+          return structuredClone(DEMO_TASKS);
+        }
+      }
+
+      let tasks = loadTasks();
+      let priorityFilter = "all";
+      let draggedId = null;
+
+      const topSearch = document.getElementById("dashSearch");
+      const modal = document.getElementById("kanbanModal");
+      const kStatus = document.getElementById("kStatus");
+
+      function saveTasks() {
+        localStorage.setItem(KANBAN_KEY, JSON.stringify(tasks));
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      }
+
+      function openModal(status = "todo") {
+        kStatus.value = status;
+        modal.hidden = false;
+        document.getElementById("kTitle").focus();
+      }
+      function closeModal() {
+        modal.hidden = true;
+      }
+
+      document.getElementById("openKanbanModalTop")?.addEventListener("click", () => openModal("todo"));
+      document.getElementById("openKanbanModalHeader")?.addEventListener("click", () => openModal("todo"));
+      document.getElementById("closeKanbanModal")?.addEventListener("click", closeModal);
+      document.getElementById("cancelKanbanModal")?.addEventListener("click", closeModal);
+      modal?.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+      document.querySelectorAll("[data-add-status]").forEach((btn) => {
+        btn.addEventListener("click", () => openModal(btn.dataset.addStatus));
+      });
+
+      const ORDER = ["todo", "in_progress", "done"];
+
+      function renderBoard() {
+        const q = (topSearch?.value || "").trim().toLowerCase();
+        const cols = {
+          todo: document.getElementById("colTodo"),
+          in_progress: document.getElementById("colProgress"),
+          done: document.getElementById("colDone"),
+        };
+
+        Object.values(cols).forEach((el) => (el.innerHTML = ""));
+
+        const filtered = tasks.filter((t) => {
+          const pOk = priorityFilter === "all" || t.priority === priorityFilter;
+          const qOk = !q || `${t.title} ${t.project} ${t.priority}`.toLowerCase().includes(q);
+          return pOk && qOk;
+        });
+
+        const counts = { todo: 0, in_progress: 0, done: 0 };
+
+        filtered.forEach((t) => {
+          counts[t.status] = (counts[t.status] || 0) + 1;
+          const idx = ORDER.indexOf(t.status);
+          const card = document.createElement("article");
+          card.className = `kanban-card${t.status === "done" ? " is-done" : ""}`;
+          card.draggable = true;
+          card.dataset.taskId = String(t.id);
+          card.innerHTML = `
+            <div class="kanban-card-top">
+              <span class="priority ${t.priority.toLowerCase()}">${escapeHtml(t.priority)}</span>
+              <button type="button" class="card-del-btn" data-del="${t.id}" aria-label="Delete task">✕</button>
+            </div>
+            <h3 class="kanban-card-title">${escapeHtml(t.title)}</h3>
+            <p class="kanban-card-project">${escapeHtml(t.project || "General")}</p>
+            <div class="kanban-card-foot">
+              <span class="kanban-due${t.overdue && t.status !== "done" ? " is-overdue" : ""}">${escapeHtml(t.due || "No due date")}</span>
+              <div class="kanban-move-btns">
+                ${idx > 0 ? `<button type="button" class="move-btn" data-move="${t.id}" data-dir="-1" title="Move left">←</button>` : ""}
+                ${idx < 2 ? `<button type="button" class="move-btn" data-move="${t.id}" data-dir="1" title="Move right">→</button>` : ""}
+              </div>
+            </div>
+          `;
+
+          card.addEventListener("dragstart", () => {
+            draggedId = t.id;
+            card.classList.add("is-dragging");
+          });
+          card.addEventListener("dragend", () => {
+            draggedId = null;
+            card.classList.remove("is-dragging");
+            document.querySelectorAll(".kanban-dropzone").forEach((z) => z.classList.remove("is-over"));
+          });
+
+          cols[t.status]?.appendChild(card);
+        });
+
+        Object.entries(cols).forEach(([status, el]) => {
+          if (!el.children.length) {
+            el.innerHTML = `<div class="kanban-empty">Drop a task here</div>`;
+          }
+        });
+
+        const totalAll = tasks.length;
+        const doneAll = tasks.filter((t) => t.status === "done").length;
+        document.getElementById("countTodo").textContent = String(counts.todo);
+        document.getElementById("countProgress").textContent = String(counts.in_progress);
+        document.getElementById("countDone").textContent = String(counts.done);
+        document.getElementById("sumTotal").textContent = String(totalAll);
+        document.getElementById("sumDone").textContent = totalAll ? `${Math.round((doneAll / totalAll) * 100)}%` : "0%";
+        document.getElementById("kanbanSidebarCount").textContent = String(totalAll);
+
+        // Bind move & delete
+        document.querySelectorAll("[data-move]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const task = tasks.find((x) => String(x.id) === btn.dataset.move);
+            if (!task) return;
+            const nextIdx = ORDER.indexOf(task.status) + Number(btn.dataset.dir);
+            if (nextIdx >= 0 && nextIdx < ORDER.length) {
+              task.status = ORDER[nextIdx];
+              saveTasks();
+              renderBoard();
+              window.ppToast?.(`Moved "${task.title}"`);
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            tasks = tasks.filter((x) => String(x.id) !== btn.dataset.del);
+            saveTasks();
+            renderBoard();
+            window.ppToast?.("Task deleted (demo)");
+          });
+        });
+      }
+
+      // Dropzones
+      document.querySelectorAll(".kanban-dropzone").forEach((zone) => {
+        zone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          zone.classList.add("is-over");
+        });
+        zone.addEventListener("dragleave", () => zone.classList.remove("is-over"));
+        zone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          zone.classList.remove("is-over");
+          if (draggedId === null) return;
+          const task = tasks.find((t) => t.id === draggedId);
+          if (!task) return;
+          task.status = zone.dataset.status;
+          saveTasks();
+          renderBoard();
+          window.ppToast?.(`Moved "${task.title}"`);
+        });
+      });
+
+      // Add task submit
+      document.getElementById("kanbanTaskForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("kTitle").value.trim();
+        if (!title) return;
+        tasks.unshift({
+          id: Date.now(),
+          title,
+          project: document.getElementById("kProject").value.trim() || "General",
+          priority: document.getElementById("kPriority").value,
+          status: kStatus.value,
+          due: document.getElementById("kDue").value.trim() || "No due date",
+          overdue: false,
+        });
+        saveTasks();
+        e.target.reset();
+        closeModal();
+        renderBoard();
+        window.ppToast?.(`Added "${title}" to board`);
+      });
+
+      // Priority filter tabs
+      document.querySelectorAll("[data-priority-filter]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          priorityFilter = tab.dataset.priorityFilter || "all";
+          document.querySelectorAll("[data-priority-filter]").forEach((t) => t.classList.toggle("is-active", t === tab));
+          renderBoard();
+        });
+      });
+
+      topSearch?.addEventListener("input", renderBoard);
+
+      document.getElementById("resetKanbanBtn")?.addEventListener("click", () => {
+        tasks = structuredClone(DEMO_TASKS);
+        saveTasks();
+        renderBoard();
+        window.ppToast?.("Demo tasks restored");
+      });
+
+      renderBoard();
+    });
+  </script>
+</body>
+</html>
