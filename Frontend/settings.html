@@ -158,7 +158,7 @@
           <div class="page-header-row">
             <div>
               <h1 class="page-title">Profile Settings</h1>
-              <p class="page-sub">Update your details and notification preferences. Changes save locally for this demo.</p>
+              <p class="page-sub">Profile edits stay on this device. Password changes apply to your account.</p>
             </div>
           </div>
 
@@ -210,12 +210,41 @@
               </div>
             </section>
           </div>
+          <section class="panel" id="passwordSettings" hidden>
+            <h2 class="panel-title">Account password</h2>
+            <p class="page-sub" id="passwordMessage" role="status">Checking your account…</p>
+            <form class="modal-form" id="passwordForm" method="post" novalidate hidden>
+              <div class="password-fields" hidden>
+                <label class="field">
+                  <span>Current ProjectPartner password</span>
+                  <input id="currentPassword" type="password" autocomplete="current-password" />
+                </label>
+                <label class="field">
+                  <span>New password</span>
+                  <input id="nextPassword" type="password" autocomplete="new-password" placeholder="8 to 128 characters" />
+                </label>
+                <label class="field">
+                  <span>Confirm new password</span>
+                  <input id="repeatPassword" type="password" autocomplete="new-password" />
+                </label>
+              </div>
+              <div class="modal-actions">
+                <a href="./forgot-password.html" hidden>Forgot password?</a>
+                <button class="btn btn-primary btn-sm" type="submit">Send setup link</button>
+              </div>
+            </form>
+            <a id="passwordLogin" href="./login.html" hidden>Log in</a>
+            <button class="btn btn-sm" id="passwordRetry" type="button" hidden>Check again</button>
+          </section>
         </main>
       </div>
     </div>
   </div>
 
   <div class="toast" id="pageToast" role="status" aria-live="polite" hidden></div>
+  <script src="./account-api.js"></script>
+  <script src="./workspace.js"></script>
+  <script src="./password-settings.js"></script>
   <script src="./pages.js"></script>
 </body>
 </html>

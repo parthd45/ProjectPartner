@@ -60,6 +60,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const url = new URL(location.href);
+    if (!register && url.searchParams.get("password") === "changed") {
+      formStatus.textContent = "Password changed. Log in with your new password.";
+      formStatus.hidden = false;
+      url.searchParams.delete("password");
+      history.replaceState(history.state, "", url);
+    }
     if (url.searchParams.get("error") === "google") {
       googleError.textContent = "Google sign-in didn’t finish. Try again or continue with email.";
       googleError.hidden = false;
@@ -86,9 +92,39 @@ document.addEventListener("DOMContentLoaded", () => {
       buttons();
     });
 
-    accountApi("session").then(({ user }) => {
-      if (user && !busy) location.replace("./dashboard.html");
-    }).catch(err => status(err.message));
+    // Opening an auth page is an explicit choice, even with an active session.
+    const sessionNote = document.createElement("div");
+    sessionNote.className = "session-note";
+    sessionNote.hidden = true;
+    byId("googleOption").before(sessionNote);
+    async function checkSession() {
+      sessionNote.hidden = true;
+      try {
+        const { user } = await accountApi("session");
+        if (!user || busy || !["send-otp", "login"].includes(step)) return;
+        const resume = document.createElement("a");
+        resume.href = "./dashboard.html";
+        resume.className = "auth-link";
+        resume.textContent = "Open dashboard";
+        const logout = document.createElement("button");
+        logout.type = "button";
+        logout.className = "auth-link";
+        logout.textContent = "Log out";
+        logout.onclick = () => run(async () => {
+          await accountApi("logout", {});
+          sessionNote.hidden = true;
+          email.focus();
+        });
+        sessionNote.replaceChildren("Signed in as " + user.full_name, resume, logout);
+        sessionNote.hidden = false;
+      } catch (err) {
+        if (!busy) status(err.message);
+      }
+    }
+    checkSession();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) checkSession();
+    });
 
     function buttons() {
       submit.disabled = busy;
@@ -101,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function showStep(next, title, subtitle, label, ...fields) {
       step = next;
       byId("googleOption").hidden = true;
+      sessionNote.hidden = true;
       form.querySelectorAll(".field-group").forEach(group => {
         group.hidden = !fields.some(field => group.contains(field));
       });

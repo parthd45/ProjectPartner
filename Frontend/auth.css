@@ -98,6 +98,24 @@ input {
   color: var(--color-muted);
 }
 
+.session-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  padding: 12px;
+  background: #f5f5ff;
+  border-radius: 8px;
+}
+
+.session-note button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 .google-option {
   display: grid;
   gap: 16px;

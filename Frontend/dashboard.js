@@ -1,5 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const STORAGE_KEY = "pp_dashboard_state_v1";
+openWorkspace((user, STORAGE_KEY) => {
   const DONUT_CIRCUMFERENCE = 2 * Math.PI * 46;
 
   // Empty initial state — no hardcoded demo data
@@ -29,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const state = loadState();
+  if (!state.profile.name) state.profile.name = user?.full_name || "Demo user";
   let activeProjectTab = "all";
   let activeReqTab = "incoming";
   let searchQuery = "";

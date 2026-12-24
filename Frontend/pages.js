@@ -1,5 +1,5 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const STORAGE_KEY = "pp_dashboard_state_v1";
+openWorkspace((user, STORAGE_KEY) => {
+  if (document.getElementById("passwordSettings") && user) setupPasswordSettings(user.id);
 
   // Load saved profile/counts if present
   function getState() {
@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const state = getState();
   const profile = state.profile || {};
-  const name = (profile.name || "").trim();
+  const name = (profile.name || user?.full_name || "Demo user").trim();
   const initials = name
     ? name.split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join("")
     : "U";
@@ -163,7 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Prefill settings form if saved
   if (document.getElementById("setName")) {
-    document.getElementById("setName").value = profile.name || "";
+    document.getElementById("setName").value = name;
     document.getElementById("setSkills").value = profile.skills || "";
     document.getElementById("setBio").value = profile.bio || "";
     document.getElementById("setAvailability").value = profile.availability || "Available to collaborate";

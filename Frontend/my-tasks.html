@@ -265,10 +265,12 @@
   </div>
 
   <div class="toast" id="pageToast" role="status" aria-live="polite" hidden></div>
+  <script src="./account-api.js"></script>
+  <script src="./workspace.js"></script>
   <script src="./pages.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const KANBAN_KEY = "pp_kanban_tasks_v1";
+    document.addEventListener("workspace-ready", event => {
+      const KANBAN_KEY = event.detail + ":kanban";
       const DEMO_TASKS = [
         { id: 1, title: "Write onboarding empty state", project: "Studio Relay", priority: "High", due: "Aug 8", overdue: true, status: "todo" },
         { id: 2, title: "Recheck mobile navigation", project: "Smart Campus Management", priority: "Medium", due: "Aug 14", overdue: false, status: "todo" },
