@@ -925,6 +925,96 @@
   }
 }
 
+/* Social pills & Applicant Profile / GitHub Repos Modal */
+.social-links-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-action-text);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.social-pill:hover {
+  background: var(--color-tint);
+  border-color: var(--color-brand);
+}
+
+.applicant-modal {
+  max-width: 580px;
+}
+
+.applicant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.applicant-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.applicant-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  margin-bottom: 6px;
+}
+
+.repo-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.repo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+}
+
+.repo-card strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.repo-card small {
+  display: block;
+  font-size: 12px;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+.repo-lang {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-action-text);
+}
+
 @media (max-width: 1100px) {
   .catalog-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
