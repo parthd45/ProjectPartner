@@ -44,6 +44,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const code = byId("otpCode");
     const resend = byId("resendBtn");
     const submit = form.querySelector('[type="submit"]');
+    const google = byId("googleBtn");
+    const googleError = byId("googleError");
+    const googleLabel = google.querySelector("span");
     let step = register ? "send-otp" : "login";
     let details;
     let busy = false;
@@ -55,12 +58,40 @@ document.addEventListener("DOMContentLoaded", () => {
       formStatus.hidden = !message;
     }
 
+    const url = new URL(location.href);
+    if (url.searchParams.get("error") === "google") {
+      googleError.textContent = "Google sign-in didn’t finish. Try again or continue with email.";
+      googleError.hidden = false;
+      url.searchParams.delete("error");
+      url.hash = "";
+      history.replaceState(history.state, "", url);
+    }
+
+    google.addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      buttons();
+      status("");
+      googleError.hidden = true;
+      googleLabel.textContent = "Connecting to Google…";
+      location.assign("/api/auth/google");
+    });
+
+    // Restore the controls when Back returns to a cached page.
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+      busy = false;
+      googleLabel.textContent = "Continue with Google";
+      buttons();
+    });
+
     accountApi("session").then(({ user }) => {
       if (user && !busy) location.replace("./dashboard.html");
     }).catch(err => status(err.message));
 
     function buttons() {
       submit.disabled = busy;
+      google.disabled = busy;
       if (!resend) return;
       resend.disabled = busy || cooldown > 0;
       resend.textContent = cooldown ? "Resend (" + cooldown + "s)" : "Resend";
@@ -68,6 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showStep(next, title, subtitle, label, ...fields) {
       step = next;
+      byId("googleOption").hidden = true;
       form.querySelectorAll(".field-group").forEach(group => {
         group.hidden = !fields.some(field => group.contains(field));
       });
@@ -83,6 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (busy) return;
       busy = true;
       buttons();
+      googleError.hidden = true;
       status("");
       try {
         await action();

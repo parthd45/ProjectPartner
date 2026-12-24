@@ -20,6 +20,15 @@
           <p class="auth-subtitle">Sign in to get back to your projects.</p>
         </header>
 
+        <div id="googleOption" class="google-option">
+          <button type="button" class="google-btn" id="googleBtn">
+            <img src="./google.svg" width="20" height="20" alt="" />
+            <span>Continue with Google</span>
+          </button>
+          <p id="googleError" role="alert" hidden></p>
+          <div class="email-divider">or continue with email</div>
+        </div>
+
         <form class="auth-form" id="loginForm" method="post" novalidate>
           <div class="field-group">
             <label for="email" class="field-label">Email address</label>
