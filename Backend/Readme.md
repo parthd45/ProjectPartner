@@ -48,6 +48,25 @@ Run `node --test Backend/google-auth.test.js Backend/password-recovery.test.js` 
 Before rollout, test email delivery, link reuse and login with the new password on test accounts
 created by email and Google. Confirm Google login still works on the same account.
 
+## Password settings
+
+Use the same-origin account API from the signed-in settings page. The backend derives the
+account ID and verified address from the session. Never send a target email or user ID.
+
+1. Call `GET /api/password-status` when opening settings. Read `user.hasPassword` to choose
+   the action. This checks password availability independently of the login provider.
+2. If false, call `POST /api/set-password` with an empty JSON object. Ask the user to check
+   their inbox. The one-time link opens the same form as password recovery. The password
+   is only created when the user submits the form. Google sign-in remains available.
+3. If true, call `POST /api/change-password` with `currentPassword` and `password` after
+   confirming the new password locally. Supply the current ProjectPartner password.
+   The backend verifies it with Supabase and checks the account ID before updating.
+4. After a successful change or reset, return to login. If the session expires, refresh
+   password status or sign in again. On HTTP 409 reload status before choosing an action.
+
+Both POST requests require the same JSON headers as login. Test setup with a Google-only
+account, then test changing its password and signing in through both methods.
+
 ## Vercel environment variables
 
 Use `Backend/.env.example` as the checklist. Keep secrets out of Git and client scripts.

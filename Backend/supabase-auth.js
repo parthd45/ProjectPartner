@@ -103,12 +103,13 @@ async function finishGoogle(params, verifier) {
   return data;
 }
 
-async function recoveryToken(email) {
+async function recoveryToken(email, expectedId) {
   const { ok, data } = await request("admin/generate_link", {
     admin: true, body: { type: "recovery", email }
   });
   if (!ok && data?.code === "user_not_found") return null;
   if (!ok || data?.verification_type !== "recovery" || !data.hashed_token ||
+      (expectedId && data.id !== expectedId) ||
       data.email?.toLowerCase() !== email) throw new Error("Recovery link unavailable");
   return data.hashed_token;
 }
@@ -119,15 +120,31 @@ async function resetPassword(tokenHash, password) {
   });
   const token = verified.data?.access_token;
   if (!verified.ok || !token) fail(400, "Invalid or expired reset link. Request a new one.");
+  return updatePassword(token, password);
+}
 
-  // The temporary session stays on the server. Only its owner can be updated.
+async function changePassword(account, currentPassword, password) {
+  // Reauthenticate even when Supabase's current password setting is disabled.
+  const { session: fresh } = await signIn(account.email, currentPassword);
+  return updatePassword(fresh.access_token, password, { account, fresh, currentPassword });
+}
+
+// Both flows use a temporary, server-only session.
+async function updatePassword(token, password, change) {
   let changed = false;
   try {
-    const { ok, data } = await request("user", { method: "PUT", token, body: { password } });
-    if (!ok && ["weak_password", "same_password"].includes(data?.code)) {
-      fail(422, "Request a new link and choose a stronger, different password.");
+    if (change && change.fresh.user?.id !== change.account.id) {
+      fail(403, "Account verification failed. Sign in again.");
     }
-    if (!ok || !data?.id) fail(502, "Could not change password. Request a new link.");
+    const body = { password };
+    if (change) body.current_password = change.currentPassword;
+    const { ok, data } = await request("user", { method: "PUT", token, body });
+    if (!ok && ["weak_password", "same_password"].includes(data?.code)) {
+      fail(422, change ? "Choose a stronger, different password." :
+        "Request a new link and choose a stronger, different password.");
+    }
+    if (!ok || !data?.id) fail(502, change ? "Could not change password. Try again." :
+      "Could not change password. Request a new link.");
     changed = true;
   } finally {
     try {
@@ -135,12 +152,12 @@ async function resetPassword(tokenHash, password) {
       const revoked = await request("logout?scope=" + scope, { token, body: {} });
       if (!revoked.ok && revoked.status !== 401) throw new Error();
     } catch {
-      console.error("Recovery session revocation failed");
+      console.error("Password update session revocation failed");
     }
   }
   return { session: null };
 }
 
 module.exports = {
-  createAccount, signIn, session, fail, startGoogle, finishGoogle, recoveryToken, resetPassword
+  createAccount, signIn, session, fail, startGoogle, finishGoogle, recoveryToken, resetPassword, changePassword
 };

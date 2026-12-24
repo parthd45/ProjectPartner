@@ -193,9 +193,9 @@ async function requestHandler(req, res) {
     const googleStart = action === "auth/google";
     const callback = action === "auth/google/callback";
     const post = ["send-otp", "verify-otp", "register", "login", "logout",
-      "forgot-password", "reset-password"].includes(action);
+      "forgot-password", "reset-password", "set-password", "change-password"].includes(action);
     if (!(post && req.method === "POST") &&
-        !((action === "session" || googleStart || callback) && req.method === "GET")) {
+        !((action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
       return sendJson(res, 404, { error: "Unknown endpoint." });
     }
     if (post && (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "") ||
@@ -233,7 +233,7 @@ async function requestHandler(req, res) {
           cookie("pp_refresh", session?.refresh_token || "", session ? 604800 : 0)
         ];
         if (post || callback) tokens.push(cookie("pp_proof", "", 0));
-        if (callback || action === "logout" || action === "reset-password") tokens.push(clearVerifier);
+        if (callback || session === null) tokens.push(clearVerifier);
         res.setHeader("Set-Cookie", tokens);
       }
       if (callback) return redirect(res, "/dashboard.html");

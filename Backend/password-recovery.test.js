@@ -12,18 +12,26 @@ Object.assign(process.env, {
   BREVO_SENDER_EMAIL: "noreply@example.com"
 });
 let limited = false;
-require.cache[require.resolve("./db")] = { exports: async () => limited ? [] : [{ hits: 1 }] };
+let account;
+require.cache[require.resolve("./db")] = { exports: async (sql, params) => {
+  if (sql.includes("from auth.users")) return account?.id === params[0] ? [account] : [];
+  return limited ? [] : [{ hits: 1 }];
+} };
 const handler = require("./server");
 const email = "member@example.com";
 const token = "a".repeat(56);
 const password = "example-password";
 
-async function post(action, body, site = "same-origin") {
+function post(action, body, site) {
+  return api("POST", action, body, site);
+}
+
+async function api(method, action, body, site = "same-origin", cookie = "pp_access=unrelated") {
   const req = {
-    method: "POST", url: "/api/" + action, body, socket: { remoteAddress: "127.0.0.1" },
+    method, url: "/api/" + action, body, socket: { remoteAddress: "127.0.0.1" },
     headers: {
       "content-type": "application/json", "x-projectpartner": "1", "sec-fetch-site": site,
-      host: "untrusted.example", cookie: "pp_access=unrelated"
+      host: "untrusted.example", cookie
     }
   };
   const headers = {};
@@ -40,7 +48,7 @@ async function post(action, body, site = "same-origin") {
 function mockRequests(t, replies) {
   const calls = [];
   t.mock.method(global, "fetch", async (url, options) => {
-    calls.push({ url: String(url), ...options, body: JSON.parse(options.body) });
+    calls.push({ url: String(url), ...options, body: options.body && JSON.parse(options.body) });
     const [status, body] = replies.shift();
     return status === 204 ? new Response(null, { status }) : Response.json(body, { status });
   });
@@ -107,4 +115,71 @@ test("validation, cross-site protection and rate limits run before token use", a
   assert.equal((await post("forgot-password", { email })).status, 429);
   assert.equal((await post("reset-password", { token, password })).status, 429);
   assert.equal(calls.length, 0);
+});
+
+const user = { id: "member", email, user_metadata: { full_name: "Member" } };
+const credentials = { currentPassword: "old-password", password, email: "other@example.com" };
+const fresh = { access_token: "new", refresh_token: "refresh", expires_in: 3600, user };
+
+test("password status refreshes a session and exposes only the public user and flag", async t => {
+  account = { id: user.id, email, has_password: false };
+  const calls = mockRequests(t, [[200, fresh], [200, user]]);
+  const result = await api("GET", "password-status", undefined, "same-origin", "pp_refresh=old");
+  assert.deepEqual(result.json.user, { id: user.id, full_name: "Member", hasPassword: false });
+  assert.match(result.cookies[0], /^pp_access=new;/);
+  assert.deepEqual(calls[0].body, { refresh_token: "old" });
+  account.has_password = true;
+  assert.equal((await api("GET", "password-status")).json.user.hasPassword, true);
+});
+
+test("password setup sends a link only to the authenticated account", async t => {
+  account = { id: user.id, email, has_password: false };
+  const calls = mockRequests(t, [
+    [200, user], [200, { id: user.id, email, verification_type: "recovery", hashed_token: token }],
+    [201, {}], [200, user]
+  ]);
+  const result = await post("set-password", credentials);
+  assert.deepEqual(result, { status: 200, json: { ok: true }, cookies: undefined });
+  assert.deepEqual(calls[1].body, { type: "recovery", email });
+  assert.deepEqual(calls[2].body.to, [{ email }]);
+  assert.equal((await post("change-password", credentials)).status, 409);
+  assert.equal(calls.length, 4);
+});
+
+test("changing a password reauthenticates and updates the same user", async t => {
+  account = { id: user.id, email, has_password: true };
+  const calls = mockRequests(t, [[200, user], [200, fresh], [200, user], [204]]);
+  const result = await post("change-password", credentials);
+  assert.deepEqual(result.json, { ok: true });
+  assert.equal(result.cookies.length, 4);
+  for (const cookie of result.cookies) assert.match(cookie, /Max-Age=0/);
+  assert.deepEqual(calls[1].body, { email, password: credentials.currentPassword });
+  assert.equal(calls[2].method, "PUT");
+  assert.deepEqual(calls[2].body, { password, current_password: credentials.currentPassword });
+  assert.equal(calls[2].headers.Authorization, "Bearer new");
+  assert.match(calls[3].url, /logout\?scope=global$/);
+});
+
+test("wrong password and mismatched identities cannot update an account", async t => {
+  account = { id: user.id, email, has_password: true };
+  const calls = mockRequests(t, [
+    [200, user], [400, {}], [200, user], [200, { ...fresh, user: { id: "other" } }], [204]
+  ]);
+  assert.equal((await post("change-password", credentials)).status, 401);
+  assert.equal((await post("change-password", credentials)).status, 403);
+  assert.equal(calls.some(call => call.method === "PUT"), false);
+  assert.match(calls[4].url, /logout\?scope=local$/);
+});
+
+test("password management requires a valid session, correct action and valid fields", async t => {
+  account = { id: user.id, email, has_password: true };
+  const calls = mockRequests(t, [[401, {}], [200, user], [200, user], [200, user]]);
+  assert.equal((await api("GET", "password-status", undefined, "same-origin", "")).status, 401);
+  assert.equal((await post("change-password", credentials)).status, 401);
+  assert.equal((await post("set-password", {})).status, 409);
+  assert.equal((await post("change-password", { password })).status, 400);
+  assert.equal((await post("change-password", { password, currentPassword: password })).status, 400);
+  assert.equal((await post("change-password", credentials, "cross-site")).status, 403);
+  assert.equal((await api("GET", "set-password")).status, 404);
+  assert.equal(calls.length, 4);
 });
