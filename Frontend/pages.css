@@ -278,6 +278,30 @@
   flex-shrink: 0;
 }
 
+#passwordSettings {
+  margin-top: 18px;
+}
+
+#passwordSettings .page-sub {
+  margin: 10px 0 16px;
+  line-height: 1.5;
+}
+
+#passwordSettings a {
+  color: var(--color-action-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#passwordSettings .modal-actions { flex-wrap: wrap; }
+#passwordSettings button:disabled { opacity: .65; cursor: wait; }
+#passwordMessage.is-error { color: var(--color-danger-text); }
+.password-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
 .profile-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
