@@ -30,7 +30,7 @@ Imagine a team building an **AI Resume Analyzer**. They have a working Python mo
 | Login and sessions | 🟢 Live | Sign in, reload the page, return to your session and log out. |
 | Profile | 🟢 Live | See your saved name and initials on the dashboard. |
 | Dashboard activity | 🟣 Interactive demo | Filter projects, respond to sample requests and switch themes. Your theme persists. Sample activity resets on reload. |
-| Password recovery | 🟡 Preview | Explore the forms. They do not send reset emails or change passwords. |
+| Password recovery | Integration testing | Request a one-time email link and set a new password. [Setup and testing](Backend/Readme.md#password-recovery) |
 
 ## How registration works
 
@@ -74,6 +74,8 @@ The [browser client](./Frontend/account-api.js) sends requests to the same origi
 | POST | `/api/verify-otp` | `email`, `code` | Verify the code and set a temporary proof cookie |
 | POST | `/api/register` | `email`, `password` | Consume the proof, create the account and sign in |
 | POST | `/api/login` | `email`, `password` | Start a Supabase session |
+| POST | `/api/forgot-password` | `email` | Request a one-time reset link |
+| POST | `/api/reset-password` | `token`, `password` | Verify the link and save a password |
 | GET | `/api/session` | — | Read the signed-in user and refresh tokens when needed |
 | POST | `/api/logout` | `{}` | End the current session and clear cookies |
 
@@ -114,7 +116,8 @@ Deploy the repository root with [vercel.json](./vercel.json). Vercel serves `Fro
 
 - [x] Build responsive discovery, account and dashboard pages.
 - [x] Verify email through Brevo and connect accounts, profiles and sessions to Supabase.
-- [ ] Complete password recovery and add skills, experience and portfolio links to profiles.
+- [ ] Verify live recovery email delivery and password changes.
+- [ ] Add skills, experience and portfolio links to profiles.
 - [ ] Save projects, open roles and required skills in PostgreSQL.
 - [ ] Persist join requests, invitations and team membership.
 - [ ] Add skill matching, shared tasks, milestones, file sharing and peer reviews.

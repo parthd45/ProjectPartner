@@ -7,7 +7,9 @@ async function accountApi(action, body) {
   const response = await fetch("/api/" + action, { ...options, cache: "no-store" });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data?.ok) {
-    throw new Error(data?.error || "Account service unavailable. Please try again.");
+    const error = new Error(data?.error || "Account service unavailable. Please try again.");
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
