@@ -28,13 +28,14 @@ openWorkspace((user, STORAGE_KEY) => {
   }
 
   const state = loadState();
+  if (user) state.profile = user.profile;
   if (!state.profile.name) state.profile.name = user?.full_name || "Demo user";
   let activeProjectTab = "all";
   let activeReqTab = "incoming";
   let searchQuery = "";
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user ? { ...state, profile: undefined } : state));
   }
 
   function addActivity(text) {
@@ -124,6 +125,7 @@ openWorkspace((user, STORAGE_KEY) => {
 
   // Modal helpers
   function openModal(id) {
+    if (user && id === "profileModal") return location.assign("./settings.html");
     const modal = document.getElementById(id);
     if (!modal) return;
     if (id === "profileModal") {
@@ -215,14 +217,34 @@ openWorkspace((user, STORAGE_KEY) => {
       ? `● ${state.profile.availability}`
       : "● Ready to collaborate";
 
+    if (user) {
+      const skillsButton = document.querySelector('[data-open-modal="profileModal"]');
+      skillsButton.textContent = "Edit skills";
+      skillsButton.previousElementSibling.textContent = "Your skills and interests are saved. Project recommendations are coming soon.";
+    }
     const checks = {
       name: Boolean(state.profile.name.trim()),
-      skills: Boolean(state.profile.skills.trim()),
+      skills: Boolean(state.profile.skills.length),
       bio: Boolean(state.profile.bio.trim()),
       availability: Boolean(state.profile.availability.trim()),
     };
     const doneCount = Object.values(checks).filter(Boolean).length;
-    const pct = Math.round((doneCount / 4) * 100);
+    const pct = user ? 70 + ["avatar", "linkedin", "portfolio"].filter(key => state.profile[key]).length * 10
+      : Math.round((doneCount / 4) * 100);
+    if (user) {
+      for (const id of ["sidebarAvatar", "topbarAvatar"]) showAvatar(document.getElementById(id), state.profile.avatar);
+      const list = document.getElementById("profileChecklist");
+      list.replaceChildren();
+      for (const key of ["avatar", "linkedin", "portfolio"]) {
+        const row = document.createElement("li");
+        row.dataset.check = key;
+        checks[key] = !!state.profile[key];
+        const dot = document.createElement("span");
+        dot.className = "check-dot";
+        row.append(dot, {avatar: "Profile photo", linkedin: "LinkedIn", portfolio: "Portfolio"}[key]);
+        list.append(row);
+      }
+    }
     document.getElementById("profilePctLabel").textContent = `${pct}%`;
     document.getElementById("profileProgressBar").style.width = `${pct}%`;
 
@@ -508,6 +530,7 @@ openWorkspace((user, STORAGE_KEY) => {
 
   document.getElementById("profileForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (user) return location.assign("./settings.html");
     state.profile = {
       name: document.getElementById("profName").value.trim(),
       skills: document.getElementById("profSkills").value.trim(),
