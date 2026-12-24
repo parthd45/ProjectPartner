@@ -215,6 +215,7 @@ async function requestHandler(req, res) {
         return redirect(res, location);
       }
       const cookies = Object.fromEntries((req.headers.cookie || "").split(/;\s*/).map(c => c.split("=")));
+      const body = post ? await readJsonBody(req) : {};
       let result;
       if (callback) {
         res.setHeader("Set-Cookie", clearVerifier);
@@ -222,7 +223,6 @@ async function requestHandler(req, res) {
         if (!session) return redirect(res, "/login.html?error=google");
         result = { session };
       } else {
-        const body = post ? await readJsonBody(req) : {};
         const ip = (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) || req.socket.remoteAddress;
         result = await authenticate(profileRoute ? "session" : action, body || {}, cookies, ip, sendBrevoOtpEmail,
           (email, token) => sendResetEmail(email, token, secure));
