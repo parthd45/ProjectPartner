@@ -2,6 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const authenticate = require("./auth");
+const { profileRequest } = require("./profiles");
 const { startGoogle, finishGoogle } = require("./supabase-auth");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -192,10 +193,11 @@ async function requestHandler(req, res) {
     const action = pathname.slice(5);
     const googleStart = action === "auth/google";
     const callback = action === "auth/google/callback";
-    const post = ["send-otp", "verify-otp", "register", "login", "logout",
+    const profileRoute = action === "workspace" || action === "profile";
+    const post = (action === "profile" && req.method === "POST") || ["send-otp", "verify-otp", "register", "login", "logout",
       "forgot-password", "reset-password", "set-password", "change-password"].includes(action);
     if (!(post && req.method === "POST") &&
-        !((action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
+        !((profileRoute || action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
       return sendJson(res, 404, { error: "Unknown endpoint." });
     }
     if (post && (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "") ||
@@ -222,7 +224,7 @@ async function requestHandler(req, res) {
       } else {
         const body = post ? await readJsonBody(req) : {};
         const ip = (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) || req.socket.remoteAddress;
-        result = await authenticate(action, body || {}, cookies, ip, sendBrevoOtpEmail,
+        result = await authenticate(profileRoute ? "session" : action, body || {}, cookies, ip, sendBrevoOtpEmail,
           (email, token) => sendResetEmail(email, token, secure));
       }
       if (result.proof) res.setHeader("Set-Cookie", cookie("pp_proof", result.proof, 600));
@@ -237,6 +239,10 @@ async function requestHandler(req, res) {
         res.setHeader("Set-Cookie", tokens);
       }
       if (callback) return redirect(res, "/dashboard.html");
+      if (profileRoute) {
+        const data = await profileRequest(action, result.user, post ? body : undefined, searchParams.get("member"));
+        return sendJson(res, 200, { ok: true, ...data });
+      }
       return sendJson(res, 200, { ok: true, user: result.user });
     } catch (err) {
       if (callback || googleStart) return redirect(res, "/login.html?error=google");
