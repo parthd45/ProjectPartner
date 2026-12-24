@@ -12,7 +12,8 @@ async function loadWorkspace(render) {
   const label = logout.querySelector("span");
   if (demo) {
     const pages = new Set(["dashboard", "settings", "profile", "activity", "collaborators",
-      "explore-projects", "my-projects", "my-tasks", "requests"]);
+      "explore-projects", "my-projects", "my-tasks", "requests",
+      "project-details", "create-project", "workspace", "onboarding"]);
     for (const link of document.links) {
       const url = new URL(link.href);
       if (url.origin === location.origin && pages.has(url.pathname.split("/").pop().replace(/\.html$/, ""))) {

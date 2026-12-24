@@ -155,6 +155,10 @@ openWorkspace((user, STORAGE_KEY) => {
       skills: document.getElementById("setSkills")?.value.trim() || "",
       bio: document.getElementById("setBio")?.value.trim() || "",
       availability: document.getElementById("setAvailability")?.value || "",
+      github: document.getElementById("setGithub")?.value.trim() || "",
+      linkedin: document.getElementById("setLinkedin")?.value.trim() || "",
+      portfolio: document.getElementById("setPortfolio")?.value.trim() || "",
+      repos: document.getElementById("setRepos")?.value.trim() || "",
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     document.querySelectorAll("[data-user-name]").forEach((el) => (el.textContent = next.profile.name || "Set up profile"));
@@ -167,6 +171,32 @@ openWorkspace((user, STORAGE_KEY) => {
     document.getElementById("setSkills").value = profile.skills || "";
     document.getElementById("setBio").value = profile.bio || "";
     document.getElementById("setAvailability").value = profile.availability || "Available to collaborate";
+    if (document.getElementById("setGithub")) document.getElementById("setGithub").value = profile.github || "";
+    if (document.getElementById("setLinkedin")) document.getElementById("setLinkedin").value = profile.linkedin || "";
+    if (document.getElementById("setPortfolio")) document.getElementById("setPortfolio").value = profile.portfolio || "";
+    if (document.getElementById("setRepos")) document.getElementById("setRepos").value = profile.repos || "";
+  }
+
+  function safeUrl(raw) {
+    const val = (raw || "").trim();
+    if (!val) return "";
+    return /^https?:\/\//i.test(val) ? val : `https://${val}`;
+  }
+
+  function parseRepos(raw) {
+    return (raw || "")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const parts = line.split("|");
+        if (parts.length >= 2) {
+          return { title: parts[0].trim(), url: safeUrl(parts.slice(1).join("|")) };
+        }
+        const url = safeUrl(line);
+        const title = url.replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\/$/, "") || url;
+        return { title, url };
+      });
   }
 
   // Prefill profile view if saved
@@ -182,5 +212,33 @@ openWorkspace((user, STORAGE_KEY) => {
       .filter(Boolean)
       .map((s) => `<span class="skill-tag is-match">${s}</span>`)
       .join("");
+  }
+
+  const socialWrap = document.getElementById("profileSocialLinks");
+  if (socialWrap) {
+    const links = [];
+    if (profile.github) links.push({ label: "GitHub ↗", url: safeUrl(profile.github) });
+    if (profile.linkedin) links.push({ label: "LinkedIn ↗", url: safeUrl(profile.linkedin) });
+    if (profile.portfolio) links.push({ label: "Portfolio ↗", url: safeUrl(profile.portfolio) });
+    socialWrap.innerHTML = links
+      .map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="social-pill">${l.label}</a>`)
+      .join("");
+  }
+
+  const reposWrap = document.getElementById("profileReposWrap");
+  if (reposWrap) {
+    const repoList = parseRepos(profile.repos);
+    if (repoList.length) {
+      reposWrap.innerHTML = repoList
+        .map(
+          (r) => `<div class="row-card">
+            <div class="row-main">
+              <div><strong>${r.title.replace(/</g, "&lt;")}</strong><small>${r.url.replace(/</g, "&lt;")}</small></div>
+            </div>
+            <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Open Repo ↗</a>
+          </div>`
+        )
+        .join("");
+    }
   }
 });

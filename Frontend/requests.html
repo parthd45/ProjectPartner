@@ -255,6 +255,7 @@
                     <span class="skill-tag">Prototyping</span>
                   </div>
                   <div class="req-btn-group">
+                    <button type="button" class="btn btn-outline btn-xs" data-view-applicant="maya">View Profile &amp; Repos</button>
                     <button type="button" class="btn btn-outline btn-xs" data-action="reject">Decline</button>
                     <button type="button" class="btn btn-primary btn-xs" data-action="approve">✓ Approve Request</button>
                   </div>
@@ -294,6 +295,7 @@
                     <span class="skill-tag">FastAPI</span>
                   </div>
                   <div class="req-btn-group">
+                    <button type="button" class="btn btn-outline btn-xs" data-view-applicant="jordan">View Profile &amp; Repos</button>
                     <button type="button" class="btn btn-outline btn-xs" data-action="reject">Decline</button>
                     <button type="button" class="btn btn-primary btn-xs" data-action="approve">✓ Approve Request</button>
                   </div>
@@ -333,6 +335,7 @@
                     <span class="skill-tag">Data Viz</span>
                   </div>
                   <div class="req-btn-group">
+                    <button type="button" class="btn btn-outline btn-xs" data-view-applicant="sam">View Profile &amp; Repos</button>
                     <button type="button" class="btn btn-outline btn-xs" data-action="decline">Decline</button>
                     <button type="button" class="btn btn-primary btn-xs" data-action="accept">Accept Invite</button>
                   </div>
@@ -372,6 +375,7 @@
                     <span class="skill-tag">Playwright</span>
                   </div>
                   <div class="req-btn-group">
+                    <button type="button" class="btn btn-outline btn-xs" data-view-applicant="avery">View Profile &amp; Repos</button>
                     <span class="status-pill warning">Awaiting reply</span>
                     <button type="button" class="btn btn-outline btn-xs" data-action="withdraw">Withdraw</button>
                   </div>
@@ -389,6 +393,43 @@
             </div>
           </section>
         </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Applicant Profile & GitHub Repos Modal -->
+  <div class="modal-backdrop" id="applicantModal" hidden>
+    <div class="modal applicant-modal" role="dialog" aria-modal="true" aria-labelledby="appModalName">
+      <div class="applicant-header">
+        <div class="applicant-identity">
+          <span class="person-avatar" id="appModalAvatar">MC</span>
+          <div>
+            <h2 id="appModalName" style="font-size:18px;">Maya Chen</h2>
+            <p class="page-sub" id="appModalRole" style="margin-top:1px;">Product Designer · 94% match</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeApplicantModal" aria-label="Close">✕</button>
+      </div>
+
+      <p class="page-sub" id="appModalBio" style="line-height:1.55;"></p>
+
+      <div>
+        <p class="applicant-section-title">Social &amp; Links</p>
+        <div class="social-links-row" id="appModalLinks"></div>
+      </div>
+
+      <div>
+        <p class="applicant-section-title">Skills</p>
+        <div class="tag-row" id="appModalSkills"></div>
+      </div>
+
+      <div>
+        <p class="applicant-section-title">GitHub Repositories</p>
+        <div class="repo-card-list" id="appModalRepos"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="closeApplicantModalBtn">Close</button>
       </div>
     </div>
   </div>
@@ -471,6 +512,118 @@
           }
           updateCounts();
           window.ppToast?.(meta.msg);
+        });
+      });
+
+      const APPLICANTS = {
+        maya: {
+          initials: "MC",
+          cls: "",
+          name: "Maya Chen",
+          role: "Product Designer · 94% match",
+          bio: "Designs accessible SaaS dashboards, onboarding flows, and scalable design systems in Figma and CSS.",
+          github: "https://github.com/mayachen-design",
+          linkedin: "https://linkedin.com/in/mayachen-design",
+          portfolio: "https://mayachen.design",
+          skills: ["Figma", "UI/UX", "Prototyping", "Design Systems", "CSS"],
+          repos: [
+            { name: "saas-design-tokens", desc: "Reusable color, spacing, and typography token kit.", lang: "CSS / JSON", url: "https://github.com/mayachen-design/saas-design-tokens" },
+            { name: "resume-ui-wireframes", desc: "Interactive flows and components for resume feedback.", lang: "HTML / Figma", url: "https://github.com/mayachen-design/resume-ui-wireframes" },
+          ],
+        },
+        jordan: {
+          initials: "JE",
+          cls: "is-teal",
+          name: "Jordan Ellis",
+          role: "Backend / NLP Engineer · 91% match",
+          bio: "Builds Python APIs, PDF text parsers, and automated evaluation suites for NLP applications.",
+          github: "https://github.com/jordanellis-dev",
+          linkedin: "https://linkedin.com/in/jordanellis-dev",
+          portfolio: "https://jordanellis.dev",
+          skills: ["Python", "NLP", "FastAPI", "PostgreSQL", "Pytest"],
+          repos: [
+            { name: "cv-parser-api", desc: "FastAPI microservice for structured résumé extraction.", lang: "Python", url: "https://github.com/jordanellis-dev/cv-parser-api" },
+            { name: "nlp-eval-bench", desc: "Benchmarking harness for text classification models.", lang: "Python", url: "https://github.com/jordanellis-dev/nlp-eval-bench" },
+          ],
+        },
+        sam: {
+          initials: "SR",
+          cls: "is-amber",
+          name: "Sam Rivera",
+          role: "Full-Stack Developer · 88% match",
+          bio: "Leads open environmental data projects focused on clean visualizations and accessible frontends.",
+          github: "https://github.com/samrivera",
+          linkedin: "https://linkedin.com/in/samrivera",
+          portfolio: "https://samrivera.dev",
+          skills: ["UI/UX", "HTML/CSS", "JavaScript", "Data Viz", "Node.js"],
+          repos: [
+            { name: "climate-data-commons", desc: "Open dataset viewer and chart explorer.", lang: "JavaScript", url: "https://github.com/samrivera/climate-data-commons" },
+            { name: "accessible-charts", desc: "Keyboard-navigable SVG chart components.", lang: "HTML / JS", url: "https://github.com/samrivera/accessible-charts" },
+          ],
+        },
+        avery: {
+          initials: "AB",
+          cls: "is-slate",
+          name: "Avery Brooks",
+          role: "QA Engineer · 84% match",
+          bio: "Specializes in end-to-end Playwright test suites, regression checklists, and CI quality gates.",
+          github: "https://github.com/averybrooks-qa",
+          linkedin: "https://linkedin.com/in/averybrooks-qa",
+          portfolio: "",
+          skills: ["Testing", "JavaScript", "Playwright", "CI/CD"],
+          repos: [
+            { name: "playwright-starter", desc: "Reusable E2E test template with GitHub Actions.", lang: "TypeScript", url: "https://github.com/averybrooks-qa/playwright-starter" },
+          ],
+        },
+      };
+
+      const appModal = document.getElementById("applicantModal");
+      function closeApplicantModal() {
+        if (appModal) appModal.hidden = true;
+      }
+      document.getElementById("closeApplicantModal")?.addEventListener("click", closeApplicantModal);
+      document.getElementById("closeApplicantModalBtn")?.addEventListener("click", closeApplicantModal);
+      appModal?.addEventListener("click", (e) => {
+        if (e.target === appModal) closeApplicantModal();
+      });
+
+      document.querySelectorAll("[data-view-applicant]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const data = APPLICANTS[btn.dataset.viewApplicant];
+          if (!data || !appModal) return;
+          const avatar = document.getElementById("appModalAvatar");
+          avatar.textContent = data.initials;
+          avatar.className = `person-avatar ${data.cls}`.trim();
+          document.getElementById("appModalName").textContent = data.name;
+          document.getElementById("appModalRole").textContent = data.role;
+          document.getElementById("appModalBio").textContent = data.bio;
+
+          const links = [];
+          if (data.github) links.push({ label: "GitHub ↗", url: data.github });
+          if (data.linkedin) links.push({ label: "LinkedIn ↗", url: data.linkedin });
+          if (data.portfolio) links.push({ label: "Portfolio ↗", url: data.portfolio });
+          document.getElementById("appModalLinks").innerHTML = links
+            .map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="social-pill">${l.label}</a>`)
+            .join("");
+
+          document.getElementById("appModalSkills").innerHTML = data.skills
+            .map((s) => `<span class="skill-tag is-match">${s}</span>`)
+            .join("");
+
+          document.getElementById("appModalRepos").innerHTML = data.repos
+            .map(
+              (r) => `<div class="repo-card">
+                <div>
+                  <strong>${r.name}</strong>
+                  <small>${r.desc}</small>
+                  <span class="repo-lang">${r.lang}</span>
+                </div>
+                <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Open Repo ↗</a>
+              </div>`
+            )
+            .join("");
+
+          appModal.hidden = false;
         });
       });
 
