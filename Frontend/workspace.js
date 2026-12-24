@@ -8,6 +8,7 @@ function openWorkspace(render) {
 
 async function loadWorkspace(render) {
   const onboarding = !!document.getElementById("onboardingForm");
+  const editing = onboarding || !!document.getElementById("settingsProfileForm");
   const demo = !onboarding && new URLSearchParams(location.search).get("demo") === "1";
   const logout = document.querySelector(".nav-logout");
   const label = logout.querySelector("span");
@@ -32,7 +33,7 @@ async function loadWorkspace(render) {
 
   let data;
   try {
-    data = await accountApi(onboarding ? "profile" : "workspace");
+    data = await accountApi(editing ? "profile" : "workspace");
   } catch (error) {
     if (error.status === 401) return location.replace("./login.html");
     if (!onboarding && error.status === 403) return location.replace("./onboarding.html");
@@ -78,4 +79,13 @@ async function loadWorkspace(render) {
   });
   document.body.hidden = false;
   render(user, data);
+}
+
+function showAvatar(element, src) {
+  if (!src || !src.startsWith("data:image/jpeg;base64,")) return;
+  const image = document.createElement("img");
+  image.alt = "";
+  image.src = src;
+  image.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:inherit";
+  element.replaceChildren(image);
 }
