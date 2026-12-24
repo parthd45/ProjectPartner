@@ -124,17 +124,11 @@
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m9 18 6-6-6-6" />
             </svg>
-            <strong>My Profile</strong>
+            <strong id="profileCrumb">My Profile</strong>
           </div>
         </div>
 
-        <label class="topbar-search" aria-label="Quick search">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-          </svg>
-          <input type="search" id="dashSearch" placeholder="Search my profile…" />
-          <kbd>⌘ K</kbd>
-        </label>
+
 
         <div class="topbar-actions">
           <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
@@ -155,17 +149,33 @@
 
       <div class="dashboard-scroll">
         <main class="dashboard-content">
+          <form id="memberLookup" class="page-toolbar" action="./profile.html" method="get" hidden>
+            <label for="memberUsername">Find a member</label>
+            <input class="filter-input" id="memberUsername" name="member" placeholder="@username" required
+              pattern="@?[A-Za-z0-9_]{3,30}" title="Enter a username with 3 to 30 letters, numbers or underscores"
+              autocomplete="off" autocapitalize="none" spellcheck="false" />
+            <button class="btn btn-primary btn-sm" type="submit">View profile</button>
+          </form>
+          <section class="panel" id="missingMember" hidden>
+            <h1 class="page-title">Profile unavailable</h1>
+            <p class="page-sub">Check the username or ask the member for their latest profile link.</p>
+            <a href="./profile.html" class="btn btn-outline btn-sm">My profile</a>
+          </section>
           <section class="profile-hero">
             <div class="profile-hero-left">
-              <span class="profile-avatar-lg" data-user-avatar>U</span>
+              <span class="profile-avatar-lg" id="profileAvatar">U</span>
               <div>
                 <h1 class="page-title" id="profileDisplayName">Your Profile</h1>
                 <p class="page-sub" id="profileHeadline" hidden></p>
-                <p class="page-sub" data-user-status>● Ready to collaborate</p>
+                <p class="page-sub" id="memberHours">● Ready to collaborate</p>
                 <div class="social-links-row" id="profileSocialLinks" style="margin-top:8px;"></div>
               </div>
             </div>
-            <a href="./settings.html" class="btn btn-primary btn-sm">Edit Profile Settings</a>
+            <div class="profile-actions">
+              <button type="button" id="shareProfile" class="btn btn-outline btn-sm" hidden>Copy profile link</button>
+              <a id="editProfile" href="./settings.html" class="btn btn-primary btn-sm">Edit profile</a>
+              <input id="profileLink" class="filter-input" aria-label="Profile link" readonly hidden />
+            </div>
           </section>
 
           <div class="profile-grid">
@@ -181,7 +191,7 @@
               </div>
               <h3 style="font-size:14px;margin-top:12px;">GitHub Repositories</h3>
               <div class="row-list" id="profileReposWrap">
-                <div class="empty-inline"><span>No repositories linked yet. Add your GitHub repo links in Profile Settings.</span></div>
+                <div class="empty-inline"><span>No repositories linked yet.</span></div>
               </div>
             </section>
 

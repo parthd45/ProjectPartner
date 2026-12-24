@@ -11,20 +11,20 @@ openWorkspace((user, STORAGE_KEY, data) => {
   }
 
   const state = getState();
-  const profile = user?.profile || state.profile || {};
-  const name = (profile.name || user?.full_name || "Demo user").trim();
-  const initials = name
-    ? name.split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join("")
+  const owner = user?.profile || state.profile || {};
+  const name = (owner.name || user?.full_name || "Demo user").trim();
+  const initialsFor = value => value
+    ? value.split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join("")
     : "U";
 
   document.querySelectorAll("[data-user-name]").forEach((el) => (el.textContent = name || "Set up profile"));
   document.querySelectorAll("[data-user-owner]").forEach((el) => (el.textContent = name || "Your account"));
   document.querySelectorAll("[data-user-avatar]").forEach(el => {
-    el.textContent = initials;
-    if (user) showAvatar(el, profile.avatar);
+    el.textContent = initialsFor(name);
+    if (user) showAvatar(el, owner.avatar);
   });
   document.querySelectorAll("[data-user-status]").forEach((el) => {
-    el.textContent = profile.availability ? `● ${profile.availability}` : "● Ready to collaborate";
+    el.textContent = owner.availability ? `● ${owner.availability}` : "● Ready to collaborate";
   });
 
   const projCountEl = document.getElementById("sidebarProjectsCount");
@@ -179,13 +179,13 @@ openWorkspace((user, STORAGE_KEY, data) => {
     // Prefill settings form if saved
     if (document.getElementById("setName")) {
       document.getElementById("setName").value = name;
-      document.getElementById("setSkills").value = profile.skills || "";
-      document.getElementById("setBio").value = profile.bio || "";
-      document.getElementById("setAvailability").value = profile.availability || "Available to collaborate";
-      if (document.getElementById("setGithub")) document.getElementById("setGithub").value = profile.github || "";
-      if (document.getElementById("setLinkedin")) document.getElementById("setLinkedin").value = profile.linkedin || "";
-      if (document.getElementById("setPortfolio")) document.getElementById("setPortfolio").value = profile.portfolio || "";
-      if (document.getElementById("setRepos")) document.getElementById("setRepos").value = profile.repos || "";
+      document.getElementById("setSkills").value = owner.skills || "";
+      document.getElementById("setBio").value = owner.bio || "";
+      document.getElementById("setAvailability").value = owner.availability || "Available to collaborate";
+      if (document.getElementById("setGithub")) document.getElementById("setGithub").value = owner.github || "";
+      if (document.getElementById("setLinkedin")) document.getElementById("setLinkedin").value = owner.linkedin || "";
+      if (document.getElementById("setPortfolio")) document.getElementById("setPortfolio").value = owner.portfolio || "";
+      if (document.getElementById("setRepos")) document.getElementById("setRepos").value = owner.repos || "";
     }
   }
 
@@ -211,9 +211,61 @@ openWorkspace((user, STORAGE_KEY, data) => {
       });
   }
 
+  const lookup = document.getElementById("memberLookup");
+  if (lookup && user) {
+    lookup.hidden = false;
+    lookup.addEventListener("submit", event => {
+      event.preventDefault();
+      const username = lookup.elements.member.value.replace(/^@/, "");
+      if (memberPattern.test(username)) location.assign(memberPath(username));
+    });
+    const hint = document.getElementById("directoryHint");
+    if (hint) {
+      hint.textContent = "Enter a teammate’s exact username to see their skills and availability.";
+      document.getElementById("demoPeople").hidden = true;
+      document.getElementById("demoFilters").hidden = true;
+      topSearch.closest(".topbar-search").hidden = true;
+    }
+  }
+
   const heading = document.getElementById("profileDisplayName");
   if (!heading) return;
-  heading.textContent = name;
+  if (user && data.member === null) {
+    document.getElementById("missingMember").hidden = false;
+    document.querySelector(".profile-hero").hidden = true;
+    document.querySelector(".profile-grid").hidden = true;
+    document.getElementById("profileCrumb").textContent = "Profile unavailable";
+    document.title = "Profile unavailable — ProjectPartner";
+    return;
+  }
+  const profile = data?.member || owner;
+  const avatar = document.getElementById("profileAvatar");
+  const displayName = profile.name || name;
+  heading.textContent = displayName;
+  avatar.textContent = initialsFor(displayName);
+  document.getElementById("memberHours").textContent = profile.availability || "Ready to collaborate";
+  if (user) {
+    showAvatar(avatar, profile.avatar);
+    const mine = profile.username === user.profile.username;
+    document.title = displayName + " — ProjectPartner";
+    document.getElementById("editProfile").hidden = !mine;
+    if (!mine) document.getElementById("profileCrumb").textContent = "Member profile";
+    const share = document.getElementById("shareProfile");
+    share.hidden = false;
+    share.addEventListener("click", async () => {
+      const url = new URL(memberPath(profile.username), location.href).href;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Profile link copied. Members must sign in to view it.");
+      } catch {
+        const fallback = document.getElementById("profileLink");
+        fallback.value = url;
+        fallback.hidden = false;
+        fallback.select();
+        showToast("Copy the selected link to share this profile.");
+      }
+    });
+  }
   if (profile.bio) document.getElementById("profileBioText").textContent = profile.bio;
 
   function tags(id, labels) {

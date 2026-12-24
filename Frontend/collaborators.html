@@ -158,11 +158,18 @@
           <div class="page-header-row">
             <div>
               <h1 class="page-title">Find Collaborators</h1>
-              <p class="page-sub">Connect with builders who complement your skills. <span class="demo-banner">DEMO DATA</span></p>
+              <p class="page-sub" id="directoryHint">Connect with builders who complement your skills. <span class="demo-banner">DEMO DATA</span></p>
             </div>
           </div>
 
-          <div class="page-toolbar">
+          <form id="memberLookup" class="page-toolbar" action="./profile.html" method="get" hidden>
+            <label for="memberUsername">Find a member</label>
+            <input class="filter-input" id="memberUsername" name="member" placeholder="@username" required
+              pattern="@?[A-Za-z0-9_]{3,30}" title="Enter a username with 3 to 30 letters, numbers or underscores"
+              autocomplete="off" autocapitalize="none" spellcheck="false" />
+            <button class="btn btn-primary btn-sm" type="submit">View profile</button>
+          </form>
+          <div class="page-toolbar" id="demoFilters">
             <input type="search" class="filter-input" id="pageSearchInput" placeholder="Search by name, role, or skill…" />
             <div class="tab-bar">
               <button type="button" class="tab-btn is-active" data-filter-tab="all">All</button>
@@ -172,7 +179,7 @@
             </div>
           </div>
 
-          <div class="catalog-grid">
+          <div class="catalog-grid" id="demoPeople">
             <article class="catalog-card" data-filter-item data-category="design">
               <div class="person-head">
                 <span class="person-avatar">MC</span>

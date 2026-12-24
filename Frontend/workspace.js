@@ -6,10 +6,20 @@ function openWorkspace(render) {
   }));
 }
 
+const memberPattern = /^[a-z0-9_]{3,30}$/i;
+const pendingMemberKey = "pp_pending_member";
+
+function memberPath(username) {
+  return "./profile.html?member=" + encodeURIComponent(username.toLowerCase());
+}
+
 async function loadWorkspace(render) {
   const onboarding = !!document.getElementById("onboardingForm");
   const editing = onboarding || !!document.getElementById("settingsProfileForm");
-  const demo = !onboarding && new URLSearchParams(location.search).get("demo") === "1";
+  const params = new URLSearchParams(location.search);
+  const requested = document.getElementById("profileDisplayName") ? params.get("member") : null;
+  const member = requested && memberPattern.test(requested) ? requested : "";
+  const demo = !onboarding && requested === null && params.get("demo") === "1";
   const logout = document.querySelector(".nav-logout");
   const label = logout.querySelector("span");
   if (demo) {
@@ -33,8 +43,13 @@ async function loadWorkspace(render) {
 
   let data;
   try {
-    data = await accountApi(editing ? "profile" : "workspace");
+    const query = member ? "?member=" + encodeURIComponent(member) : "";
+    data = await accountApi(editing ? "profile" : "workspace" + query);
+    if (requested !== null && !member) data.member = null;
   } catch (error) {
+    if (member && (error.status === 401 || error.status === 403)) {
+      try { window.sessionStorage.setItem(pendingMemberKey, member); } catch { /* Storage may be disabled. */ }
+    }
     if (error.status === 401) return location.replace("./login.html");
     if (!onboarding && error.status === 403) return location.replace("./onboarding.html");
     document.body.hidden = false;
@@ -50,6 +65,17 @@ async function loadWorkspace(render) {
   const { user } = data;
   if (!user.profile.complete && !onboarding) return location.replace("./onboarding.html");
   if (user.profile.complete && onboarding) return location.replace("./dashboard.html");
+  // Resume a shared profile after sign-in or setup using only a validated username.
+  if (!onboarding) {
+    let pending;
+    try {
+      pending = window.sessionStorage.getItem(pendingMemberKey);
+      window.sessionStorage.removeItem(pendingMemberKey);
+    } catch { /* Continue to the requested page when storage is disabled. */ }
+    if (pending && memberPattern.test(pending) && document.getElementById("greetingTitle")) {
+      return location.replace(memberPath(pending));
+    }
+  }
   // A different tab may have logged out or switched accounts.
   document.addEventListener("visibilitychange", async () => {
     if (document.hidden) return;

@@ -1030,3 +1030,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+.profile-actions { display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+.profile-hero-left, .profile-hero-left > div, .profile-grid > .panel { min-width: 0; overflow-wrap: anywhere; }
+#memberLookup { justify-content: flex-start; }
+#memberLookup label { font-size: 14px; font-weight: 600; }
+#memberLookup input { min-width: min(180px, 100%); }
+#profileLink { min-width: 0; max-width: 100%; }
