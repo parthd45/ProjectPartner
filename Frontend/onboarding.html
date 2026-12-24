@@ -8,78 +8,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./auth.css" />
+  <link rel="stylesheet" href="./profile-form.css" />
 </head>
-<body>
-  <main class="auth-layout">
-    <aside class="brand-panel">
-      <a href="./index.html" class="brand-logo"><span>ProjectPartner</span></a>
-      <div class="brand-content">
-        <p class="brand-eyebrow">PROFILE SETUP / 01</p>
-        <h1 class="brand-headline">Tell teammates what you love to build.</h1>
-        <p class="brand-subtext">Add your skills, bio, and availability so we can recommend the best projects and collaborators for you.</p>
-      </div>
-      <p class="brand-copyright">© 2026 ProjectPartner</p>
-    </aside>
-
-    <section class="auth-content">
-      <div class="auth-form-wrap">
-        <header class="auth-header">
-          <h2 class="auth-title">Set up your profile</h2>
-          <p class="auth-subtitle">Takes less than a minute — you can edit anytime in Settings.</p>
-        </header>
-        <form class="auth-form" id="onboardingForm">
-          <div class="field-group">
-            <label for="obName" class="field-label">Display name</label>
-            <input type="text" id="obName" class="field-input" placeholder="Your full name" required />
-          </div>
-          <div class="field-group">
-            <label for="obSkills" class="field-label">Skills (comma separated)</label>
-            <input type="text" id="obSkills" class="field-input" placeholder="e.g. HTML, CSS, JavaScript, Figma" required />
-          </div>
-          <div class="field-group">
-            <label for="obGithub" class="field-label">GitHub profile URL</label>
-            <input type="url" id="obGithub" class="field-input" placeholder="https://github.com/username" />
-          </div>
-          <div class="field-group">
-            <label for="obLinkedin" class="field-label">LinkedIn profile URL</label>
-            <input type="url" id="obLinkedin" class="field-input" placeholder="https://linkedin.com/in/username" />
-          </div>
-          <div class="field-group">
-            <label for="obRepos" class="field-label">GitHub repo links (one per line)</label>
-            <textarea id="obRepos" class="field-input" rows="2" placeholder="My App | https://github.com/username/my-app"></textarea>
-          </div>
-          <div class="field-group">
-            <label for="obAvailability" class="field-label">Availability</label>
-            <select id="obAvailability" class="field-input">
-              <option value="Available to collaborate">Available to collaborate</option>
-              <option value="Open to part-time projects">Open to part-time projects</option>
-              <option value="Busy right now">Busy right now</option>
-            </select>
-          </div>
-          <button type="submit" class="btn-submit">Finish Setup →</button>
-          <p class="auth-footer-prompt"><a href="./dashboard.html?demo=1" class="auth-link">Skip for now</a></p>
-        </form>
-      </div>
+<body hidden>
+  <main class="auth-content">
+    <section class="auth-form-wrap setup-wrap">
+      <header class="auth-header">
+        <a class="brand" href="./index.html">ProjectPartner</a>
+        <h1 class="auth-title">Set up your profile</h1>
+        <p class="auth-subtitle">Tell teammates what you love to build. You can edit these details later.</p>
+      </header>
+      <form id="onboardingForm"></form>
+      <a class="nav-logout" href="./login.html"><span>Log out</span></a>
     </section>
   </main>
-  <script>
-    document.getElementById("onboardingForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const key = "pp_dashboard_state_v1:demo";
-      let state = {};
-      try { state = JSON.parse(localStorage.getItem(key) || "{}"); } catch {}
-      state.profile = {
-        ...(state.profile || {}),
-        name: document.getElementById("obName").value.trim(),
-        skills: document.getElementById("obSkills").value.trim(),
-        github: document.getElementById("obGithub").value.trim(),
-        linkedin: document.getElementById("obLinkedin").value.trim(),
-        repos: document.getElementById("obRepos").value.trim(),
-        availability: document.getElementById("obAvailability").value,
-      };
-      localStorage.setItem(key, JSON.stringify(state));
-      location.href = "./dashboard.html?demo=1";
-    });
-  </script>
+  <script src="./account-api.js"></script>
+  <script src="./workspace.js"></script>
+  <script src="./profile-form.js"></script>
+  <script>openWorkspace((user, key, data) => setupProfileForm(document.getElementById("onboardingForm"), data));</script>
 </body>
 </html>

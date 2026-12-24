@@ -1,19 +1,20 @@
 function openWorkspace(render) {
-  document.addEventListener("DOMContentLoaded", () => loadWorkspace(user => {
+  document.addEventListener("DOMContentLoaded", () => loadWorkspace((user, data) => {
     const key = "pp_dashboard_state_v1:" + (user?.id || "demo");
-    render(user, key);
+    render(user, key, data);
     document.dispatchEvent(new CustomEvent("workspace-ready", { detail: key }));
   }));
 }
 
 async function loadWorkspace(render) {
-  const demo = new URLSearchParams(location.search).get("demo") === "1";
+  const onboarding = !!document.getElementById("onboardingForm");
+  const demo = !onboarding && new URLSearchParams(location.search).get("demo") === "1";
   const logout = document.querySelector(".nav-logout");
   const label = logout.querySelector("span");
   if (demo) {
     const pages = new Set(["dashboard", "settings", "profile", "activity", "collaborators",
       "explore-projects", "my-projects", "my-tasks", "requests",
-      "project-details", "create-project", "workspace", "onboarding"]);
+      "project-details", "create-project", "workspace"]);
     for (const link of document.links) {
       const url = new URL(link.href);
       if (url.origin === location.origin && pages.has(url.pathname.split("/").pop().replace(/\.html$/, ""))) {
@@ -28,13 +29,16 @@ async function loadWorkspace(render) {
   }
 
   document.body.hidden = true;
-  let user;
+
+  let data;
   try {
-    ({ user } = await accountApi("session"));
-  } catch {
+    data = await accountApi(onboarding ? "profile" : "workspace");
+  } catch (error) {
+    if (error.status === 401) return location.replace("./login.html");
+    if (!onboarding && error.status === 403) return location.replace("./onboarding.html");
     document.body.hidden = false;
     const message = document.createElement("p");
-    message.textContent = "Couldn’t check your session. ";
+    message.textContent = "Couldn’t load your profile. ";
     const retry = document.createElement("a");
     retry.href = location.href;
     retry.textContent = "Try again";
@@ -42,7 +46,9 @@ async function loadWorkspace(render) {
     document.body.replaceChildren(message);
     return;
   }
-  if (!user) return location.replace("./login.html");
+  const { user } = data;
+  if (!user.profile.complete && !onboarding) return location.replace("./onboarding.html");
+  if (user.profile.complete && onboarding) return location.replace("./dashboard.html");
   // A different tab may have logged out or switched accounts.
   document.addEventListener("visibilitychange", async () => {
     if (document.hidden) return;
@@ -71,5 +77,5 @@ async function loadWorkspace(render) {
     }
   });
   document.body.hidden = false;
-  render(user);
+  render(user, data);
 }
