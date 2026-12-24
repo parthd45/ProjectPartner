@@ -6,7 +6,27 @@ Brevo delivers the six-digit code. Node checks the code before creating a confir
 
 1. If you already ran `profiles.sql`, `register.sql` and `login_profile.sql`, keep those tables and policies. For a new project, run those files from `Backend/database` in that order first.
 2. Run `database/02_email_verifications.sql` in the SQL Editor. This creates private verification and rate limit records. The earlier draft's custom users and sessions tables are unused. This setup does not migrate or delete them.
-3. Keep the email/password provider enabled. At cutover turn off **Allow new users to sign up** under Authentication. This project-wide setting closes public signup. The backend uses the admin API after Brevo verification. Check other apps sharing this project before changing the setting.
+3. Keep email/password enabled. Keep **Allow new users to sign up** off until the Google setup below is complete.
+
+## Google sign-in
+
+1. Deploy the updated backend first. Set `APP_ORIGIN=https://projectpartner-xi.vercel.app` in Vercel.
+   Use the exact browser origin without a trailing slash. Local development defaults to `http://localhost:3000`.
+2. Run the updated [register.sql](database/register.sql) in Supabase SQL Editor, even for existing projects.
+   This replaces the trigger for **all new Auth users** on this project. Review any other apps or admin invites first.
+   It permits Google and email users created with the backend's verified Brevo marker. Existing users are unchanged.
+   Test Brevo registration before enabling public signup. Older backend versions lack the marker.
+3. Enable Google in Supabase Auth with the Google web client ID and secret. Use the provider's Supabase callback
+   in Google Cloud. Google credentials are unnecessary in the app environment.
+4. In Supabase URL Configuration allow both `http://localhost:3000/api/auth/google/callback`
+   and `https://projectpartner-xi.vercel.app/api/auth/google/callback`.
+5. Enable **Allow new users to sign up** for first-time Google users only after the guard is installed.
+   Confirm direct email signup through Supabase is rejected. Disable public signup before rolling back the guard.
+
+Navigate to `/api/auth/google` from either form. Complete the redirect in the same browser within ten minutes.
+Success goes to `/dashboard.html`. Callback failure goes to `/login.html?error=google`.
+Verify repeat login and a matching verified email retain the same user ID and one profile.
+Run offline tests from the repository root with `node --test Backend/google-auth.test.js`.
 
 ## Vercel environment variables
 

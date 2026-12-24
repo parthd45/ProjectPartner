@@ -1,14 +1,20 @@
-// All Auth requests stay on the server. Only account creation uses the secret key.
-async function request(path, { body, token, admin = false } = {}) {
+const { randomBytes, createHash } = require("node:crypto");
+
+function authUrl(path) {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) throw new Error("Invalid Supabase URL");
+  return new URL("/auth/v1/" + path, url);
+}
+
+// Only account creation uses the secret key.
+async function request(path, { body, token, admin = false } = {}) {
   const key = admin ? process.env.SUPABASE_SECRET_KEY : process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) ||
-      !key?.startsWith(admin ? "sb_secret_" : "sb_publishable_")) {
+  if (!key?.startsWith(admin ? "sb_secret_" : "sb_publishable_")) {
     throw new Error("Missing Supabase configuration");
   }
   const headers = { apikey: key, "Content-Type": "application/json" };
   if (token) headers.Authorization = "Bearer " + token;
-  const response = await fetch(url + "/auth/v1/" + path, {
+  const response = await fetch(authUrl(path), {
     method: body ? "POST" : "GET", headers, redirect: "error",
     body: body && JSON.stringify(body), signal: AbortSignal.timeout(10000)
   });
@@ -25,7 +31,11 @@ function fail(httpStatus, message) {
 async function createAccount(email, fullName, password) {
   const { ok, data } = await request("admin/users", {
     admin: true,
-    body: { email, password, email_confirm: true, user_metadata: { full_name: fullName } }
+    body: {
+      email, password, email_confirm: true,
+      app_metadata: { brevo_verified: true },
+      user_metadata: { full_name: fullName }
+    }
   });
   if (ok && data?.id) return;
   if (["email_exists", "user_already_exists"].includes(data?.code)) {
@@ -69,4 +79,28 @@ async function session(cookies, logout = false) {
   return { user: { id, full_name }, session: rotated };
 }
 
-module.exports = { createAccount, signIn, session, fail };
+function startGoogle(origin) {
+  const verifier = randomBytes(32).toString("base64url");
+  const url = authUrl("authorize");
+  url.search = new URLSearchParams({
+    provider: "google",
+    redirect_to: origin + "/api/auth/google/callback",
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "s256"
+  });
+  return { verifier, location: url.href };
+}
+
+async function finishGoogle(params, verifier) {
+  const code = params.get("code");
+  if (params.has("error") || params.getAll("code").length !== 1 || !code ||
+      !/^[A-Za-z0-9_-]{43}$/.test(verifier || "")) return null;
+  const { ok, data } = await request("token?grant_type=pkce", {
+    body: { auth_code: code, code_verifier: verifier }
+  });
+  if (!ok || !data?.access_token || !data.refresh_token || !(data.expires_in > 0) ||
+      !data.user?.id) return null;
+  return data;
+}
+
+module.exports = { createAccount, signIn, session, fail, startGoogle, finishGoogle };

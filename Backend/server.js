@@ -2,6 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const authenticate = require("./auth");
+const { startGoogle, finishGoogle } = require("./supabase-auth");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const FRONTEND_DIR = path.join(ROOT_DIR, "Frontend");
@@ -158,27 +159,60 @@ function serveStatic(req, res, pathname) {
   });
 }
 
+function redirect(res, location) {
+  res.writeHead(303, { Location: location, "Referrer-Policy": "no-referrer" });
+  res.end();
+}
+
+function googleOrigin(secure) {
+  // Never build the callback from a request header.
+  const origin = process.env.APP_ORIGIN || (secure ? "" : "http://localhost:" + PORT);
+  const url = new URL(origin);
+  if (url.origin !== origin || (url.protocol !== "https:" &&
+      (secure || url.protocol !== "http:" || url.hostname !== "localhost"))) {
+    throw new Error("Invalid APP_ORIGIN");
+  }
+  return origin;
+}
+
 async function requestHandler(req, res) {
-  const { pathname } = new URL(req.url, "http://localhost");
+  const { pathname, searchParams } = new URL(req.url, "http://localhost");
   if (pathname.startsWith("/api/")) {
     res.setHeader("Cache-Control", "no-store");
     const action = pathname.slice(5);
+    const googleStart = action === "auth/google";
+    const callback = action === "auth/google/callback";
     const post = ["send-otp", "verify-otp", "register", "login", "logout"].includes(action);
-    if (!(post && req.method === "POST") && !(action === "session" && req.method === "GET")) {
+    if (!(post && req.method === "POST") &&
+        !((action === "session" || googleStart || callback) && req.method === "GET")) {
       return sendJson(res, 404, { error: "Unknown endpoint." });
     }
     if (post && (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "") ||
         req.headers["x-projectpartner"] !== "1" || req.headers["sec-fetch-site"] === "cross-site")) {
       return sendJson(res, 403, { error: "Invalid request." });
     }
+    const secure = process.env.VERCEL || req.socket.encrypted || process.env.NODE_ENV === "production";
+    const cookie = (name, value, age) =>
+      `${name}=${value}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${age}${secure ? "; Secure" : ""}`;
+    const clearVerifier = cookie("pp_google_pkce", "", 0);
     try {
-      const body = post ? await readJsonBody(req) : {};
+      if (googleStart) {
+        const { location, verifier } = startGoogle(googleOrigin(secure));
+        res.setHeader("Set-Cookie", cookie("pp_google_pkce", verifier, 600));
+        return redirect(res, location);
+      }
       const cookies = Object.fromEntries((req.headers.cookie || "").split(/;\s*/).map(c => c.split("=")));
-      const ip = (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) || req.socket.remoteAddress;
-      const result = await authenticate(action, body || {}, cookies, ip, sendBrevoOtpEmail);
-      const secure = process.env.VERCEL || req.socket.encrypted || process.env.NODE_ENV === "production";
-      const cookie = (name, value, age) =>
-        `${name}=${value}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${age}${secure ? "; Secure" : ""}`;
+      let result;
+      if (callback) {
+        res.setHeader("Set-Cookie", clearVerifier);
+        const session = await finishGoogle(searchParams, cookies.pp_google_pkce);
+        if (!session) return redirect(res, "/login.html?error=google");
+        result = { session };
+      } else {
+        const body = post ? await readJsonBody(req) : {};
+        const ip = (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) || req.socket.remoteAddress;
+        result = await authenticate(action, body || {}, cookies, ip, sendBrevoOtpEmail);
+      }
       if (result.proof) res.setHeader("Set-Cookie", cookie("pp_proof", result.proof, 600));
       if (result.session !== undefined) {
         const session = result.session;
@@ -186,11 +220,14 @@ async function requestHandler(req, res) {
           cookie("pp_access", session?.access_token || "", session ? session.expires_in : 0),
           cookie("pp_refresh", session?.refresh_token || "", session ? 604800 : 0)
         ];
-        if (post) tokens.push(cookie("pp_proof", "", 0));
+        if (post || callback) tokens.push(cookie("pp_proof", "", 0));
+        if (callback || action === "logout") tokens.push(clearVerifier);
         res.setHeader("Set-Cookie", tokens);
       }
+      if (callback) return redirect(res, "/dashboard.html");
       return sendJson(res, 200, { ok: true, user: result.user });
     } catch (err) {
+      if (callback || googleStart) return redirect(res, "/login.html?error=google");
       if (err.httpStatus) return sendJson(res, err.httpStatus, { error: err.message });
       if (err instanceof SyntaxError) return sendJson(res, 400, { error: "Invalid JSON." });
       console.error("Auth request failed", action, err.code || err.name);
