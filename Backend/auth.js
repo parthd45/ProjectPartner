@@ -1,5 +1,5 @@
 const crypto = require("node:crypto");
-const { createAccount, signIn, session, fail: reject } = require("./supabase-auth");
+const { createAccount, signIn, session, fail: reject, recoveryToken, resetPassword } = require("./supabase-auth");
 const query = require("./db");
 const random = () => crypto.randomBytes(32).toString("hex");
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -78,12 +78,41 @@ async function register(proof, email, password) {
   }
 }
 
-module.exports = async function authenticate(action, body, cookies, ip, sendMail) {
+async function forgotPassword(email, ip, sendReset) {
+  await limit("recover-ip:" + ip, 10, 3600);
+  await limit("recover-resend:" + email, 1, 60);
+  await limit("recover-day:" + email, 8, 86400);
+  // Keep the public response consistent for unknown accounts and delivery failures.
+  const started = Date.now();
+  try {
+    const token = await recoveryToken(email);
+    if (token) await sendReset(email, token);
+  } catch {
+    console.error("Password recovery request failed");
+  }
+  const remaining = 1500 - (Date.now() - started);
+  if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+  return {};
+}
+
+module.exports = async function authenticate(action, body, cookies, ip, sendMail, sendReset) {
   if (action === "session" || action === "logout") return session(cookies, action === "logout");
+  if (action === "reset-password") {
+    const { token, password } = body;
+    if (typeof token !== "string" || !/^[a-zA-Z0-9_-]{32,256}$/.test(token)) {
+      reject(400, "Invalid or expired reset link. Request a new one.");
+    }
+    if (typeof password !== "string" || password.length < 8 || password.length > 128) {
+      reject(400, "Use 8 to 128 characters for your password.");
+    }
+    await limit("reset-ip:" + ip, 15, 900);
+    return resetPassword(token, password);
+  }
   const email = String(body.email || "").trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     reject(400, "Enter a valid email.");
   }
+  if (action === "forgot-password") return forgotPassword(email, ip, sendReset);
   if (action === "send-otp") return sendCode(email, String(body.fullName || "").trim(), ip, sendMail);
   if (action === "verify-otp") return verify(email, String(body.code || ""));
   const password = body.password;

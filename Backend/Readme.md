@@ -28,6 +28,26 @@ Success goes to `/dashboard.html`. Callback failure goes to `/login.html?error=g
 Verify repeat login and a matching verified email retain the same user ID and one profile.
 Run offline tests from the repository root with `node --test Backend/google-auth.test.js`.
 
+## Password recovery
+
+Deploy the recovery UI with these endpoints. The old demo page cannot complete a reset.
+Reuse the existing Brevo sender and Supabase keys. Configure `APP_ORIGIN` as above.
+Keep link tracking disabled for recovery mail so the one-time link stays private.
+
+- Send JSON with `X-ProjectPartner: 1` to both endpoints, as for login.
+- `POST /api/forgot-password` accepts `{ "email": "member@example.com" }`. On success show
+  "If an account exists, check your inbox for a reset link." The response does not confirm delivery.
+- The email opens `/reset-password.html#token=...`. Read the fragment into memory, then clear
+  it with `history.replaceState`. Never log or persist the token. Supabase controls its expiry.
+- On form submission only, `POST /api/reset-password` with `token` and `password` (8–128 characters).
+  Verification consumes the link. Request a fresh link if Supabase rejects the new password.
+  On success, send the user to login. The backend requests global logout. Access tokens already
+  issued on other devices may remain usable until expiry.
+
+Run `node --test Backend/google-auth.test.js Backend/password-recovery.test.js` for offline tests.
+Before rollout, test email delivery, link reuse and login with the new password on test accounts
+created by email and Google. Confirm Google login still works on the same account.
+
 ## Vercel environment variables
 
 Use `Backend/.env.example` as the checklist. Keep secrets out of Git and client scripts.

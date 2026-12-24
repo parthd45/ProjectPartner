@@ -6,8 +6,8 @@ function authUrl(path) {
   return new URL("/auth/v1/" + path, url);
 }
 
-// Only account creation uses the secret key.
-async function request(path, { body, token, admin = false } = {}) {
+// Only account creation and recovery link generation use the secret key.
+async function request(path, { body, token, admin = false, method } = {}) {
   const key = admin ? process.env.SUPABASE_SECRET_KEY : process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!key?.startsWith(admin ? "sb_secret_" : "sb_publishable_")) {
     throw new Error("Missing Supabase configuration");
@@ -15,7 +15,7 @@ async function request(path, { body, token, admin = false } = {}) {
   const headers = { apikey: key, "Content-Type": "application/json" };
   if (token) headers.Authorization = "Bearer " + token;
   const response = await fetch(authUrl(path), {
-    method: body ? "POST" : "GET", headers, redirect: "error",
+    method: method || (body ? "POST" : "GET"), headers, redirect: "error",
     body: body && JSON.stringify(body), signal: AbortSignal.timeout(10000)
   });
   const data = await response.json().catch(() => null);
@@ -103,4 +103,44 @@ async function finishGoogle(params, verifier) {
   return data;
 }
 
-module.exports = { createAccount, signIn, session, fail, startGoogle, finishGoogle };
+async function recoveryToken(email) {
+  const { ok, data } = await request("admin/generate_link", {
+    admin: true, body: { type: "recovery", email }
+  });
+  if (!ok && data?.code === "user_not_found") return null;
+  if (!ok || data?.verification_type !== "recovery" || !data.hashed_token ||
+      data.email?.toLowerCase() !== email) throw new Error("Recovery link unavailable");
+  return data.hashed_token;
+}
+
+async function resetPassword(tokenHash, password) {
+  const verified = await request("verify", {
+    body: { type: "recovery", token_hash: tokenHash }
+  });
+  const token = verified.data?.access_token;
+  if (!verified.ok || !token) fail(400, "Invalid or expired reset link. Request a new one.");
+
+  // The temporary session stays on the server. Only its owner can be updated.
+  let changed = false;
+  try {
+    const { ok, data } = await request("user", { method: "PUT", token, body: { password } });
+    if (!ok && ["weak_password", "same_password"].includes(data?.code)) {
+      fail(422, "Request a new link and choose a stronger, different password.");
+    }
+    if (!ok || !data?.id) fail(502, "Could not change password. Request a new link.");
+    changed = true;
+  } finally {
+    try {
+      const scope = changed ? "global" : "local";
+      const revoked = await request("logout?scope=" + scope, { token, body: {} });
+      if (!revoked.ok && revoked.status !== 401) throw new Error();
+    } catch {
+      console.error("Recovery session revocation failed");
+    }
+  }
+  return { session: null };
+}
+
+module.exports = {
+  createAccount, signIn, session, fail, startGoogle, finishGoogle, recoveryToken, resetPassword
+};

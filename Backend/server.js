@@ -85,7 +85,7 @@ function readJsonBody(req) {
   });
 }
 
-async function sendBrevoOtpEmail(toEmail, code) {
+async function sendBrevoEmail(toEmail, message) {
   if (!BREVO_API_KEY) {
     throw new Error("BREVO_API_KEY is missing in .env");
   }
@@ -95,6 +95,8 @@ async function sendBrevoOtpEmail(toEmail, code) {
 
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
+    redirect: "error",
     headers: {
       accept: "application/json",
       "content-type": "application/json",
@@ -106,6 +108,27 @@ async function sendBrevoOtpEmail(toEmail, code) {
         email: BREVO_SENDER_EMAIL,
       },
       to: [{ email: toEmail }],
+      ...message,
+    }),
+  });
+  if (!response.ok) throw new Error("Brevo delivery failed");
+}
+
+function sendResetEmail(toEmail, token, secure) {
+  const link = new URL("/reset-password.html", appOrigin(secure));
+  link.hash = new URLSearchParams({ token }).toString();
+  return sendBrevoEmail(toEmail, {
+    subject: "Reset your ProjectPartner password",
+    textContent: [
+      "Open this one-time link to set a new ProjectPartner password.",
+      link.href,
+      "If you didn't request this, ignore this email. Never share this link."
+    ].join("\n\n")
+  });
+}
+
+function sendBrevoOtpEmail(toEmail, code) {
+  return sendBrevoEmail(toEmail, {
       subject: "Your ProjectPartner verification code",
       htmlContent: `
         <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; color: #0f172a;">
@@ -121,20 +144,7 @@ async function sendBrevoOtpEmail(toEmail, code) {
           </p>
         </div>
       `,
-    }),
   });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    let message = `Brevo API error (${response.status})`;
-    try {
-      const parsed = JSON.parse(errorText);
-      if (parsed.message) message = parsed.message;
-    } catch {
-      if (errorText) message = errorText;
-    }
-    throw new Error(message);
-  }
 }
 
 function serveStatic(req, res, pathname) {
@@ -164,7 +174,7 @@ function redirect(res, location) {
   res.end();
 }
 
-function googleOrigin(secure) {
+function appOrigin(secure) {
   // Never build the callback from a request header.
   const origin = process.env.APP_ORIGIN || (secure ? "" : "http://localhost:" + PORT);
   const url = new URL(origin);
@@ -182,7 +192,8 @@ async function requestHandler(req, res) {
     const action = pathname.slice(5);
     const googleStart = action === "auth/google";
     const callback = action === "auth/google/callback";
-    const post = ["send-otp", "verify-otp", "register", "login", "logout"].includes(action);
+    const post = ["send-otp", "verify-otp", "register", "login", "logout",
+      "forgot-password", "reset-password"].includes(action);
     if (!(post && req.method === "POST") &&
         !((action === "session" || googleStart || callback) && req.method === "GET")) {
       return sendJson(res, 404, { error: "Unknown endpoint." });
@@ -197,7 +208,7 @@ async function requestHandler(req, res) {
     const clearVerifier = cookie("pp_google_pkce", "", 0);
     try {
       if (googleStart) {
-        const { location, verifier } = startGoogle(googleOrigin(secure));
+        const { location, verifier } = startGoogle(appOrigin(secure));
         res.setHeader("Set-Cookie", cookie("pp_google_pkce", verifier, 600));
         return redirect(res, location);
       }
@@ -211,7 +222,8 @@ async function requestHandler(req, res) {
       } else {
         const body = post ? await readJsonBody(req) : {};
         const ip = (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) || req.socket.remoteAddress;
-        result = await authenticate(action, body || {}, cookies, ip, sendBrevoOtpEmail);
+        result = await authenticate(action, body || {}, cookies, ip, sendBrevoOtpEmail,
+          (email, token) => sendResetEmail(email, token, secure));
       }
       if (result.proof) res.setHeader("Set-Cookie", cookie("pp_proof", result.proof, 600));
       if (result.session !== undefined) {
@@ -221,7 +233,7 @@ async function requestHandler(req, res) {
           cookie("pp_refresh", session?.refresh_token || "", session ? 604800 : 0)
         ];
         if (post || callback) tokens.push(cookie("pp_proof", "", 0));
-        if (callback || action === "logout") tokens.push(clearVerifier);
+        if (callback || action === "logout" || action === "reset-password") tokens.push(clearVerifier);
         res.setHeader("Set-Cookie", tokens);
       }
       if (callback) return redirect(res, "/dashboard.html");
