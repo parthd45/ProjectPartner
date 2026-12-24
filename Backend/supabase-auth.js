@@ -1,15 +1,21 @@
-// All Auth requests stay on the server. Only account creation uses the secret key.
-async function request(path, { body, token, admin = false } = {}) {
+const { randomBytes, createHash } = require("node:crypto");
+
+function authUrl(path) {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) throw new Error("Invalid Supabase URL");
+  return new URL("/auth/v1/" + path, url);
+}
+
+// Only account creation and recovery link generation use the secret key.
+async function request(path, { body, token, admin = false, method } = {}) {
   const key = admin ? process.env.SUPABASE_SECRET_KEY : process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) ||
-      !key?.startsWith(admin ? "sb_secret_" : "sb_publishable_")) {
+  if (!key?.startsWith(admin ? "sb_secret_" : "sb_publishable_")) {
     throw new Error("Missing Supabase configuration");
   }
   const headers = { apikey: key, "Content-Type": "application/json" };
   if (token) headers.Authorization = "Bearer " + token;
-  const response = await fetch(url + "/auth/v1/" + path, {
-    method: body ? "POST" : "GET", headers, redirect: "error",
+  const response = await fetch(authUrl(path), {
+    method: method || (body ? "POST" : "GET"), headers, redirect: "error",
     body: body && JSON.stringify(body), signal: AbortSignal.timeout(10000)
   });
   const data = await response.json().catch(() => null);
@@ -25,7 +31,11 @@ function fail(httpStatus, message) {
 async function createAccount(email, fullName, password) {
   const { ok, data } = await request("admin/users", {
     admin: true,
-    body: { email, password, email_confirm: true, user_metadata: { full_name: fullName } }
+    body: {
+      email, password, email_confirm: true,
+      app_metadata: { brevo_verified: true },
+      user_metadata: { full_name: fullName }
+    }
   });
   if (ok && data?.id) return;
   if (["email_exists", "user_already_exists"].includes(data?.code)) {
@@ -69,4 +79,85 @@ async function session(cookies, logout = false) {
   return { user: { id, full_name }, session: rotated };
 }
 
-module.exports = { createAccount, signIn, session, fail };
+function startGoogle(origin) {
+  const verifier = randomBytes(32).toString("base64url");
+  const url = authUrl("authorize");
+  url.search = new URLSearchParams({
+    provider: "google",
+    redirect_to: origin + "/api/auth/google/callback",
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "s256"
+  });
+  return { verifier, location: url.href };
+}
+
+async function finishGoogle(params, verifier) {
+  const code = params.get("code");
+  if (params.has("error") || params.getAll("code").length !== 1 || !code ||
+      !/^[A-Za-z0-9_-]{43}$/.test(verifier || "")) return null;
+  const { ok, data } = await request("token?grant_type=pkce", {
+    body: { auth_code: code, code_verifier: verifier }
+  });
+  if (!ok || !data?.access_token || !data.refresh_token || !(data.expires_in > 0) ||
+      !data.user?.id) return null;
+  return data;
+}
+
+async function recoveryToken(email, expectedId) {
+  const { ok, data } = await request("admin/generate_link", {
+    admin: true, body: { type: "recovery", email }
+  });
+  if (!ok && data?.code === "user_not_found") return null;
+  if (!ok || data?.verification_type !== "recovery" || !data.hashed_token ||
+      (expectedId && data.id !== expectedId) ||
+      data.email?.toLowerCase() !== email) throw new Error("Recovery link unavailable");
+  return data.hashed_token;
+}
+
+async function resetPassword(tokenHash, password) {
+  const verified = await request("verify", {
+    body: { type: "recovery", token_hash: tokenHash }
+  });
+  const token = verified.data?.access_token;
+  if (!verified.ok || !token) fail(400, "Invalid or expired reset link. Request a new one.");
+  return updatePassword(token, password);
+}
+
+async function changePassword(account, currentPassword, password) {
+  // Reauthenticate even when Supabase's current password setting is disabled.
+  const { session: fresh } = await signIn(account.email, currentPassword);
+  return updatePassword(fresh.access_token, password, { account, fresh, currentPassword });
+}
+
+// Both flows use a temporary, server-only session.
+async function updatePassword(token, password, change) {
+  let changed = false;
+  try {
+    if (change && change.fresh.user?.id !== change.account.id) {
+      fail(403, "Account verification failed. Sign in again.");
+    }
+    const body = { password };
+    if (change) body.current_password = change.currentPassword;
+    const { ok, data } = await request("user", { method: "PUT", token, body });
+    if (!ok && ["weak_password", "same_password"].includes(data?.code)) {
+      fail(422, change ? "Choose a stronger, different password." :
+        "Request a new link and choose a stronger, different password.");
+    }
+    if (!ok || !data?.id) fail(502, change ? "Could not change password. Try again." :
+      "Could not change password. Request a new link.");
+    changed = true;
+  } finally {
+    try {
+      const scope = changed ? "global" : "local";
+      const revoked = await request("logout?scope=" + scope, { token, body: {} });
+      if (!revoked.ok && revoked.status !== 401) throw new Error();
+    } catch {
+      console.error("Password update session revocation failed");
+    }
+  }
+  return { session: null };
+}
+
+module.exports = {
+  createAccount, signIn, session, fail, startGoogle, finishGoogle, recoveryToken, resetPassword, changePassword
+};

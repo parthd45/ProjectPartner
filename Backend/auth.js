@@ -1,5 +1,7 @@
 const crypto = require("node:crypto");
-const { createAccount, signIn, session, fail: reject } = require("./supabase-auth");
+const {
+  createAccount, signIn, session, fail: reject, recoveryToken, resetPassword, changePassword
+} = require("./supabase-auth");
 const query = require("./db");
 const random = () => crypto.randomBytes(32).toString("hex");
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -78,12 +80,86 @@ async function register(proof, email, password) {
   }
 }
 
-module.exports = async function authenticate(action, body, cookies, ip, sendMail) {
+async function limitRecovery(email, ip) {
+  await limit("recover-ip:" + ip, 10, 3600);
+  await limit("recover-resend:" + email, 1, 60);
+  await limit("recover-day:" + email, 8, 86400);
+}
+
+async function forgotPassword(email, ip, sendReset) {
+  await limitRecovery(email, ip);
+  // Keep the public response consistent for unknown accounts and delivery failures.
+  const started = Date.now();
+  try {
+    const token = await recoveryToken(email);
+    if (token) await sendReset(email, token);
+  } catch {
+    console.error("Password recovery request failed");
+  }
+  const remaining = 1500 - (Date.now() - started);
+  if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+  return {};
+}
+
+function validateNewPassword(password) {
+  if (typeof password !== "string" || password.length < 8 || password.length > 128) {
+    reject(400, "Use 8 to 128 characters for your password.");
+  }
+}
+
+async function passwordSettings(action, body, cookies, ip, sendReset) {
+  // Refresh on the status read. Require a valid access cookie for writes so
+  // a failed password check cannot discard a newly rotated refresh token.
+  const status = action === "password-status";
+  const auth = await session(status ? cookies : { pp_access: cookies.pp_access });
+  if (!auth.user) reject(401, "Sign in again to manage your password.");
+  const [account] = await query(`
+    select id, lower(email) as email, coalesce(encrypted_password <> '', false) as has_password
+    from auth.users where id=$1 and email_confirmed_at is not null and deleted_at is null`,
+    [auth.user.id]);
+  if (!account?.email) reject(403, "A verified email address is required.");
+  if (status) {
+    return { session: auth.session, user: { ...auth.user, hasPassword: account.has_password } };
+  }
+  if (action === "set-password") {
+    if (account.has_password) reject(409, "A password already exists. Use Change Password.");
+    await limitRecovery(account.email, ip);
+    const token = await recoveryToken(account.email, account.id);
+    if (!token) reject(409, "Account details changed. Sign in again.");
+    await sendReset(account.email, token);
+    return {};
+  }
+  if (!account.has_password) reject(409, "Set a password first.");
+  const { currentPassword, password } = body;
+  validateNewPassword(password);
+  if (typeof currentPassword !== "string" || !currentPassword || currentPassword.length > 128) {
+    reject(400, "Enter your current password.");
+  }
+  if (currentPassword === password) reject(400, "Choose a different password.");
+  await limit("login:" + ip, 30, 900);
+  await limit("account:" + account.email, 10, 900);
+  return changePassword(account, currentPassword, password);
+}
+
+module.exports = async function authenticate(action, body, cookies, ip, sendMail, sendReset) {
   if (action === "session" || action === "logout") return session(cookies, action === "logout");
+  if (["password-status", "set-password", "change-password"].includes(action)) {
+    return passwordSettings(action, body, cookies, ip, sendReset);
+  }
+  if (action === "reset-password") {
+    const { token, password } = body;
+    if (typeof token !== "string" || !/^[a-zA-Z0-9_-]{32,256}$/.test(token)) {
+      reject(400, "Invalid or expired reset link. Request a new one.");
+    }
+    validateNewPassword(password);
+    await limit("reset-ip:" + ip, 15, 900);
+    return resetPassword(token, password);
+  }
   const email = String(body.email || "").trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     reject(400, "Enter a valid email.");
   }
+  if (action === "forgot-password") return forgotPassword(email, ip, sendReset);
   if (action === "send-otp") return sendCode(email, String(body.fullName || "").trim(), ip, sendMail);
   if (action === "verify-otp") return verify(email, String(body.code || ""));
   const password = body.password;

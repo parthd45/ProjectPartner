@@ -98,7 +98,7 @@ Open [localhost:3000](http://localhost:3000) to browse sample projects. For regi
 
 1. In a fresh Supabase project, run [profiles.sql](./Backend/database/profiles.sql), [register.sql](./Backend/database/register.sql), [login_profile.sql](./Backend/database/login_profile.sql) and [02_email_verifications.sql](./Backend/database/02_email_verifications.sql) in order. If the first three are already installed, run only the verification script.
 2. Copy [Backend/.env.example](./Backend/.env.example) to `Backend/.env`. Follow the [backend setup guide](./Backend/Readme.md) for the Supabase keys, database connection, OTP secret and verified Brevo sender.
-3. Keep the Supabase email provider enabled. When switching to this flow, disable **Allow new users to sign up** so public signup cannot bypass Brevo verification. This setting affects every app sharing the project.
+3. Keep the Supabase email provider enabled. Leave public signup disabled until you complete the [Google and Brevo setup](Backend/Readme.md#google-sign-in). The signup setting affects every app sharing the project.
 4. Restart Node and [register locally](http://localhost:3000/register.html) with a fresh email address. Verify the code, set a password, reload the dashboard, log out and sign in again.
 
 > [!IMPORTANT]
