@@ -64,11 +64,12 @@ async function save(id, p) {
           p.experience,p.availability,p.open,p.avatar]);
       await query("delete from public.user_skills where user_id=$1", [id]);
       await query("delete from public.user_interests where user_id=$1", [id]);
+      // Bind serialized arrays as text so Postgres.js does not JSON-encode them twice.
       await query(`insert into public.user_skills(user_id, skill, proficiency)
-        select $1, name, level from jsonb_to_recordset($2::jsonb) as s(name text, level text)`,
+        select $1, name, level from jsonb_to_recordset($2::text::jsonb) as s(name text, level text)`,
         [id, JSON.stringify(p.skills)]);
       await query(`insert into public.user_interests(user_id, category)
-        select $1, jsonb_array_elements_text($2::jsonb)`, [id, JSON.stringify(p.interests)]);
+        select $1, jsonb_array_elements_text($2::text::jsonb)`, [id, JSON.stringify(p.interests)]);
     });
   } catch (error) {
     if (error.code === "23505") fail(409, "That username is taken. Try another.");
