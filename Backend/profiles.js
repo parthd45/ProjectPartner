@@ -4,6 +4,22 @@ const { fail } = require("./supabase-auth");
 const levels = ["Beginner", "Intermediate", "Advanced", "Expert"];
 const hours = ["Less than 5 hours/week", "5–10 hours/week", "10–20 hours/week", "20+ hours/week"];
 
+function normalizeUsername(value) {
+  if (typeof value !== "string" || value.length > 30 || !/^[A-Za-z0-9_]{3,30}$/.test(value.trim()))
+    fail(422, "Use 3 to 30 letters, numbers or underscores for your username.");
+  return value.trim().toLowerCase();
+}
+
+async function usernameAvailability(user, body) {
+  if (!user) fail(401, "Please log in again.");
+  if (body?.accountId !== user.id) fail(409, "Your account changed. Reload before checking.");
+  const username = normalizeUsername(body.username);
+  const [result] = await db(`select not exists (
+    select 1 from public.profiles where lower(username)=$1 and id<>$2
+  ) as available`, [username, user.id]);
+  return { username, available: result.available };
+}
+
 function validate(body, catalog) {
   function field(key, max, min = 0) {
     const value = body[key] ?? "";
@@ -29,8 +45,7 @@ function validate(body, catalog) {
       fail(422, "Enter a LinkedIn profile URL.");
     return url.href;
   }
-  const username = field("username", 30, 3).toLowerCase();
-  if (!/^[a-z0-9_]+$/.test(username)) fail(422, "Use letters, numbers or underscores in your username.");
+  const username = normalizeUsername(body.username);
   const { skills, interests, experience, availability, open } = body;
   if (!Array.isArray(skills) || !skills.length || skills.length > 15 ||
       skills.some(s => !catalog.skills.includes(s?.name) || !levels.includes(s.level)) ||
@@ -109,4 +124,4 @@ async function profileRequest(action, user, body, member) {
   return { user: { ...user, email, profile }, catalog: { ...catalog, levels, hours } };
 }
 
-module.exports = { validate, profileRequest };
+module.exports = { validate, profileRequest, usernameAvailability };

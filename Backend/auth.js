@@ -142,6 +142,11 @@ async function passwordSettings(action, body, cookies, ip, sendReset) {
 }
 
 module.exports = async function authenticate(action, body, cookies, ip, sendMail, sendReset) {
+  if (action === "username-availability") {
+    const result = await session(cookies);
+    if (result.user) await limit("username:" + result.user.id, 45, 60);
+    return result;
+  }
   if (action === "session" || action === "logout") return session(cookies, action === "logout");
   if (["password-status", "set-password", "change-password"].includes(action)) {
     return passwordSettings(action, body, cookies, ip, sendReset);

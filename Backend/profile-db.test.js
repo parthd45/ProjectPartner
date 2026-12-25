@@ -30,7 +30,7 @@ test("profile arrays round-trip through Postgres.js", {
     };
     scoped.transaction = work => work(scoped);
     require.cache[require.resolve("./db")].exports = scoped;
-    const { profileRequest } = require("./profiles");
+    const { profileRequest, usernameAvailability } = require("./profiles");
     const body = {
       accountId: id, name: "Test Member", username: "test_member", headline: "Developer",
       bio: "Building tools", github: "https://github.com/example", experience: "Intermediate",
@@ -47,6 +47,16 @@ test("profile arrays round-trip through Postgres.js", {
       assert.deepEqual(user.profile.skills, input.skills);
       assert.deepEqual(user.profile.interests, input.interests);
     }
+    const other = randomUUID();
+    await query("insert into pg_temp.profiles(id, full_name) values($1, 'Other Member')", [other]);
+    const available = async (accountId, username) =>
+      (await usernameAvailability({ id: accountId }, { accountId, username })).available;
+    assert.equal(await available(id, "TEST_MEMBER"), true);
+    assert.equal(await available(other, "Test_Member"), false);
+    assert.equal(await available(other, "unused_name"), true);
+    await assert.rejects(profileRequest("profile", { id: other }, {
+      ...body, accountId: other, username: "TEST_MEMBER"
+    }), { httpStatus: 409 });
     throw rollback;
   }), error => error === rollback);
 });

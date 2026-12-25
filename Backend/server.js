@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const authenticate = require("./auth");
 const { projectRequest } = require("./projects");
-const { profileRequest } = require("./profiles");
+const { profileRequest, usernameAvailability } = require("./profiles");
 const { startGoogle, finishGoogle } = require("./supabase-auth");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -196,7 +196,7 @@ async function requestHandler(req, res) {
     const callback = action === "auth/google/callback";
     const profileRoute = action === "workspace" || action === "profile";
     const projects = action === "projects";
-    const post = ((action === "profile" || projects) && req.method === "POST") || ["send-otp", "verify-otp", "register", "login", "logout",
+    const post = ((action === "profile" || projects) && req.method === "POST") || ["username-availability", "send-otp", "verify-otp", "register", "login", "logout",
       "forgot-password", "reset-password", "set-password", "change-password"].includes(action);
     if (!(post && req.method === "POST") &&
         !((projects || profileRoute || action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
@@ -241,6 +241,10 @@ async function requestHandler(req, res) {
         res.setHeader("Set-Cookie", tokens);
       }
       if (callback) return redirect(res, "/dashboard.html");
+      if (action === "username-availability") {
+        const data = await usernameAvailability(result.user, body);
+        return sendJson(res, 200, { ok: true, ...data });
+      }
       if (projects) {
         const data = await projectRequest(result.user, post ? body : undefined);
         return sendJson(res, 200, { ok: true, ...data });
