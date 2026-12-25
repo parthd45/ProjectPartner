@@ -19,3 +19,20 @@
 .profile-editor [role=alert] { color: #df4756; }
 .profile-editor [hidden], .profile-editor p:empty { display: none; }
 .profile-editor img { border-radius: 50%; }
+#usernameStatus {
+  display: block;
+  min-height: 1.5em;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#usernameStatus[data-state="available"] { color: #08734f; }
+#usernameStatus[data-state="available"]::before { content: "\2713  "; font-weight: 800; }
+#usernameStatus:is([data-state="taken"],[data-state="invalid"]) { color: #b42340; }
+#usernameStatus[data-state="checking"] { color: #5845cf; }
+[data-theme="dark"] #usernameStatus[data-state="available"] { color: #69ebb7; }
+[data-theme="dark"] #usernameStatus:is([data-state="taken"],[data-state="invalid"]) { color: #ffa1b3; }
+[data-theme="dark"] #usernameStatus[data-state="checking"] { color: #bcb3ff; }
+.profile-editor input[name="username"][aria-invalid="true"] { border-color: #d34961; }
