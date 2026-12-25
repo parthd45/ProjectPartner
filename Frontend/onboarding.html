@@ -84,19 +84,42 @@
     </section>
     <aside id="preview" aria-label="Profile preview">
       <button type="button" id="closePreview">← Back to setup</button>
-      <div class="sky" aria-hidden="true">
-        <svg viewBox="0 0 560 390" aria-hidden="true"><use href="#scene"/></svg>
-      </div>
       <article class="live">
-        <div class="live-label"><i></i> Live preview</div>
+        <div class="cover">
+          <div class="live-label"><i></i> Live preview</div>
+          <svg class="landscape" viewBox="0 0 500 140" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="ridge" x2="0" y2="1">
+                <stop stop-color="#9784ff"/><stop offset="1" stop-color="#4930af"/>
+              </linearGradient>
+            </defs>
+            <circle cx="139" cy="115" r="48" fill="#ffd89c"/>
+            <circle cx="139" cy="115" r="58" stroke="#ffdeba" opacity=".4" fill="none"/>
+            <path fill="#c1a2ff" d="M0 85 36 73 91 103 119 94 170 108 213 82 248 91 317 65 429 110 500 68V140H0Z"/>
+            <path fill="url(#ridge)" d="M0 96 60 110 92 101 170 127 246 92 269 99 312 85 434 106 500 77V140H0Z"/>
+            <path fill="#43379b" d="M0 106Q100 110 169 136L248 111 298 119 391 92 438 104 500 83V140H0Z"/>
+            <path fill="#26205f" d="M0 115Q192 165 387 118L448 107 500 100V140H0Z"/>
+          </svg>
+          <svg class="sky" viewBox="0 0 560 390" aria-hidden="true"><use href="#scene"/></svg>
+        </div>
         <div class="identity">
           <div id="avatar"></div>
-          <div><h2 id="display"></h2><span id="handle"></span></div>
+          <span id="availability"></span>
         </div>
-        <p id="tagline"></p>
-        <div id="tags"></div>
-        <div id="availability"></div>
+        <div class="summary">
+          <h2 id="display"></h2>
+          <span id="handle"></span>
+          <p id="tagline"></p>
+        </div>
+        <nav id="previewTabs" aria-label="Preview sections"></nav>
+        <div id="details" tabindex="0" role="region" aria-label="Profile details"></div>
       </article>
+      <p class="privacy">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>
+        </svg>
+        Only members can see your profile. Your email stays private.
+      </p>
     </aside>
   </main>
   <script src="./account-api.js"></script>
