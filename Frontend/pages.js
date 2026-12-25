@@ -93,7 +93,7 @@ openWorkspace((user, STORAGE_KEY, data) => {
   });
 
   // Generic filterable cards (tabs + search input)
-  const filterItems = document.querySelectorAll("[data-filter-item]");
+  if (user && typeof setupProjects === "function") setupProjects(user);
   const filterTabs = document.querySelectorAll("[data-filter-tab]");
   const searchInput = document.getElementById("pageSearchInput");
   const topSearch = document.getElementById("dashSearch");
@@ -101,7 +101,7 @@ openWorkspace((user, STORAGE_KEY, data) => {
 
   function applyFilters() {
     const q = ((searchInput?.value || "") + " " + (topSearch?.value || "")).trim().toLowerCase();
-    filterItems.forEach((item) => {
+    document.querySelectorAll("[data-filter-item]").forEach((item) => {
       const cat = (item.dataset.category || "").toLowerCase();
       const text = item.textContent.toLowerCase();
       const tabOk = activeTab === "all" || cat.includes(activeTab);

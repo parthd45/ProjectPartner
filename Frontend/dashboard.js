@@ -28,14 +28,19 @@ openWorkspace((user, STORAGE_KEY) => {
   }
 
   const state = loadState();
-  if (user) state.profile = user.profile;
+  const localProjects = state.projects;
+  if (user) {
+    state.profile = user.profile;
+    state.projects = [];
+    state.requests = [];
+  }
   if (!state.profile.name) state.profile.name = user?.full_name || "Demo user";
   let activeProjectTab = "all";
   let activeReqTab = "incoming";
   let searchQuery = "";
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user ? { ...state, profile: undefined } : state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user ? { ...state, projects: localProjects, requests: [], profile: undefined } : state));
   }
 
   function addActivity(text) {
@@ -125,6 +130,7 @@ openWorkspace((user, STORAGE_KEY) => {
 
   // Modal helpers
   function openModal(id) {
+    if (user && id === "projectModal") return location.assign("./create-project.html");
     if (user && id === "profileModal") return location.assign("./settings.html");
     const modal = document.getElementById(id);
     if (!modal) return;
@@ -321,6 +327,16 @@ openWorkspace((user, STORAGE_KEY) => {
       )
       .join("");
 
+    if (user) {
+      grid.querySelectorAll(".card-actions").forEach(row => {
+        const link = document.createElement("a");
+        link.href = "./my-projects.html";
+        link.textContent = "View teams";
+        link.className = "link-btn";
+        row.replaceChildren(link);
+      });
+      return;
+    }
     grid.querySelectorAll("[data-toggle-project]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const proj = state.projects.find((p) => String(p.id) === btn.dataset.toggleProject);
@@ -575,5 +591,20 @@ openWorkspace((user, STORAGE_KEY) => {
     showToast("Activity cleared");
   });
 
+  if (user) {
+    document.querySelectorAll("[data-req-tab], [data-project-tab=completed]").forEach(el => el.remove());
+    const review = document.createElement("a");
+    review.href = "./requests.html";
+    review.className = "link-btn";
+    review.textContent = "View join requests";
+    document.getElementById("requestsEmptyState").replaceChildren(review);
+    accountApi("projects").then(({ projects, incoming }) => {
+      state.projects = projects.filter(p => p.owned || p.status === "accepted")
+        .map(p => ({ ...p, roleType: p.owned ? "owned" : "joined", milestone: p.roles }));
+      state.requests = incoming;
+      review.textContent = "Review requests (" + incoming.length + " pending)";
+      renderAll();
+    }).catch(err => showToast(err.message));
+  }
   renderAll();
 });
