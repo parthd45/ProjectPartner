@@ -7,9 +7,15 @@ security definer
 set search_path = ''
 as $$
 declare
-  metadata jsonb := new.raw_app_meta_data;
+  metadata jsonb;
   display_name text := trim(new.raw_user_meta_data ->> 'full_name');
 begin
+  -- Supabase writes custom app metadata after INSERT. NEW still contains
+  -- the initial row, so read the final metadata before the transaction commits.
+  select u.raw_app_meta_data into metadata from auth.users as u where u.id = new.id;
+  if not found then
+    return null;
+  end if;
   -- Only Supabase and the admin API can set app metadata. User metadata is editable.
   if not coalesce(
     metadata ->> 'provider' = 'google' or
@@ -35,7 +41,8 @@ revoke execute on function public.create_projectpartner_profile()
   from public, anon, authenticated;
 
 drop trigger if exists projectpartner_signup on auth.users;
-create trigger projectpartner_signup
+create constraint trigger projectpartner_signup
   after insert on auth.users
+  deferrable initially deferred
   for each row execute function public.create_projectpartner_profile();
 commit;
