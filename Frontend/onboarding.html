@@ -6,25 +6,102 @@
   <title>Profile Onboarding — ProjectPartner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./auth.css" />
   <link rel="stylesheet" href="./profile-form.css" />
+  <link rel="stylesheet" href="./onboarding.css" />
 </head>
 <body hidden>
-  <main class="auth-content">
-    <section class="auth-form-wrap setup-wrap">
-      <header class="auth-header">
-        <a class="brand" href="./index.html">ProjectPartner</a>
-        <h1 class="auth-title">Set up your profile</h1>
-        <p class="auth-subtitle">Tell teammates what you love to build. You can edit these details later.</p>
+        <svg class="definitions" width="0" height="0" aria-hidden="true"><g id="scene" fill="none">
+          <defs>
+            <linearGradient id="suit" x2=".35" y2="1"><stop stop-color="#fff"/><stop offset=".78" stop-color="#f2f1ff"/><stop offset="1" stop-color="#b8b3ff"/></linearGradient>
+            <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#36317e"/><stop offset="1" stop-color="#14113d"/></linearGradient>
+            <path id="spark" d="M0-15Q1-2 12 0Q1 2 0 15Q-1 2-12 0Q-1-2 0-15" fill="#fff"/>
+            <path id="star" d="M0-44Q4-48 8-39L19-16 45-12Q53-11 47-4L28 14 32 41Q33 49 25 45L0 32-25 45Q-34 49-32 40L-28 14-47-4Q-53-11-45-12L-19-16-7-40Q-4-46 0-44Z"/>
+          </defs>
+          <g stroke="#e4ddff" stroke-width="1.2" opacity=".42">
+            <ellipse cx="280" cy="233" rx="314" ry="94" transform="rotate(-23 280 233)" stroke-dasharray="5 7"/>
+            <ellipse cx="285" cy="240" rx="255" ry="108" transform="rotate(22 285 240)"/>
+          </g>
+          <g class="twinkle"><use href="#spark" x="119" y="127"/><use href="#spark" x="443" y="297"/><use href="#spark" transform="translate(183 74) scale(.6)"/><use href="#spark" transform="translate(494 172) scale(.65)"/><use href="#spark" transform="translate(69 308) scale(.8)"/></g>
+          <g fill="#fcdf83"><circle cx="72" cy="194" r="4"/><circle cx="481" cy="243" r="5"/><circle cx="308" cy="48" r="4"/><circle cx="134" cy="271" r="3"/></g>
+          <g transform="translate(96 230) rotate(-27)">
+            <circle r="26" fill="#bcb0ff"/><path d="M-25 6Q0 24 25 0A26 26 0 0 1-25 6" fill="#9383fc"/>
+            <path d="M-25-5C-89 6 86 13 25-5" stroke="#fff2bd" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <g class="explorer" stroke="#201952" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="rotate(-14 280 220)">
+              <rect x="172" y="181" width="85" height="105" rx="19" fill="#a59afb"/>
+              <path d="M184 199v65" stroke="#7665df" stroke-width="8"/>
+              <path d="M227 211Q194 216 159 182Q146 170 137 183Q127 199 141 216Q178 262 222 257" fill="url(#suit)"/>
+              <path d="M163 186l-22 29 10 10 23-29Z" fill="#ffb84b"/>
+              <path d="M291 225Q344 244 385 177L356 157Q330 193 296 180" fill="url(#suit)"/>
+              <path d="M356 159q8-24 20-23l20 6q15 24-17 37Z" fill="url(#suit)"/>
+              <path d="M351 161l33 20-9 12-34-21Z" fill="#ffb84b"/>
+              <path d="M219 246Q199 286 231 318L202 339Q186 356 210 368Q224 375 255 352Q279 333 271 308L278 291 309 317 340 299Q328 248 291 237Z" fill="url(#suit)"/>
+              <path d="M202 339Q221 345 227 364L240 358Q234 336 214 330ZM304 313l39-22 6 12-37 24Z" fill="#8472f6"/>
+              <path d="M310 325q-1 15 13 17l49-17q13-20-17-29l-9 5Z" fill="url(#suit)"/>
+              <path d="M326 340l45-16M203 362q9 10 22 4" stroke-width="7"/>
+              <path d="M213 188Q187 224 207 272Q247 292 311 261L307 201Z" fill="url(#suit)"/>
+              <path d="M209 204Q249 229 305 201M207 259q51 19 100-12" stroke="#aca6ed" stroke-width="8"/>
+              <rect x="241" y="219" width="50" height="32" rx="7" fill="#d5d1ff" stroke-width="3"/>
+              <circle cx="254" cy="235" r="4" fill="#ff9c3a" stroke="none"/><path d="M267 235h13"/>
+              <path d="M200 109l-15-30"/><circle cx="184" cy="75" r="8" fill="#ffbf45"/>
+              <rect x="188" y="77" width="152" height="134" rx="63" fill="url(#suit)"/>
+              <rect x="180" y="134" width="22" height="40" rx="10" fill="#9989f6"/>
+              <rect x="214" y="104" width="119" height="86" rx="40" fill="url(#glass)"/>
+              <path d="M229 136q7-19 32-19" stroke="#7b77be" stroke-width="7"/>
+              <path d="M260 151v7m40-7v7" stroke="#fff" stroke-width="8"/>
+              <path d="M274 162q7 8 14-1" stroke="#fff" stroke-width="3"/>
+            </g>
+            <g transform="translate(401 93) rotate(12)">
+              <use href="#star" y="6" fill="#ff962d"/><use href="#star" fill="#ffda58"/>
+              <path d="M-3-31l-10 21-19 3" stroke="#fff4b6" stroke-width="5"/>
+            </g>
+          </g>
+        </g></svg>
+  <main class="setup">
+    <section class="editor">
+      <header class="setup-header">
+        <a class="brand" href="./index.html">
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="9" fill="#635bff"/>
+            <path d="M14 18l-1.5 1.5a4 4 0 0 1-6-5.5l7-7 5 5M18 14l1.5-1.5a4 4 0 0 1 6 5.5l-7 7-5-5M10 18l3-3 6 2 3-3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>ProjectPartner
+        </a>
+        <a class="nav-logout" href="./login.html"><span>Log out</span> ↗</a>
       </header>
-      <form id="onboardingForm"></form>
-      <a class="nav-logout" href="./login.html"><span>Log out</span></a>
+      <div class="steps">
+        <nav aria-label="Profile setup" id="steps"></nav>
+        <div class="intro">
+          <h1 tabindex="-1" id="stepTitle"></h1>
+          <p id="stepIntro"></p>
+          <button type="button" id="showPreview" aria-controls="preview">Preview profile ↗</button>
+          <svg class="mini-sky" aria-hidden="true" viewBox="0 0 560 390"><use href="#scene"/></svg>
+        </div>
+        <form id="onboardingForm" novalidate></form>
+      </div>
     </section>
+    <aside id="preview" aria-label="Profile preview">
+      <button type="button" id="closePreview">← Back to setup</button>
+      <div class="sky" aria-hidden="true">
+        <svg viewBox="0 0 560 390" aria-hidden="true"><use href="#scene"/></svg>
+      </div>
+      <article class="live">
+        <div class="live-label"><i></i> Live preview</div>
+        <div class="identity">
+          <div id="avatar"></div>
+          <div><h2 id="display"></h2><span id="handle"></span></div>
+        </div>
+        <p id="tagline"></p>
+        <div id="tags"></div>
+        <div id="availability"></div>
+      </article>
+    </aside>
   </main>
   <script src="./account-api.js"></script>
   <script src="./workspace.js"></script>
   <script src="./profile-form.js"></script>
-  <script>openWorkspace((user, key, data) => setupProfileForm(document.getElementById("onboardingForm"), data));</script>
+  <script src="./onboarding.js"></script>
 </body>
 </html>

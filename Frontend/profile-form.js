@@ -154,7 +154,7 @@ function setupProfileForm(form, { user, catalog }) {
       save.disabled = photo.disabled = remove.disabled = false;
     }
   };
-  form.onsubmit = async event => {
+  const submitProfile = async event => {
     event.preventDefault();
     if (save.disabled) return;
     const fields = new FormData(form);
@@ -180,4 +180,6 @@ function setupProfileForm(form, { user, catalog }) {
       save.disabled = false;
     }
   };
+  form.onsubmit = submitProfile;
+  return { selected, choices, levels, search, count, empty, interests, open, photo, preview, remove, message, save, submitProfile };
 }
