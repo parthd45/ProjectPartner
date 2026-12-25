@@ -67,6 +67,7 @@ openWorkspace((user, key, data) => {
   form.append(message, actions);
   function go(index, focus = true) {
     current = index;
+    showSection(current);
     message.textContent = "";
     panels.forEach((panel, i) => {
       panel.hidden = i !== index;
@@ -109,6 +110,80 @@ openWorkspace((user, key, data) => {
     }
   };
 
+  let section = 0;
+  const details = id("details");
+  const tabs = ["About", "Skills", "Interests", "Links"].map((text, index) => {
+    const tab = button(text);
+    tab.setAttribute("aria-controls", "details");
+    tab.onclick = () => showSection(index);
+    id("previewTabs").append(tab);
+    return tab;
+  });
+  function showSection(index) {
+    section = index;
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === section)));
+    details.scrollTop = 0;
+    renderDetails();
+  }
+  const value = name => field(name).value.trim();
+  function renderDetails() {
+    const content = document.createDocumentFragment();
+    const hint = text => content.append(make("p", text, "hint"));
+    const stat = (title, text) => {
+      const box = make("div", "", "stat");
+      box.append(make("span", title), make("strong", text || "Not set yet"));
+      return box;
+    };
+    if (section === 0) {
+      if (value("bio")) content.append(make("p", value("bio"), "bio"));
+      else hint("What would you love to build with a team? Add a short bio to introduce yourself.");
+      const facts = make("div", "", "facts");
+      facts.append(stat("Experience", value("experience")), stat("Availability", value("availability")));
+      content.append(facts);
+    } else if (section === 1) {
+      if (value("experience")) content.append(make("p", value("experience") + " experience", "caption"));
+      if (!selected.size) hint("Choose skills and set your level so teammates know where you can help.");
+      for (const [name, level] of selected) {
+        const row = make("div", "", "skill-summary");
+        const meter = make("span", "", "meter");
+        meter.setAttribute("aria-hidden", "true");
+        data.catalog.levels.forEach((_, i) => meter.append(make("i", "", i <= data.catalog.levels.indexOf(level) ? "filled" : "")));
+        row.append(make("strong", name), make("span", level), meter);
+        content.append(row);
+      }
+    } else if (section === 2) {
+      const picks = interests.querySelectorAll(":checked");
+      if (!picks.length) hint("Pick project categories to show the kinds of teams you would like to join.");
+      else content.append(make("p", "Interested in building", "caption"));
+      const tags = make("div", "", "topics");
+      picks.forEach(input => tags.append(make("span", input.value)));
+      const hours = value("availability");
+      if (hours) tags.append(make("strong", hours));
+      content.append(tags);
+    } else {
+      function addLink(title, raw) {
+        if (!raw) return;
+        let url;
+        try { url = new URL(raw); } catch { return; }
+        if (url.protocol !== "https:" || url.username || url.password) return;
+        const link = make("a", "", "work-link");
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.append(make("strong", title), make("span", url.hostname + url.pathname), make("b", "\u2197"));
+        content.append(link);
+      }
+      addLink("GitHub", value("github"));
+      addLink("LinkedIn", value("linkedin"));
+      addLink("Portfolio", value("portfolio"));
+      value("repos").split(/\r?\n/).forEach(raw => addLink("Repository", raw));
+      if (!content.childElementCount) hint("Add your GitHub profile, portfolio or repository links to share your work. Use HTTPS links.");
+    }
+    const offset = details.scrollTop;
+    details.replaceChildren(content);
+    details.scrollTop = offset;
+  }
+
   function update() {
     const name = field("name").value.trim() || "Your name";
     initials.textContent = name.split(/\s+/).slice(0,2).map(word => word[0]).join("").toUpperCase();
@@ -117,13 +192,10 @@ openWorkspace((user, key, data) => {
     else if (id("avatar").firstElementChild?.src !== preview.src) id("avatar").replaceChildren(preview.cloneNode());
     id("display").textContent = name;
     id("handle").textContent = "@" + (field("username").value.trim().toLowerCase() || "username");
-    id("tagline").textContent = field("headline").value.trim() || "Your headline will appear here";
+    id("tagline").textContent = field("headline").value.trim() || "Add a headline to tell teammates what you do.";
     bioCount.textContent = field("bio").value.length + " / 800";
-    const skills = Array.from(selected.keys());
-    if (skills.length > 4) skills.splice(4, Infinity, "+" + (skills.length - 4));
-    id("tags").replaceChildren(...skills.map(skill => make("span", skill)));
-    id("availability").textContent = [open.checked ? "Open to collaboration" : "Unavailable for projects",
-      field("availability").value].filter(Boolean).join(" · ");
+    renderDetails();
+    id("availability").textContent = open.checked ? "Open to collaboration" : "Unavailable for projects";
     id("availability").classList.toggle("closed", !open.checked);
   }
   form.addEventListener("input", event => {
@@ -131,6 +203,7 @@ openWorkspace((user, key, data) => {
     if (!save.disabled) message.textContent = "";
     update();
   });
+  levels.addEventListener("change", renderDetails);
   new MutationObserver(() => {
     if (current === 1 && selected.size) message.textContent = "";
     update();
@@ -140,6 +213,10 @@ openWorkspace((user, key, data) => {
   function togglePreview(show) {
     id("preview").classList.toggle("visible", show);
     document.querySelector(".editor").inert = show;
+    if (show) {
+      showSection(current);
+      document.querySelector(".live").scrollTop = 0;
+    }
     (show ? close : id("showPreview")).focus();
   }
   id("showPreview").onclick = () => togglePreview(true);
