@@ -43,6 +43,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const password = byId("password");
     const fullName = byId("fullName");
     const code = byId("otpCode");
+    const paste = byId("pasteCode");
+    const stage = byId("codeStage");
+    const slots = stage?.querySelectorAll(".code-pill span");
+    const hint = byId("otpHint");
+    const card = form.closest(".auth-form-wrap");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const wait = ms => new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : ms));
     const resend = byId("resendBtn");
     const submit = form.querySelector('[type="submit"]');
     const google = byId("googleBtn");
@@ -130,12 +137,18 @@ document.addEventListener("DOMContentLoaded", () => {
       submit.disabled = busy;
       google.disabled = busy;
       if (!resend) return;
-      resend.disabled = busy || cooldown > 0;
-      resend.textContent = cooldown ? "Resend (" + cooldown + "s)" : "Resend";
+      resend.disabled = busy || cooldown > Date.now();
+      paste.disabled = busy;
+      code.readOnly = busy || step !== "verify-otp";
+      const seconds = Math.max(0, Math.ceil((cooldown - Date.now()) / 1000));
+      resend.textContent = seconds ? "Resend in " + Math.floor(seconds / 60) + ":" +
+        String(seconds % 60).padStart(2, "0") : "Resend code";
     }
 
     function showStep(next, title, subtitle, label, ...fields) {
       step = next;
+      card.classList.toggle("verification", next === "verify-otp");
+      submit.hidden = next === "verify-otp";
       byId("googleOption").hidden = true;
       sessionNote.hidden = true;
       form.querySelectorAll(".field-group").forEach(group => {
@@ -146,6 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelector(".auth-title").textContent = title;
       document.querySelector(".auth-subtitle").textContent = subtitle;
       submit.textContent = label;
+      if (next === "verify-otp") code.readOnly = false;
       fields[0].focus();
     }
 
@@ -165,17 +179,111 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    const entryHint = "Your code expires in 10 minutes.";
+    function drawCode() {
+      const cursor = code.selectionStart;
+      slots.forEach((slot, i) => {
+        slot.textContent = code.value[i] || "";
+        slot.classList.toggle("active", i === cursor);
+      });
+      stage.querySelectorAll(".code-pill").forEach((pill, i) => {
+        pill.classList.toggle("full", code.value.length >= (i + 1) * 3);
+      });
+    }
+
+    function enterCode() {
+      if (busy || step !== "verify-otp") return;
+      const digits = code.value.replace(/\D/g, "").slice(0, 6);
+      if (digits !== code.value) code.value = digits;
+      stage.classList.remove("rejected");
+      status("");
+      hint.textContent = entryHint;
+      drawCode();
+      if (digits.length === 6) form.requestSubmit();
+    }
+    code?.addEventListener("input", enterCode);
+    code?.addEventListener("selectionchange", drawCode);
+    code?.addEventListener("click", event => {
+      if (busy) return;
+      const index = Array.from(slots).findIndex(slot => event.clientX < slot.getBoundingClientRect().right);
+      const pos = index < 0 ? code.value.length : Math.min(index, code.value.length);
+      code.setSelectionRange(pos, pos);
+      drawCode();
+    });
+
+    function pasteDigits(value) {
+      if (busy || step !== "verify-otp") return;
+      const digits = value.replace(/[\s-]/g, "");
+      if (!/^\d{6}$/.test(digits)) {
+        code.focus();
+        return status("Paste a six-digit verification code.");
+      }
+      code.value = digits;
+      enterCode();
+    }
+    code?.addEventListener("paste", event => {
+      if (!event.clipboardData) return;
+      event.preventDefault();
+      pasteDigits(event.clipboardData.getData("text"));
+    });
+    paste?.addEventListener("click", async () => {
+      try {
+        pasteDigits(await navigator.clipboard.readText());
+      } catch {
+        code.focus();
+        status("Use your keyboard to paste the code or type it here.");
+      }
+    });
+
     async function sendCode() {
       await accountApi("send-otp", details);
-      showStep("verify-otp", "Verify your email", "Check " + details.email + " for a six-digit code.",
-        "Verify OTP", code);
-      byId("otpHint").textContent = "The code expires in 10 minutes. Already registered? Log in instead.";
       code.value = "";
-      cooldown = 60;
+      stage.className = "code-stage";
+      showStep("verify-otp", "Enter verification code", "Enter the 6-digit code we sent to", "", code);
+      const recipient = document.createElement("strong");
+      recipient.textContent = details.email;
+      document.querySelector(".auth-subtitle").append(recipient);
+      hint.textContent = entryHint;
+      drawCode();
+      cooldown = Date.now() + 60000;
       const timer = setInterval(() => {
-        if (--cooldown === 0 || step !== "verify-otp") clearInterval(timer);
+        if (cooldown <= Date.now() || step !== "verify-otp") clearInterval(timer);
         buttons();
       }, 1000);
+    }
+
+    async function verifyCode() {
+      const token = code.value;
+      if (!/^\d{6}$/.test(token)) return status("Enter the six-digit code.");
+      stage.classList.add("checking");
+      hint.textContent = "Checking…";
+      try {
+        await Promise.all([accountApi("verify-otp", { email: details.email, code: token }), wait(550)]);
+      } catch (err) {
+        stage.classList.remove("checking");
+        stage.classList.add("rejected");
+        code.value = "";
+        hint.textContent = entryHint;
+        drawCode();
+        code.readOnly = false;
+        code.focus();
+        throw err;
+      }
+      step = "verified";
+      stage.classList.add("verified");
+      code.blur();
+      code.hidden = true;
+      hint.textContent = "Email verified";
+      await wait(820);
+      code.value = "";
+      drawCode();
+      document.querySelector(".auth-title").textContent = "Verified";
+      document.querySelector(".auth-subtitle").textContent = "Your email is verified. Continue to set your password.";
+      submit.textContent = "Continue  →";
+      submit.hidden = false;
+      card.classList.add("verified");
+      byId("restart").hidden = true;
+      requestAnimationFrame(() => submit.focus({ preventScroll: true }));
     }
 
     resend?.addEventListener("click", () => run(sendCode));
@@ -191,11 +299,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return sendCode();
           }
         }
-        if (step === "verify-otp") {
-          const token = code.value.trim();
-          if (!/^\d{6}$/.test(token)) return status("Enter the six-digit code.");
-          await accountApi(step, { email: details.email, code: token });
-          code.value = "";
+        if (step === "verify-otp") return verifyCode();
+        if (step === "verified") {
+          card.classList.remove("verified");
           return showStep("register", "Set your password", "Email verified. Choose a password for " + details.email + ".",
             "Create Account", password, byId("confirmPassword"));
         }

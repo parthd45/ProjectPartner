@@ -8,12 +8,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./auth.css" />
+  <link rel="stylesheet" href="./verification.css" />
 </head>
 <body>
   <main class="auth-layout">
     <section class="auth-content" aria-label="Create account form">
       <div class="auth-form-wrap">
-        <a class="brand" href="./index.html"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#635bff"/><path d="M14 18l-1.5 1.5a4 4 0 0 1-6-5.5l7-7 5 5M18 14l1.5-1.5a4 4 0 0 1 6 5.5l-7 7-5-5M10 18l3-3 6 2 3-3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>ProjectPartner</a>
+        <a class="brand" href="./index.html" aria-label="ProjectPartner home"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#635bff"/><path d="M14 18l-1.5 1.5a4 4 0 0 1-6-5.5l7-7 5 5M18 14l1.5-1.5a4 4 0 0 1 6 5.5l-7 7-5-5M10 18l3-3 6 2 3-3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>ProjectPartner</a>
 
         <header class="auth-header">
           <h1 class="auth-title">Create your account</h1>
@@ -95,22 +96,23 @@
           <p class="legal-note" hidden>By signing up, you agree to the Terms and Privacy Policy.</p>
 
           <div class="field-group otp-group" id="otpGroup" hidden>
-            <label for="otpCode" class="field-label">Verification code</label>
-            <div class="inline-field-row">
-              <input
-                type="text"
-                id="otpCode"
-                name="otpCode"
-                class="field-input otp-input"
-                placeholder="Enter 6-digit code"
-                inputmode="numeric"
-                maxlength="6"
-                autocomplete="one-time-code"
-              />
-              <button type="button" class="btn-inline" id="resendBtn">Resend</button>
+            <div class="code-stage" id="codeStage">
+              <div class="code-track" aria-hidden="true">
+                <div class="code-pill"><span></span><span></span><span></span></div>
+                <div class="code-pill"><span></span><span></span><span></span></div>
+              </div>
+              <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code"
+                aria-label="Six-digit email verification code" aria-describedby="otpHint formStatus" />
             </div>
-            <p class="field-hint" id="otpHint"></p>
-            <p class="field-error" id="otpError" hidden></p>
+            <p id="otpHint" role="status" aria-live="polite"></p>
+            <div class="code-actions">
+              <button type="button" id="pasteCode">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/>
+                </svg>Paste code
+              </button>
+              <button type="button" id="resendBtn">Resend</button>
+            </div>
           </div>
 
           <button type="submit" class="btn-submit">Send OTP</button>
