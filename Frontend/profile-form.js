@@ -33,6 +33,64 @@ function setupProfileForm(form, { user, catalog }) {
   username.pattern = "[a-zA-Z0-9_]{3,30}";
   username.title = "3 to 30 letters, numbers or underscores";
   username.placeholder = "e.g. dev_alex";
+  username.autocapitalize = "none";
+  username.spellcheck = false;
+  const status = make("small");
+  status.id = "usernameStatus";
+  status.setAttribute("role", "status");
+  username.setAttribute("aria-describedby", status.id);
+  username.parentElement.append(status);
+  let timer, revision = 0, pending;
+  const own = profile.username?.toLowerCase();
+  const current = () => username.value.toLowerCase();
+  function show(state, text) {
+    status.dataset.state = state;
+    status.textContent = text;
+    username.setAttribute("aria-invalid", String(state === "taken" || state === "invalid"));
+  }
+  function taken() {
+    show("taken", "@" + current() + " is already taken. Try another.");
+  }
+  async function check(name, version) {
+    show("checking", "Checking availability...");
+    try {
+      const result = await accountApi("username-availability", { accountId: user.id, username: name });
+      if (version !== revision || current() !== name) return;
+      if (result.username !== name || typeof result.available !== "boolean") throw new Error();
+      if (result.available) show("available", "@" + name + " is available");
+      else taken();
+    } catch (err) {
+      if (version !== revision || current() !== name) return;
+      if (err.status === 401) return location.replace("./login.html");
+      show("unknown", err.status === 429 ? "Too many checks. Try again in a minute." :
+        "Could not check now. We will check when you save.");
+    }
+  }
+  function startCheck() {
+    clearTimeout(timer);
+    pending = check(current(), revision);
+  }
+  username.addEventListener("input", () => {
+    clearTimeout(timer);
+    revision++;
+    pending = null;
+    const name = current();
+    if (!name) return show("idle", username.title);
+    if (username.validity.patternMismatch) return show("invalid", username.title);
+    if (name === own) return show("own", "Your current username");
+    show("waiting", "");
+    timer = setTimeout(startCheck, 500);
+  });
+  async function usernameReady() {
+    const version = revision;
+    if (status.dataset.state === "waiting") startCheck();
+    if (pending) await pending;
+    if (version !== revision) return false;
+    if (status.dataset.state !== "taken") return true;
+    username.focus();
+    return false;
+  }
+
   field("Professional headline", "headline", "text", 120).placeholder = "e.g. Product designer building open-source tools";
   field("Bio", "bio", "textarea", 800);
   field("GitHub profile URL", "github", "url", 256).placeholder = "https://github.com/username";
@@ -157,6 +215,7 @@ function setupProfileForm(form, { user, catalog }) {
   const submitProfile = async event => {
     event.preventDefault();
     if (save.disabled) return;
+    if (!setup && (!await usernameReady() || save.disabled || !form.reportValidity())) return;
     const fields = new FormData(form);
     fields.delete("picture");
     fields.delete("email");
@@ -176,10 +235,15 @@ function setupProfileForm(form, { user, catalog }) {
       location.replace(setup ? "./dashboard.html" : "./profile.html");
     } catch (error) {
       if (error.status === 401) return location.replace("./login.html");
+      if (error.status === 409 && /username/i.test(error.message) && current() === body.username.toLowerCase()) {
+        revision++;
+        taken();
+        if (!setup) username.focus();
+      }
       message.textContent = error.message;
       save.disabled = false;
     }
   };
   form.onsubmit = submitProfile;
-  return { selected, choices, levels, search, count, empty, interests, open, photo, preview, remove, message, save, submitProfile };
+  return { selected, choices, levels, search, count, empty, interests, open, photo, preview, remove, message, save, submitProfile, usernameReady };
 }

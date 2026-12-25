@@ -2,7 +2,7 @@ openWorkspace((user, key, data) => {
   const id = name => document.getElementById(name);
   const form = id("onboardingForm");
   const { selected, choices, levels, search, count, empty, interests, open, photo,
-    preview, remove, message, save, submitProfile } = setupProfileForm(form, data);
+    preview, remove, message, save, submitProfile, usernameReady } = setupProfileForm(form, data);
   const field = name => form.elements.namedItem(name);
   const label = name => field(name).parentElement;
   const make = (tag, text, cls) => {
@@ -89,6 +89,7 @@ openWorkspace((user, key, data) => {
   form.onsubmit = async event => {
     event.preventDefault();
     if (save.disabled) return;
+    if (current === 0 && (!await usernameReady() || current !== 0 || save.disabled)) return;
     for (const control of panels[current].querySelectorAll("input,textarea,select")) {
       if (control.required) control.setCustomValidity(control.value.trim() ? "" : "Please complete this field.");
       if (!control.reportValidity()) return;
