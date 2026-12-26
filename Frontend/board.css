@@ -2,9 +2,6 @@
 .board-tools select { flex:1; min-width:140px; max-width:100%; font-weight:600; }
 .team-board select, .task-editor :is(input,select) { font:inherit; font-size:14px; color:var(--color-text);
   background:var(--color-card); border:1px solid var(--color-border-strong); padding:9px; border-radius:9px; }
-.team-board .board-summary { display:grid; align-items:center; grid-template-columns:auto 1fr auto; font-size:14px; }
-.board-summary progress { accent-color:var(--color-brand); width:100%; min-width:0; height:14px; }
-.board-summary .tag-row { grid-row:2; grid-column:1/-1; }
 .board-lanes { display:grid; gap:15px; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }
 .board-lane { background:var(--color-surface-soft); border:1px solid var(--color-border);
   border-radius:16px; padding:14px; min-height:220px; --mark:#8d95ac; }
@@ -34,6 +31,5 @@
 @media(max-width:1000px) {
   .board-lanes { grid-template-columns:minmax(0,1fr); }
   .board-lane { min-height:100px; }
-  .team-board .board-summary { grid-template-columns:1fr; }
   .board-tools select { flex-basis:100%; }
 }

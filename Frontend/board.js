@@ -32,26 +32,68 @@ async function setupBoard(user) {
   pick.setAttribute("aria-label", "Switch project");
   pick.onchange = () => location.assign("./workspace.html?id=" + pick.value);
   const lanes = make("div", "", "board-lanes");
-  const team = make("div", "", "tag-row");
-  const progress = make("progress");
-  const count = make("strong");
   const refresh = button("Refresh", load);
   const create = button("+ Add task", () => editor(), "btn-primary");
   const controls = make("div", "", "board-tools");
-  const summary = make("section", "", "panel board-summary");
   const details = make("a", "Project details", "link-btn");
   controls.append(pick, refresh, create);
-  summary.append(count, progress, team, details);
+  const view = workspaceOverview({ user, id, make, button, select, lanes, controls, details, search,
+    filterTasks: () => { if (data) render(); } });
+  let polling = false, epoch = 0;
+  function synced() {
+    view.indicator.textContent = "Updated " + new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+  }
+  async function sync(explicit = false) {
+    if (!data || busy || polling || document.hidden || dragged || document.querySelector(".task-editor[open]")) return;
+    const state = view.status.value;
+    const stamp = epoch;
+    polling = true;
+    view.status.disabled = true;
+    try {
+      const next = await accountApi(endpoint, explicit || state !== "off" ?
+        { action:"presence", state, accountId:user.id } : undefined);
+      if (stamp !== epoch || busy || dragged || document.querySelector(".task-editor[open]")) return;
+      if (JSON.stringify(data) !== JSON.stringify(next)) {
+        data = next;
+        document.title = data.title + " | ProjectPartner";
+        pick.selectedOptions[0].textContent = data.title;
+        view.update(data);
+        render();
+      }
+      synced();
+    } catch (err) {
+      if (stamp !== epoch) return;
+      if ([401,403,404].includes(err.status)) {
+        data = null;
+        view.status.value = "off";
+        document.querySelector(".task-editor")?.close();
+        message.textContent = err.message;
+        main.replaceChildren(message, refresh);
+      } else {
+        view.indicator.textContent = "Sync paused · retrying";
+        if (explicit) window.ppToast("Could not confirm your status. Shared status expires after one minute.");
+      }
+    } finally {
+      polling = false;
+      view.status.disabled = false;
+    }
+  }
+  view.status.onchange = () => sync(true);
+  setInterval(() => sync(), 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
   search.placeholder = "Search tasks or assignees";
   search.addEventListener("input", () => { if (data) render(); });
   async function load() {
     if (busy) return;
+    epoch++;
     busy = true;
+    view.status.disabled = true;
     controls.inert = lanes.inert = true;
     try {
       const { projects } = await accountApi("projects");
       const mine = projects.filter(p => p.owned || p.status === "accepted");
       document.getElementById("sidebarProjectsCount").textContent = mine.length;
+      data = null;
       if (!mine.length || (id && !mine.some(p => p.id === id))) {
         const link = make("a", "Explore projects", "link-btn");
         link.href = "./explore-projects.html";
@@ -65,7 +107,9 @@ async function setupBoard(user) {
       details.href = "./project-details.html?id=" + id;
       data = await accountApi(endpoint);
       document.title = data.title + " | ProjectPartner";
-      main.replaceChildren(make("h1", "Project workspace", "page-title"), controls, summary, lanes, message);
+      main.replaceChildren(...view.elements, message);
+      view.update(data);
+      synced();
       render();
     } catch (err) {
       data = null;
@@ -73,29 +117,19 @@ async function setupBoard(user) {
       main.replaceChildren(message, refresh);
     } finally {
       busy = false;
-      controls.inert = lanes.inert = false;
+      view.status.disabled = controls.inert = lanes.inert = false;
     }
   }
   function render() {
-    const done = data.tasks.filter(t => t.status === "done").length;
-    count.textContent = done + " of " + data.tasks.length + " tasks done";
-    progress.max = data.tasks.length || 1;
-    progress.value = done;
-    progress.setAttribute("aria-label", count.textContent);
     const people = new Map(data.members.map(m => [m.id, "@" + m.username]));
-    team.replaceChildren(...data.members.map(m => {
-      const link = make("a", people.get(m.id), "skill-tag");
-      link.href = memberPath(m.username);
-      return link;
-    }));
     create.disabled = data.completed;
-    message.textContent = data.completed ? "Completed project · Read only" : "Refresh to see teammates’ changes.";
+    message.textContent = data.completed ? "Completed project · Read only" : "";
     const term = search.value.trim().toLowerCase();
     lanes.replaceChildren();
     for (const [key, title] of columns) {
       const lane = make("section", "", "board-lane");
       lane.dataset.column = key;
-      const tasks = data.tasks.filter(t => t.status === key &&
+      const tasks = data.tasks.filter(t => view.matches(t) && t.status === key &&
         [t.title, people.get(t.assignee), t.priority].join(" ").toLowerCase().includes(term));
       const header = make("h2", title);
       header.append(make("span", tasks.length));
@@ -142,11 +176,13 @@ async function setupBoard(user) {
   async function change(action, task, fields, dialog) {
     if (busy || data.completed) return;
     busy = true;
-    lanes.inert = controls.inert = true;
+    epoch++;
+    view.status.disabled = lanes.inert = controls.inert = true;
     if (dialog) dialog.inert = true;
     try {
       await accountApi(endpoint, { accountId: user.id, action, taskId: task?.id, version: task?.version, ...fields });
       dialog?.close();
+      if (action === "create") view.board();
     } catch (err) {
       if (dialog?.open) dialog.querySelector("[role=alert]").textContent = err.message;
       else { render(); window.ppToast(err.message); }
@@ -154,7 +190,7 @@ async function setupBoard(user) {
     } finally {
       if (dialog) dialog.inert = false;
       busy = false;
-      lanes.inert = controls.inert = false;
+      view.status.disabled = lanes.inert = controls.inert = false;
     }
     await load();
   }
