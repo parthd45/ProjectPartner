@@ -50,11 +50,27 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
     switchTab("tasks");
     filterTasks();
   }
-  const home = button("Overview", () => switchTab("overview"));
-  const tasksTab = button("Task board", () => board());
-  const githubTab = button("GitHub Activity", () => switchTab("github"));
+  const tabIcons = {
+    overview: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
+    tasks: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="14" rx="1"/><rect x="10" y="3" width="6" height="10" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>',
+    github: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>'
+  };
+  const iconBtn = (svg, text, click) => {
+    const b = button("", click);
+    const ic = make("span");
+    ic.setAttribute("aria-hidden", "true");
+    ic.style.display = "inline-flex";
+    ic.innerHTML = svg;
+    b.append(ic, document.createTextNode(text));
+    return b;
+  };
+  const home = iconBtn(tabIcons.overview, "Overview & Details", () => switchTab("overview"));
+  const tasksTab = iconBtn(tabIcons.tasks, "Kanban Board", () => board());
+  const githubTab = iconBtn(tabIcons.github, "GitHub Repository", () => switchTab("github"));
+  const navRight = make("div", "", "pulse-nav-right");
+  navRight.append(indicator, share);
   tabbar.append(home, tasksTab, githubTab);
-  nav.append(tabbar, indicator, share);
+  nav.append(tabbar, navRight);
   overview.append(people, upcoming);
   search.addEventListener("input", () => {
     selected = "";
@@ -76,26 +92,38 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
     const today = new Date().setHours(0,0,0,0);
     const overdue = t => new Date(t.dueDate + "T00:00:00") < today;
     const hero = make("div");
+    const meta = make("div", "", "pulse-hero-meta");
+    const chip = make("span", "", "pulse-status-chip" + (completed ? " is-done" : ""));
+    chip.append(make("span", "", "pulse-status-dot"), document.createTextNode(completed ? "Completed" : "Active"));
+    meta.append(chip, make("small", "Project Workspace", "pulse-kicker"));
     const title = make("h1", data.title);
     const links = make("div", "", "pulse-links");
     links.append(details);
     if (owner?.id === user.id && !completed) links.append(invite);
-    const ghQuick = make("button", "GitHub Activity →", "link-btn");
+    const ghQuick = make("button", "GitHub Repository →", "link-btn");
     ghQuick.type = "button";
     ghQuick.onclick = () => switchTab("github");
     links.append(ghQuick);
-    hero.append(make("small", completed ? "COMPLETED PROJECT" : "PROJECT WORKSPACE"), title, links);
-    const ring = make("div", "", "pulse-ring");
-    ring.style.setProperty("--angle", percent * 3.6 + "deg");
-    ring.append(make("strong", percent + "%"));
+    hero.append(meta, title, links);
+
+    const summary = make("div", "", "pulse-summary-box");
+    const progBlock = make("div", "", "pulse-prog-block");
+    const progTop = make("div", "", "pulse-prog-top");
+    progTop.append(make("span", "Progress"), make("strong", percent + "%"));
+    const track = make("div", "", "pulse-prog-track");
+    const fill = make("span");
+    fill.style.width = percent + "%";
+    track.append(fill);
+    progBlock.append(progTop, track);
     const figures = make("div", "", "pulse-figures");
-    for (const [value, text] of [[done + "/" + tasks.length, "Tasks done"], [active.length, "In progress"],
-      [deadlines.filter(overdue).length, "Overdue"], [members.length, "Team size"]]) {
+    for (const [value, text] of [[done + "/" + tasks.length, "Tasks"], [active.length, "Doing"],
+      [deadlines.filter(overdue).length, "Overdue"], [members.length, "Team"]]) {
       const tile = make("div");
-      tile.append(make("strong", value), make("span", text));
+      tile.append(make("span", text), make("strong", value));
       figures.append(tile);
     }
-    banner.replaceChildren(hero, ring, figures);
+    summary.append(progBlock, make("div", "", "pulse-divider"), figures);
+    banner.replaceChildren(hero, summary);
     share.hidden = privacy.hidden = completed;
     if (completed) status.value = "off";
     const urgent = m => ["help", "blocked"].includes(m.state);
