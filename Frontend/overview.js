@@ -5,9 +5,19 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
   const banner = make("section", "", "pulse-banner");
   const nav = make("div", "", "pulse-nav");
   const tabbar = make("div", "", "pulse-tabs");
+  const overviewWrap = make("div", "", "ws-overview-wrap");
+  overviewWrap.style.cssText = "display:flex;flex-direction:column;gap:18px;";
+  const kpiRow = make("div", "", "ov-kpi-row");
   const overview = make("div", "", "pulse-grid");
+  const leftStack = make("div", "", "ov-side-stack");
+  const rightStack = make("div", "", "ov-side-stack");
+  const taskBreakdown = make("section", "", "panel");
   const people = make("section", "", "panel pulse-people");
+  const ghSnap = make("section", "", "ov-gh-snap");
   const upcoming = make("section", "", "panel pulse-agenda");
+  leftStack.append(taskBreakdown, people);
+  rightStack.append(ghSnap, upcoming);
+  overviewWrap.append(kpiRow, overview);
   const indicator = make("span", "", "pulse-sync");
   const privacy = make("small", "Status is optional. Only your team sees it. It expires after a minute without updates.");
   const share = make("label", "My status ", "pulse-share");
@@ -24,10 +34,12 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
   invite.href = "./collaborators.html?project=" + encodeURIComponent(id);
   let selected = "";
   let githubController = null;
+  let ghState = undefined;
+  let ghLoading = false;
   function switchTab(mode) {
     const showTasks = mode === "tasks";
     const showGithub = mode === "github";
-    overview.hidden = showTasks || showGithub;
+    overviewWrap.hidden = showTasks || showGithub;
     lanes.hidden = !showTasks;
     scope.hidden = !showTasks || !selected;
     githubPane.hidden = !showGithub;
@@ -71,7 +83,7 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
   navRight.append(indicator, share);
   tabbar.append(home, tasksTab, githubTab);
   nav.append(tabbar, navRight);
-  overview.append(people, upcoming);
+  overview.append(leftStack, rightStack);
   search.addEventListener("input", () => {
     selected = "";
     switchTab("tasks");
@@ -124,6 +136,64 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
     }
     summary.append(progBlock, make("div", "", "pulse-divider"), figures);
     banner.replaceChildren(hero, summary);
+    const todoCount = open.filter(t => t.status === "todo").length;
+    const overdueCount = deadlines.filter(overdue).length;
+    const onlineCount = members.filter(m => m.state && m.state !== "off").length;
+
+    kpiRow.replaceChildren();
+    for (const [labelText, val, sub, cls] of [
+      ["Completion", percent + "%", `${done} of ${tasks.length} tasks done`, percent >= 75 ? "is-success" : ""],
+      ["Active Work", String(active.length), `${todoCount} waiting in To Do`, ""],
+      ["Overdue", String(overdueCount), overdueCount ? "Needs immediate attention" : "All deadlines on track", overdueCount ? "is-danger" : "is-success"],
+      ["Team Online", `${onlineCount}/${members.length}`, onlineCount ? "Sharing live status" : "Status sharing off", ""]
+    ]) {
+      const tile = make("div", "", "ov-kpi" + (cls ? " " + cls : ""));
+      tile.append(make("span", labelText), make("strong", val), make("small", sub));
+      kpiRow.append(tile);
+    }
+
+    taskBreakdown.replaceChildren(make("h2", "Task Distribution"), make("p",
+      tasks.length ? "Live snapshot across your Kanban columns." : "Create tasks in Kanban Board to track team velocity.", "page-sub"));
+    const stackBar = make("div", "", "ov-stack-bar");
+    const totalT = tasks.length || 1;
+    const seg = (cls, count) => { const s = make("span", "", cls); s.style.width = (count ? (count / totalT) * 100 : 0) + "%"; return s; };
+    if (tasks.length) stackBar.append(seg("ov-seg-done", done), seg("ov-seg-doing", active.length), seg("ov-seg-todo", todoCount));
+    const legend = make("div", "", "ov-legend");
+    for (const [cls, txt] of [["done", `Done · ${done}`], ["doing", `In progress · ${active.length}`], ["todo", `To do · ${todoCount}`]]) {
+      const item = make("span", "", "ov-legend-item");
+      item.append(make("i", "", "ov-dot " + cls), document.createTextNode(txt));
+      legend.append(item);
+    }
+    taskBreakdown.append(stackBar, legend);
+
+    const ghHead = make("div", "", "ov-gh-snap-head");
+    ghHead.append(make("h3", "GitHub Repository"));
+    const ghBadge = make("span", "Checking…", "ov-gh-pill is-off");
+    ghHead.append(ghBadge);
+    const ghBody = make("p", "View commit history and contributor breakdowns.");
+    const ghBtn = button("Open GitHub Repository →", () => switchTab("github"), "btn-outline");
+    const paintGh = info => {
+      if (info === null) { ghBadge.textContent = "Offline"; ghBadge.className = "ov-gh-pill is-off"; return; }
+      if (!info?.repo) {
+        ghBadge.textContent = "Not linked";
+        ghBadge.className = "ov-gh-pill is-off";
+        ghBody.textContent = owner?.id === user.id ? "Attach a public repository to trace commits and contributor activity." : "No repository linked by the project owner yet.";
+        return;
+      }
+      ghBadge.textContent = "✓ Connected";
+      ghBadge.className = "ov-gh-pill";
+      const cCount = (info.contributors || []).length;
+      ghBody.textContent = `${info.repo.owner}/${info.repo.name} (${info.repo.defaultBranch}) · ${info.totalCommits || 0} commits across ${cCount} contributor${cCount === 1 ? "" : "s"}.`;
+    };
+    ghSnap.replaceChildren(ghHead, ghBody, ghBtn);
+    if (ghState !== undefined) paintGh(ghState);
+    else if (!ghLoading) {
+      ghLoading = true;
+      fetch(`/api/repos?id=${encodeURIComponent(id)}`, { credentials: "same-origin" })
+        .then(r => r.ok ? r.json() : null)
+        .then(info => { ghState = info; paintGh(info); })
+        .catch(() => { ghState = null; paintGh(null); });
+    }
     share.hidden = privacy.hidden = completed;
     if (completed) status.value = "off";
     const urgent = m => ["help", "blocked"].includes(m.state);
@@ -173,5 +243,5 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
     upcoming.append(button("View all tasks →", () => board()));
   }
   return { status, indicator, update, board, matches: task => !selected || selected === task.assignee,
-    elements: [controls, banner, nav, privacy, overview, scope, lanes, githubPane] };
+    elements: [controls, banner, nav, privacy, overviewWrap, scope, lanes, githubPane] };
 }
