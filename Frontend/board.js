@@ -22,10 +22,14 @@ async function setupBoard(user) {
     return el;
   }
   const columns = [["todo", "To do"], ["doing", "In progress"], ["done", "Done"]];
-  const message = make("p", "Loading workspace…", "page-sub");
+  const message = make("p", "", "page-sub");
   message.setAttribute("role", "status");
   main.classList.add("team-board");
-  main.replaceChildren(message);
+  const skel = make("div", "", "ws-skeleton-wrap");
+  const skelRow = make("div", "", "ws-skel-row");
+  for (let i = 0; i < 4; i++) skelRow.append(make("div", "", "ws-skel ws-skel-kpi"));
+  skel.append(make("div", "", "ws-skel ws-skel-hero"), make("div", "", "ws-skel ws-skel-tabs"), skelRow, make("div", "", "ws-skel ws-skel-card"));
+  main.replaceChildren(skel);
   let data, busy = false, dragged;
   const endpoint = "board?id=" + encodeURIComponent(id);
   const pick = make("select");

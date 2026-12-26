@@ -237,7 +237,16 @@
     async function load(force = false) {
       if (isDemo) { state = demoData; render(); return; }
       if (loaded && !force) return;
-      setNotice("Loading GitHub activity…"); render();
+      if (!loaded) {
+        pane.replaceChildren();
+        const sk = el("div", "ws-skeleton-wrap");
+        sk.append(el("div", "ws-skel ws-skel-card"), el("div", "ws-skel ws-skel-kpi"));
+        pane.append(sk);
+      } else {
+        setNotice("Refreshing GitHub activity…");
+        const noticeEl = pane.querySelector(".ghr-notice");
+        if (noticeEl) noticeEl.textContent = "Refreshing GitHub activity…";
+      }
       try {
         const r = await fetch(`/api/repos?id=${encodeURIComponent(projectId)}`, { credentials: "same-origin" });
         const data = await r.json().catch(() => ({}));
