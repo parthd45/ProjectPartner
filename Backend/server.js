@@ -2,6 +2,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const authenticate = require("./auth");
+const { githubSettings, finishGithub } = require("./github");
+const { boardRequest } = require("./board");
 const { projectRequest } = require("./projects");
 const { profileRequest, usernameAvailability } = require("./profiles");
 const { startGoogle, finishGoogle } = require("./supabase-auth");
@@ -192,14 +194,17 @@ async function requestHandler(req, res) {
   if (pathname.startsWith("/api/")) {
     res.setHeader("Cache-Control", "no-store");
     const action = pathname.slice(5);
+    const github = action === "github";
+    const githubCallback = action === "auth/github/callback";
     const googleStart = action === "auth/google";
     const callback = action === "auth/google/callback";
     const profileRoute = action === "workspace" || action === "profile";
     const projects = action === "projects";
-    const post = ((action === "profile" || projects) && req.method === "POST") || ["username-availability", "send-otp", "verify-otp", "register", "login", "logout",
+    const board = action === "board";
+    const post = ((action === "profile" || projects || board || github) && req.method === "POST") || ["username-availability", "send-otp", "verify-otp", "register", "login", "logout",
       "forgot-password", "reset-password", "set-password", "change-password"].includes(action);
     if (!(post && req.method === "POST") &&
-        !((projects || profileRoute || action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
+        !((github || githubCallback || projects || board || profileRoute || action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
       return sendJson(res, 404, { error: "Unknown endpoint." });
     }
     if (post && (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "") ||
@@ -226,7 +231,7 @@ async function requestHandler(req, res) {
         result = { session };
       } else {
         const ip = (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) || req.socket.remoteAddress;
-        result = await authenticate(projects || profileRoute ? "session" : action, body || {}, cookies, ip, sendBrevoOtpEmail,
+        result = await authenticate(github || githubCallback || projects || board || profileRoute ? "session" : action, body || {}, cookies, ip, sendBrevoOtpEmail,
           (email, token) => sendResetEmail(email, token, secure));
       }
       if (result.proof) res.setHeader("Set-Cookie", cookie("pp_proof", result.proof, 600));
@@ -241,12 +246,29 @@ async function requestHandler(req, res) {
         res.setHeader("Set-Cookie", tokens);
       }
       if (callback) return redirect(res, "/dashboard.html");
+      if (github || githubCallback) {
+        const setProof = proof => res.appendHeader("Set-Cookie", cookie("pp_github", proof, proof ? 600 : 0));
+        const origin = () => appOrigin(secure);
+        if (githubCallback) {
+          setProof("");
+          if (!result.user) return redirect(res, "/login.html");
+          const status = await finishGithub(result.user, searchParams, cookies.pp_github, origin);
+          return redirect(res, "/settings.html?github=" + status);
+        }
+        const data = await githubSettings(result.user, post ? body : undefined, origin, setProof);
+        return sendJson(res, 200, { ok: true, ...data });
+      }
       if (action === "username-availability") {
         const data = await usernameAvailability(result.user, body);
         return sendJson(res, 200, { ok: true, ...data });
       }
+      if (board) {
+        const data = await boardRequest(result.user, searchParams.get("id"), post ? body : undefined);
+        return sendJson(res, 200, { ok: true, ...data });
+      }
       if (projects) {
-        const data = await projectRequest(result.user, post ? body : undefined);
+        const data = await projectRequest(result.user, post ? body : undefined, undefined, searchParams.get("id"),
+          searchParams.get("directory") === "1");
         return sendJson(res, 200, { ok: true, ...data });
       }
       if (profileRoute) {
@@ -255,6 +277,7 @@ async function requestHandler(req, res) {
       }
       return sendJson(res, 200, { ok: true, user: result.user });
     } catch (err) {
+      if (githubCallback) return redirect(res, "/settings.html?github=failed");
       if (callback || googleStart) return redirect(res, "/login.html?error=google");
       if (err.httpStatus) return sendJson(res, err.httpStatus, { error: err.message });
       if (err instanceof SyntaxError) return sendJson(res, 400, { error: "Invalid JSON." });

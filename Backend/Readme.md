@@ -83,3 +83,15 @@ Combine both branches' changes first. Put local variables in `Backend/.env`, run
 Register a fresh email. Check for one Brevo code, then verify, set a password, log out and sign in again. Confirm the profile appears in Supabase. Existing confirmed Supabase users can log in directly. A pre-existing unconfirmed account needs separate attention in Supabase Auth. Registration never overwrites existing accounts.
 
 Codes expire after ten minutes or five guesses. Verification grants ten minutes to choose a password. The server consumes the proof once before calling Supabase. If creation fails, restart verification. Session tokens stay in HTTP-only cookies. The refresh cookie lasts seven days from issue or renewal. Password recovery is still a demo.
+
+## Connect GitHub from profile settings
+
+1. Apply [09_github_accounts.sql](database/09_github_accounts.sql) once after creating the profiles and private schema. The profile query uses this table even when linking is disabled.
+2. Register a GitHub App under the project owner's developer settings. Use the deployment origin for the homepage and add `https://projectpartner-xi.vercel.app/api/auth/github/callback` as a callback URL for production. For another environment, use its exact APP_ORIGIN followed by `/api/auth/github/callback`.
+3. Use the web authorization flow. Leave webhooks off for identity linking. No additional repository or organization permissions are needed. Use a separate app for local development.
+4. Set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `APP_ORIGIN` in the server environment. Use the client ID, not the numeric app ID. Keep the secret out of browser code and version control. Redeploy after changing hosted variables.
+5. Sign in, open Profile Settings and choose **Connect GitHub**. Verify the returned handle. If needed, choose **Use verified URL** and save the profile. Check the badge on the profile page and test disconnecting.
+
+The server verifies the GitHub user ID during authorization and discards the token. Disconnect removes the local association. Users can revoke GitHub authorization through GitHub Settings > Applications. If a handle changes, verify again and save the new URL. The badge records a past verification and does not grant repository access.
+
+[GitHub App authorization guide](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app)
