@@ -2,6 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const authenticate = require("./auth");
+const { boardRequest } = require("./board");
 const { projectRequest } = require("./projects");
 const { profileRequest, usernameAvailability } = require("./profiles");
 const { startGoogle, finishGoogle } = require("./supabase-auth");
@@ -196,10 +197,11 @@ async function requestHandler(req, res) {
     const callback = action === "auth/google/callback";
     const profileRoute = action === "workspace" || action === "profile";
     const projects = action === "projects";
-    const post = ((action === "profile" || projects) && req.method === "POST") || ["username-availability", "send-otp", "verify-otp", "register", "login", "logout",
+    const board = action === "board";
+    const post = ((action === "profile" || projects || board) && req.method === "POST") || ["username-availability", "send-otp", "verify-otp", "register", "login", "logout",
       "forgot-password", "reset-password", "set-password", "change-password"].includes(action);
     if (!(post && req.method === "POST") &&
-        !((projects || profileRoute || action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
+        !((projects || board || profileRoute || action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
       return sendJson(res, 404, { error: "Unknown endpoint." });
     }
     if (post && (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "") ||
@@ -226,7 +228,7 @@ async function requestHandler(req, res) {
         result = { session };
       } else {
         const ip = (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) || req.socket.remoteAddress;
-        result = await authenticate(projects || profileRoute ? "session" : action, body || {}, cookies, ip, sendBrevoOtpEmail,
+        result = await authenticate(projects || board || profileRoute ? "session" : action, body || {}, cookies, ip, sendBrevoOtpEmail,
           (email, token) => sendResetEmail(email, token, secure));
       }
       if (result.proof) res.setHeader("Set-Cookie", cookie("pp_proof", result.proof, 600));
@@ -243,6 +245,10 @@ async function requestHandler(req, res) {
       if (callback) return redirect(res, "/dashboard.html");
       if (action === "username-availability") {
         const data = await usernameAvailability(result.user, body);
+        return sendJson(res, 200, { ok: true, ...data });
+      }
+      if (board) {
+        const data = await boardRequest(result.user, searchParams.get("id"), post ? body : undefined);
         return sendJson(res, 200, { ok: true, ...data });
       }
       if (projects) {
