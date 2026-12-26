@@ -24,6 +24,7 @@ test("publish, join and resolve requests on isolated tables", {
       .replaceAll("public.profiles", "pg_temp.profiles"), params);
     await query("create temporary table profiles(id uuid primary key, username text, onboarded_at timestamptz)");
     await local(sql.slice(sql.indexOf("create table"), sql.indexOf("commit;")).replaceAll("create table", "create temporary table"));
+    await local(require("node:fs").readFileSync(require("node:path").join(__dirname, "database/05_project_completion.sql"), "utf8"));
     const [owner, member, other] = [randomUUID(), randomUUID(), randomUUID()];
     await local("insert into public.profiles values ($1,'owner',now()),($2,'member',now()),($3,'other',now())", [owner, member, other]);
     const run = (id, action, data) => projectRequest({ id }, action && { ...data, action, accountId: id }, local);
@@ -42,6 +43,30 @@ test("publish, join and resolve requests on isolated tables", {
     assert.equal((await run(other)).projects[0].status, "declined");
     assert.equal((await run(member)).projects[0].status, "accepted");
     assert.deepEqual((await run(owner)).projects[0].members, ["member"]);
+    assert.deepEqual((await run(member)).projects[0].members, ["member"]);
+    const details = who => projectRequest({ id: who }, undefined, local, id);
+    assert.equal((await details(member)).projects[0].owned, false);
+    for (const action of ["edit", "complete", "reopen", "delete"])
+      await assert.rejects(run(member, action, { ...project, id }), { httpStatus: 404 });
+    await run(owner, "edit", { ...project, id, title: "New plan", roles: "Designer", dueDate: "" });
+    assert.equal((await details(member)).projects[0].title, "New plan");
+    const { id: second } = await run(owner, "create", project);
+    await run(member, "join", { id: second });
+    await run(owner, "complete", { id: second });
+    await assert.rejects(run(other, "join", { id: second }), { httpStatus: 409 });
+    await assert.rejects(run(owner, "accepted", { id: second, applicant: member }), { httpStatus: 409 });
+    assert.equal((await details(owner)).projects.length, 1);
+    assert.equal((await run(owner)).incoming.length, 0);
+    await run(owner, "reopen", { id: second });
+    assert.equal((await run(owner)).incoming.length, 1);
+    await run(owner, "accepted", { id: second, applicant: member });
+    await run(owner, "complete", { id });
+    const closed = (await details(member)).projects[0];
+    assert.equal(closed.completed, true);
+    assert.deepEqual(closed.members, ["member"]);
+    await run(owner, "delete", { id });
+    await assert.rejects(details(member), { httpStatus: 404 });
+    assert.equal((await local("select * from app_private.project_requests where project_id=$1", [id])).length, 0);
     throw rollback;
   }), error => error === rollback);
 });
