@@ -125,6 +125,7 @@ async function showProjectDetails(user) {
         actions.append(make("p", mine ? "You’re on this team." : p.completed ?
           "This project is complete." : "Your request is " + p.status + "."));
       }
+      if (mine) actions.prepend(link("Open workspace", "./workspace.html?id=" + id, "btn btn-primary btn-sm"));
       info.append(actions, message);
       message.textContent = "";
       main.replaceChildren(back, header, layout);
