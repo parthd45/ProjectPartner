@@ -7,6 +7,7 @@ function setupProjects(user) {
     return el;
   };
   const send = body => accountApi("projects", { ...body, accountId: user.id });
+  const detailsUrl = id => "./project-details.html?id=" + encodeURIComponent(id);
   const badge = document.querySelector('a[href="./requests.html"] .nav-count');
   if (badge) badge.textContent = "";
   const form = byId("createProjectPageForm");
@@ -15,6 +16,30 @@ function setupProjects(user) {
     const error = make("p", "", "field-error");
     error.setAttribute("role", "alert");
     form.querySelector(".modal-actions").before(error);
+    const editId = new URLSearchParams(location.search).get("edit");
+    const submit = form.querySelector("button[type=submit]");
+    if (editId !== null) {
+      const heading = document.querySelector(".page-title");
+      heading.textContent = "Edit project";
+      document.title = "Edit project | ProjectPartner";
+      submit.textContent = "Save changes";
+      submit.disabled = true;
+      form.querySelector(".modal-actions a").href = detailsUrl(editId);
+      const fields = { cpTitle: "title", cpCategory: "category", cpDueDate: "dueDate",
+        cpDesc: "description", cpSkills: "skills", cpMilestone: "roles" };
+      for (const key of Object.keys(fields)) byId(key).disabled = true;
+      error.textContent = "Loading project…";
+      accountApi("projects?id=" + encodeURIComponent(editId)).then(({ projects }) => {
+        const p = projects.find(item => item.id === editId && item.owned);
+        if (!p) throw new Error("Only the project owner can edit this project.");
+        for (const [key, field] of Object.entries(fields)) {
+          byId(key).value = p[field] || "";
+          byId(key).disabled = false;
+        }
+        submit.disabled = false;
+        error.textContent = "";
+      }).catch(err => error.textContent = err.message);
+    }
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const button = form.querySelector("button[type=submit]");
@@ -22,10 +47,10 @@ function setupProjects(user) {
       button.disabled = true;
       error.textContent = "";
       try {
-        await send({ action: "create", title: byId("cpTitle").value, category: byId("cpCategory").value,
+        const result = await send({ action: editId ? "edit" : "create", id: editId, title: byId("cpTitle").value, category: byId("cpCategory").value,
           dueDate: byId("cpDueDate").value, description: byId("cpDesc").value,
           skills: byId("cpSkills").value, roles: byId("cpMilestone").value });
-        location.assign("./my-projects.html");
+        location.assign(detailsUrl(result.id));
       } catch (err) {
         error.textContent = err.message;
         button.disabled = false;
@@ -47,10 +72,9 @@ function setupProjects(user) {
     main.replaceChildren(header, grid);
   } else if (!explore) {
     main.querySelector(".page-sub").textContent = "Projects you own or have joined.";
-    main.querySelector("[data-filter-tab=completed]").remove();
     main.querySelector(".page-header-row a").href = "./create-project.html";
   }
-  const message = make("p", "Loading projects?", "page-sub");
+  const message = make("p", "Loading projects…", "page-sub");
   message.setAttribute("role", "status");
   grid.replaceChildren();
   grid.before(message);
@@ -74,7 +98,7 @@ function setupProjects(user) {
       }
     };
   }
-  function card(title, category, badge) {
+  function card(title, category, badge, id) {
     const item = make("article", "", "catalog-card");
     item.style.overflowWrap = "anywhere";
     item.dataset.filterItem = "";
@@ -82,14 +106,19 @@ function setupProjects(user) {
     const top = make("div", "", "catalog-card-top");
     top.append(make("span", badge, "status-pill tint"));
     item.append(top, make("h3", title));
+    const link = make("a", "View details", "link-btn");
+    link.href = detailsUrl(id);
+    top.append(link);
     grid.append(item);
     return item;
   }
   function showProject(p) {
     const mine = p.owned || p.status === "accepted";
     if (requests ? !p.status : !explore && !mine) return;
+    if (explore && p.completed) return;
     const role = p.owned ? "Owned" : "Joined";
-    const item = card(p.title, explore ? p.category : role, requests ? "Sent ? " + p.status : p.category);
+    const item = card(p.title, explore ? p.category : role + (p.completed ? " completed" : ""),
+      p.completed ? "Completed" : requests ? "Sent · " + p.status : p.category, p.id);
     if (p.description) item.append(make("p", p.description, "desc"));
     if (p.skills) {
       const tags = make("div", "", "tag-row");
@@ -97,14 +126,15 @@ function setupProjects(user) {
         tags.append(make("span", skill, "skill-tag"));
       item.append(tags);
     }
-    if (p.roles) item.append(make("p", "Open roles ? " + p.roles, "desc"));
-    if (p.dueDate) item.append(make("p", "Target ? " + p.dueDate, "desc"));
+    if (p.roles && !p.completed) item.append(make("p", "Open roles · " + p.roles, "desc"));
+    if (p.dueDate) item.append(make("p", "Target · " + p.dueDate, "desc"));
     const team = make("div", "Owner ", "tag-row");
     team.append(person(p.owner));
     if (p.members?.length) team.append("Team ");
     for (const member of p.members || []) team.append(person(member));
     const foot = make("div", "", "catalog-card-foot");
-    if (mine || p.status) foot.append(make("span", mine ? role : "Request " + p.status));
+    if (p.completed && p.status === "pending") foot.append(make("span", "Request paused"));
+    else if (mine || p.status) foot.append(make("span", mine ? role : "Request " + p.status));
     else action(foot, "Request to join", { action: "join", id: p.id });
     item.append(team, foot);
   }
@@ -115,7 +145,7 @@ function setupProjects(user) {
       if (badge) badge.textContent = incoming.length;
       byId("sidebarProjectsCount").textContent = projects.filter(p => p.owned || p.status === "accepted").length;
       if (requests) for (const { id, title, applicant, username } of incoming) {
-        const item = card(title, "", "Incoming");
+        const item = card(title, "", "Incoming", id);
         const row = make("div", "", "row-actions");
         action(row, "Accept", { action: "accepted", id, applicant });
         action(row, "Decline", { action: "declined", id, applicant }, false);

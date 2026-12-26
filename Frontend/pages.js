@@ -93,6 +93,7 @@ openWorkspace((user, STORAGE_KEY, data) => {
   });
 
   // Generic filterable cards (tabs + search input)
+  if (user && typeof showProjectDetails === "function") showProjectDetails(user);
   if (user && typeof setupProjects === "function") setupProjects(user);
   const filterTabs = document.querySelectorAll("[data-filter-tab]");
   const searchInput = document.getElementById("pageSearchInput");

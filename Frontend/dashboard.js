@@ -328,10 +328,10 @@ openWorkspace((user, STORAGE_KEY) => {
       .join("");
 
     if (user) {
-      grid.querySelectorAll(".card-actions").forEach(row => {
+      grid.querySelectorAll(".card-actions").forEach((row, index) => {
         const link = document.createElement("a");
-        link.href = "./my-projects.html";
-        link.textContent = "View teams";
+        link.href = "./project-details.html?id=" + encodeURIComponent(filtered[index].id);
+        link.textContent = "View details";
         link.className = "link-btn";
         row.replaceChildren(link);
       });
@@ -592,7 +592,7 @@ openWorkspace((user, STORAGE_KEY) => {
   });
 
   if (user) {
-    document.querySelectorAll("[data-req-tab], [data-project-tab=completed]").forEach(el => el.remove());
+    document.querySelectorAll("[data-req-tab]").forEach(el => el.remove());
     const review = document.createElement("a");
     review.href = "./requests.html";
     review.className = "link-btn";
