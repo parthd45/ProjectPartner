@@ -1,0 +1,9 @@
+.github-settings[hidden] { display:none; }
+.gh-heading, #githubActions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.gh-icon { display:grid; place-items:center; width:48px; height:48px; background:#201d3c; color:#fff;
+  border-radius:14px; font-size:18px; font-weight:700; }
+.github-settings.is-linked .gh-icon { background:var(--color-success-bg); color:var(--color-success-text); }
+.github-settings.is-linked #githubState { color:var(--color-success-text); }
+.github-settings .page-sub, #githubNotice { line-height:1.6; overflow-wrap:anywhere; }
+#githubNotice { font-size:13px; color:var(--color-strong-muted); }
+#githubNotice:empty, #githubActions:empty { display:none; }

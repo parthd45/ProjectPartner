@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./dashboard.css" />
   <link rel="stylesheet" href="./pages.css" />
   <link rel="stylesheet" href="./profile-form.css" />
+  <link rel="stylesheet" href="./github-settings.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -163,6 +164,18 @@
             </div>
           </div>
 
+          <section class="panel github-settings" id="githubSettings" hidden aria-labelledby="githubTitle">
+            <div class="gh-heading">
+              <span class="gh-icon" aria-hidden="true">&lt;/&gt;</span>
+              <div>
+                <h2 class="panel-title" id="githubTitle">GitHub connection</h2>
+                <p class="page-sub" id="githubState">Checking connection…</p>
+              </div>
+            </div>
+            <p class="page-sub" id="githubInfo"></p>
+            <p role="status" id="githubNotice"></p>
+            <div id="githubActions"></div>
+          </section>
           <div class="profile-grid">
             <section class="panel">
               <h2 class="panel-title">Personal Information</h2>
@@ -265,6 +278,7 @@
   <script src="./workspace.js"></script>
   <script src="./password-settings.js"></script>
   <script src="./profile-form.js"></script>
+  <script src="./github-settings.js"></script>
   <script src="./pages.js"></script>
 </body>
 </html>

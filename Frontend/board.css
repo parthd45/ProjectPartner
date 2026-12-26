@@ -1,0 +1,35 @@
+.board-tools, .board-meta, .board-lane h2 { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.board-tools select { flex:1; min-width:140px; max-width:100%; font-weight:600; }
+.team-board select, .task-editor :is(input,select) { font:inherit; font-size:14px; color:var(--color-text);
+  background:var(--color-card); border:1px solid var(--color-border-strong); padding:9px; border-radius:9px; }
+.board-lanes { display:grid; gap:15px; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }
+.board-lane { background:var(--color-surface-soft); border:1px solid var(--color-border);
+  border-radius:16px; padding:14px; min-height:220px; --mark:#8d95ac; }
+.board-lane[data-column=doing] { --mark:#7363f7; }
+.board-lane[data-column=done] { --mark:#12af81; }
+.board-lane h2 { font-size:15px; margin:3px 0 16px; }
+.board-lane h2::before { content:""; width:10px; height:10px; background:var(--mark); border-radius:50%; }
+.board-lane h2 span { margin-left:auto; color:var(--color-muted); font-size:13px; }
+.board-card { padding:15px; margin-top:12px; display:grid; gap:13px; overflow-wrap:anywhere;
+  border-radius:13px; background:var(--color-card); border:1px solid var(--color-border); box-shadow:var(--shadow-sm); }
+.board-card[draggable=true] { cursor:grab; }
+.board-card h3 { font-size:15px; line-height:1.45; }
+.board-card p, .board-meta { color:var(--color-muted); font-size:12px; }
+.board-meta { justify-content:space-between; }
+.board-meta select { font-size:12px; padding:6px; }
+.task-flag { padding:4px 9px; border-radius:20px; font-weight:600; color:var(--color-action-text); background:var(--color-tint); }
+.task-flag[data-priority=Low] { background:var(--color-success-bg); color:var(--color-success-text); }
+.task-flag[data-priority=High], .task-editor .delete-task { background:var(--color-danger-bg); color:var(--color-danger-text); }
+.board-meta .late, .task-editor [role=alert] { color:var(--color-danger-text); }
+.task-editor { margin:auto; width:min(92%,420px); padding:24px; border:1px solid var(--color-border); border-radius:18px;
+  color:var(--color-text); background:var(--color-card); box-shadow:var(--shadow-lg); }
+.task-editor::backdrop { background:#11173685; }
+.task-editor form { display:grid; gap:16px; font-size:14px; }
+.task-editor :is(input,select) { width:100%; margin-top:6px; }
+.task-editor .board-tools { justify-content:flex-end; }
+.task-editor .delete-task { margin-right:auto; }
+@media(max-width:1000px) {
+  .board-lanes { grid-template-columns:minmax(0,1fr); }
+  .board-lane { min-height:100px; }
+  .board-tools select { flex-basis:100%; }
+}
