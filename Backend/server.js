@@ -4,6 +4,7 @@ const path = require("path");
 const authenticate = require("./auth");
 const { githubSettings, finishGithub } = require("./github");
 const { boardRequest } = require("./board");
+const { repoRequest } = require("./repos");
 const { projectRequest } = require("./projects");
 const { profileRequest, usernameAvailability } = require("./profiles");
 const { startGoogle, finishGoogle } = require("./supabase-auth");
@@ -201,10 +202,11 @@ async function requestHandler(req, res) {
     const profileRoute = action === "workspace" || action === "profile";
     const projects = action === "projects";
     const board = action === "board";
-    const post = ((action === "profile" || projects || board || github) && req.method === "POST") || ["username-availability", "send-otp", "verify-otp", "register", "login", "logout",
+    const repos = action === "repos";
+    const post = ((action === "profile" || projects || board || repos || github) && req.method === "POST") || ["username-availability", "send-otp", "verify-otp", "register", "login", "logout",
       "forgot-password", "reset-password", "set-password", "change-password"].includes(action);
     if (!(post && req.method === "POST") &&
-        !((github || githubCallback || projects || board || profileRoute || action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
+        !((github || githubCallback || projects || board || repos || profileRoute || action === "session" || action === "password-status" || googleStart || callback) && req.method === "GET")) {
       return sendJson(res, 404, { error: "Unknown endpoint." });
     }
     if (post && (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "") ||
@@ -231,7 +233,7 @@ async function requestHandler(req, res) {
         result = { session };
       } else {
         const ip = (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) || req.socket.remoteAddress;
-        result = await authenticate(github || githubCallback || projects || board || profileRoute ? "session" : action, body || {}, cookies, ip, sendBrevoOtpEmail,
+        result = await authenticate(github || githubCallback || projects || board || repos || profileRoute ? "session" : action, body || {}, cookies, ip, sendBrevoOtpEmail,
           (email, token) => sendResetEmail(email, token, secure));
       }
       if (result.proof) res.setHeader("Set-Cookie", cookie("pp_proof", result.proof, 600));
@@ -264,6 +266,10 @@ async function requestHandler(req, res) {
       }
       if (board) {
         const data = await boardRequest(result.user, searchParams.get("id"), post ? body : undefined);
+        return sendJson(res, 200, { ok: true, ...data });
+      }
+      if (repos) {
+        const data = await repoRequest(result.user, searchParams.get("id"), post ? body : undefined);
         return sendJson(res, 200, { ok: true, ...data });
       }
       if (projects) {
