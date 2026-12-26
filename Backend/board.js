@@ -11,16 +11,34 @@ async function boardRequest(user, id, body, transaction = db.transaction) {
       from app_private.projects where id=$1 for share`, [id]);
     if (!project) fail(404, "Project unavailable.");
     const owner = project.owner_id === user.id;
-    const members = await query(`select id, username from public.profiles where id=$2 or id in
+    const members = await query(`select id, username, id=$2 as owner,
+      (select state from app_private.project_presence where project_id=$1 and member_id=p.id
+        and shared_at>now()-interval '60 seconds') as state
+      from public.profiles p where id=$2 or id in
       (select applicant_id from app_private.project_requests
        where project_id=$1 and status='accepted' for share) order by username`, [id, project.owner_id]);
     const onTeam = key => members.some(m => m.id === key);
     if (!onTeam(user.id)) fail(403, "Only team members can open this board.");
-    if (body === undefined) {
+    if (body === undefined || body.action === "presence") {
+      if (body) {
+        const me = members.find(m => m.id === user.id);
+        if (body.state === "off" || project.completed) {
+          await query("delete from app_private.project_presence where project_id=$1 and member_id=$2", [id, user.id]);
+          me.state = null;
+        } else {
+          if (!["available","focused","reviewing","help","blocked"].includes(body.state))
+            fail(422, "Choose a valid team status.");
+          await query(`insert into app_private.project_presence(project_id,member_id,state)
+            values ($1,$2,$3) on conflict(project_id,member_id)
+            do update set state=excluded.state, shared_at=now()`, [id, user.id, body.state]);
+          me.state = body.state;
+        }
+      }
       const tasks = await query(`select id,title,priority,status,version,due_date::text as "dueDate",
         assignee, coalesce(creator=$2,false) or $3 as editable
         from app_private.project_tasks where project_id=$1 order by created_at,id`, [id, user.id, owner]);
       for (const task of tasks) if (!onTeam(task.assignee)) task.assignee = null;
+      if (project.completed) for (const m of members) m.state = null;
       return { title: project.title, completed: project.completed, members, tasks };
     }
     if (project.completed) fail(409, "This project is complete. Reopen it to change tasks.");
