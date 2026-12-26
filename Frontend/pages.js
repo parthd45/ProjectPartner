@@ -158,6 +158,7 @@ openWorkspace((user, STORAGE_KEY, data) => {
     document.getElementById("demoPreferences").remove();
     grid.append(password);
     setupProfileForm(form, data);
+    setupGithub(user);
   } else if (form) {
     // Settings / Profile save form (demo + localStorage profile sync)
     document.getElementById("settingsProfileForm")?.addEventListener("submit", (e) => {
@@ -292,7 +293,8 @@ openWorkspace((user, STORAGE_KEY, data) => {
   const social = document.getElementById("profileSocialLinks");
   for (const label of ["GitHub", "LinkedIn", "Portfolio"]) {
     const href = safeUrl(profile[label.toLowerCase()]);
-    if (href) appendLink(social, label, href, "social-pill");
+    const verified = label === "GitHub" && profile.githubVerified;
+    if (href) appendLink(social, verified ? "✓ Verified GitHub" : label, href, "social-pill");
   }
   const repos = parseRepos(profile.repos);
   const container = document.getElementById("profileReposWrap");
