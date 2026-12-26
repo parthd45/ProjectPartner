@@ -20,9 +20,13 @@ test("profile arrays round-trip through Postgres.js", {
     }
     await query("insert into pg_temp.profiles(id, full_name) values($1, 'Test Member')", [id]);
 
+    const migration = require("node:fs").readFileSync(require("node:path").join(__dirname, "database/09_github_accounts.sql"), "utf8");
+    await query(migration.replace("create table", "create temporary table")
+      .replaceAll("app_private.", "pg_temp.").replace("public.profiles", "pg_temp.profiles"));
+
     // Pin every request to the same transaction and isolate all profile writes.
     const scoped = (sql, params) => {
-      const local = sql.replace(/public\.(profiles|user_skills|user_interests)\b/g, "pg_temp.$1");
+      const local = sql.replaceAll("app_private.", "pg_temp.").replace(/public\.(profiles|user_skills|user_interests)\b/g, "pg_temp.$1");
       if (!local.startsWith("select") && !local.includes("pg_temp.")) {
         throw new Error("Expected a temporary table");
       }
@@ -47,6 +51,17 @@ test("profile arrays round-trip through Postgres.js", {
       assert.deepEqual(user.profile.skills, input.skills);
       assert.deepEqual(user.profile.interests, input.interests);
     }
+    const { githubSettings } = require("./github");
+    const verified = async () => (await profileRequest("workspace", { id })).user.profile.githubVerified;
+    assert.equal(await verified(), false);
+    await scoped("insert into app_private.github_accounts(member_id,github_id,login) values ($1,42,'EXAMPLE')", [id]);
+    assert.equal(await verified(), true);
+    const status = await githubSettings({ id }, undefined, null, null, scoped);
+    assert.equal(status.account.login, "EXAMPLE");
+    await scoped("update public.profiles set github='https://github.com/another' where id=$1", [id]);
+    assert.equal(await verified(), false);
+    await githubSettings({ id }, { action: "disconnect", accountId: id }, null, () => {}, scoped);
+    assert.equal((await githubSettings({ id }, undefined, null, null, scoped)).account, null);
     const other = randomUUID();
     await query("insert into pg_temp.profiles(id, full_name) values($1, 'Other Member')", [other]);
     const available = async (accountId, username) =>

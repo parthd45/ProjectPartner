@@ -93,6 +93,8 @@ async function save(id, p) {
 }
 
 const profileSQL = `select full_name as name, username, headline, bio, github, linkedin, portfolio,
+  exists(select 1 from app_private.github_accounts g where g.member_id=p.id
+    and lower(rtrim(p.github,'/')) in ('https://github.com/'||lower(g.login),'https://www.github.com/'||lower(g.login))) as "githubVerified",
   repos, experience, availability, open_to_collaboration as "open", avatar, onboarded_at is not null as complete,
   (select json_agg(json_build_object('name',skill,'level',proficiency) order by skill)
     from public.user_skills where user_id=p.id) as skills,
