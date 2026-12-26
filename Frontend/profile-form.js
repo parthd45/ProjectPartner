@@ -172,6 +172,42 @@ function setupProfileForm(form, { user, catalog }) {
   field("Portfolio URL", "portfolio", "url", 512, true);
   field("GitHub repositories, one URL per line", "repos", "textarea", 2000, true);
 
+  if (!setup) {
+    const iconSvgs = {
+      github: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>',
+      linkedin: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4v11H3v-11Zm7 0h3.8v1.5h.05c.53-.95 1.82-1.95 3.75-1.95 4 0 4.74 2.5 4.74 5.76v5.69h-4v-5.04c0-1.2-.02-2.75-1.68-2.75-1.68 0-1.94 1.31-1.94 2.66v5.13h-4v-11Z"/></svg>',
+      portfolio: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+      repos: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>'
+    };
+    const makeLinkCard = (name, title, subtitle, cls, full = false) => {
+      const input = form.elements.namedItem(name);
+      if (!input || !input.parentElement) return null;
+      const card = make("div");
+      card.className = "link-container-card" + (full ? " is-full" : "");
+      const head = make("div");
+      head.className = "link-container-head";
+      const icon = make("span");
+      icon.className = "settings-icon is-" + cls;
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = iconSvgs[cls];
+      const text = make("div");
+      text.append(make("strong", title), make("small", subtitle));
+      head.append(icon, text);
+      card.append(head, input.parentElement);
+      return card;
+    };
+    const grid = make("div");
+    grid.className = "links-card-grid";
+    const cards = [
+      makeLinkCard("github", "GitHub", "Code profile & badge", "github"),
+      makeLinkCard("linkedin", "LinkedIn", "Professional profile", "linkedin"),
+      makeLinkCard("portfolio", "Portfolio / Website", "Showcase your live work", "portfolio", true),
+      makeLinkCard("repos", "GitHub Repositories", "One repository URL per line", "repos", true)
+    ].filter(Boolean);
+    grid.append(...cards);
+    form.append(grid);
+  }
+
   const photo = field("Profile picture", "picture", "file", null, true);
   photo.accept = "image/jpeg,image/png,image/webp";
   const preview = make("img");
