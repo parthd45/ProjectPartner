@@ -212,22 +212,7 @@ openWorkspace((user, STORAGE_KEY, data) => {
       });
   }
 
-  const lookup = document.getElementById("memberLookup");
-  if (lookup && user) {
-    lookup.hidden = false;
-    lookup.addEventListener("submit", event => {
-      event.preventDefault();
-      const username = lookup.elements.member.value.replace(/^@/, "");
-      if (memberPattern.test(username)) location.assign(memberPath(username));
-    });
-    const hint = document.getElementById("directoryHint");
-    if (hint) {
-      hint.textContent = "Enter a teammate’s exact username to see their skills and availability.";
-      document.getElementById("demoPeople").hidden = true;
-      document.getElementById("demoFilters").hidden = true;
-      topSearch.closest(".topbar-search").hidden = true;
-    }
-  }
+  if (user && typeof setupDirectory === "function") setupDirectory(user);
 
   const heading = document.getElementById("profileDisplayName");
   if (!heading) return;

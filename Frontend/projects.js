@@ -66,8 +66,8 @@ function setupProjects(user) {
   let grid = main.querySelector(".catalog-grid");
   if (requests) {
     const header = main.querySelector(".page-header-row");
-    header.querySelector("h1").textContent = "Join requests";
-    header.querySelector(".page-sub").textContent = "Review applicants and track requests you sent.";
+    header.querySelector("h1").textContent = "Requests and invitations";
+    header.querySelector(".page-sub").textContent = "Respond to invitations, review applicants and track your requests.";
     grid = make("div", "", "catalog-grid");
     main.replaceChildren(header, grid);
   } else if (!explore) {
@@ -118,7 +118,7 @@ function setupProjects(user) {
     if (explore && p.completed) return;
     const role = p.owned ? "Owned" : "Joined";
     const item = card(p.title, explore ? p.category : role + (p.completed ? " completed" : ""),
-      p.completed ? "Completed" : requests ? "Sent · " + p.status : p.category, p.id);
+      p.status === "invited" ? "Team invitation" : p.completed ? "Completed" : requests ? "Status · " + p.status : p.category, p.id);
     if (p.description) item.append(make("p", p.description, "desc"));
     if (p.skills) {
       const tags = make("div", "", "tag-row");
@@ -133,7 +133,11 @@ function setupProjects(user) {
     if (p.members?.length) team.append("Team ");
     for (const member of p.members || []) team.append(person(member));
     const foot = make("div", "", "catalog-card-foot");
-    if (p.completed && p.status === "pending") foot.append(make("span", "Request paused"));
+    if (p.status === "invited") {
+      if (p.completed) foot.append(make("span", "Invitation paused"));
+      else action(foot, "Accept invitation", { action: "accept-invite", id: p.id });
+      action(foot, "Decline", { action: "decline-invite", id: p.id }, false);
+    } else if (p.completed && p.status === "pending") foot.append(make("span", "Request paused"));
     else if (mine || p.status) foot.append(make("span", mine ? role : "Request " + p.status));
     else action(foot, "Request to join", { action: "join", id: p.id });
     item.append(team, foot);
@@ -142,7 +146,7 @@ function setupProjects(user) {
     try {
       const { projects, incoming } = await accountApi("projects");
       grid.replaceChildren();
-      if (badge) badge.textContent = incoming.length;
+      if (badge) badge.textContent = incoming.length + projects.filter(p => p.status === "invited" && !p.completed).length;
       byId("sidebarProjectsCount").textContent = projects.filter(p => p.owned || p.status === "accepted").length;
       if (requests) for (const { id, title, applicant, username } of incoming) {
         const item = card(title, "", "Incoming", id);

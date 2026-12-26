@@ -70,20 +70,38 @@ async function showProjectDetails(user) {
         const row = link("", memberPath(name), "project-person");
         row.append(make("span", name.slice(0, 2).toUpperCase()), make("strong", "@" + name),
           make("small", i ? "Member" : "Owner"));
-        side.append(row);
+        const member = p.roster?.find(entry => entry.username === name && entry.status === "accepted");
+        if (p.owned && i && member) {
+          const group = make("div", "", "team-entry");
+          const remove = button("Remove", "btn-outline", () => change("remove", member));
+          remove.setAttribute("aria-label", "Remove @" + name);
+          group.append(row, remove);
+          side.append(group);
+        } else side.append(row);
       });
+      if (p.owned) {
+        if (!p.completed) side.append(link("Invite collaborators", "./collaborators.html?project=" + id));
+        for (const invitation of (p.roster || []).filter(entry => entry.status === "invited")) {
+          const group = make("div", "", "team-entry");
+          group.append(link("@" + invitation.username, memberPath(invitation.username)),
+            button("Cancel invite", "btn-outline", () => change("cancel-invite", invitation)));
+          side.append(group);
+        }
+      }
       const actions = make("div", "", "project-actions");
-      async function change(action) {
+      async function change(action, person) {
+        if (action === "leave" && !confirm("Leave " + p.title + "? You will need approval to rejoin.")) return;
+        if (action === "remove" && !confirm("Remove @" + person.username + " from " + p.title + "?")) return;
         if (action === "delete" && !confirm("Delete “" + p.title + "” and all its memberships and requests? This cannot be undone.")) return;
-        actions.inert = true;
+        layout.inert = true;
         message.textContent = "Saving…";
         try {
-          await accountApi("projects", { action, id, accountId: user.id });
+          await accountApi("projects", { action, id, accountId: user.id, target: person?.id });
           if (action === "delete") return location.replace("./my-projects.html");
           await load();
         } catch (error) {
           message.textContent = error.message;
-          actions.inert = false;
+          layout.inert = false;
         }
       }
       if (p.owned) {
@@ -95,6 +113,12 @@ async function showProjectDetails(user) {
         info.append(make("h3", "Manage project"), make("p", p.completed ?
           "Reopen to resume join requests. Your team stays together." :
           "Completing the project pauses new requests and pending applications."));
+      } else if (p.status === "accepted") {
+        actions.append(button("Leave project", "delete-project", () => change("leave")));
+      } else if (p.status === "invited") {
+        actions.append(make("p", p.completed ? "Invitation paused until this project reopens." : "You’re invited to join this team."));
+        if (!p.completed) actions.append(button("Accept invitation", "btn-primary", () => change("accept-invite")));
+        actions.append(button("Decline", "btn-outline", () => change("decline-invite")));
       } else if (!p.completed && !p.status) {
         actions.append(button("Request to join", "btn-primary", () => change("join")));
       } else {
