@@ -1,3 +1,5 @@
+.pulse-github { padding: 20px 22px; }
+.pulse-github[hidden] { display: none; }
 .ghr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .ghr-title-wrap { display: flex; align-items: center; gap: 10px; }
 .ghr-badge-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #18181b; color: #fff; flex-shrink: 0; }

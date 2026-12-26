@@ -13,6 +13,9 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
   const share = make("label", "My status ", "pulse-share");
   share.append(status);
   const scope = make("div", "", "pulse-scope");
+  const githubPane = make("section", "", "panel pulse-github");
+  githubPane.id = "wsGithubPane";
+  githubPane.hidden = true;
   const clear = button("Show all tasks", () => board());
   const label = make("strong");
   scope.append(label, clear);
@@ -20,31 +23,44 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
   const invite = make("a", "Invite partners", "link-btn");
   invite.href = "./collaborators.html?project=" + encodeURIComponent(id);
   let selected = "";
-  function switchView(tasks) {
-    overview.hidden = tasks;
-    lanes.hidden = !tasks;
-    scope.hidden = !tasks || !selected;
-    home.setAttribute("aria-pressed", String(!tasks));
-    tasksTab.setAttribute("aria-pressed", String(tasks));
-    history.replaceState(null, "", location.href.split("#")[0] + (tasks ? "#tasks" : "#overview"));
+  let githubController = null;
+  function switchTab(mode) {
+    const showTasks = mode === "tasks";
+    const showGithub = mode === "github";
+    overview.hidden = showTasks || showGithub;
+    lanes.hidden = !showTasks;
+    scope.hidden = !showTasks || !selected;
+    githubPane.hidden = !showGithub;
+    home.setAttribute("aria-pressed", String(mode === "overview"));
+    tasksTab.setAttribute("aria-pressed", String(showTasks));
+    githubTab.setAttribute("aria-pressed", String(showGithub));
+    history.replaceState(null, "", location.href.split("#")[0] + "#" + mode);
+    if (showGithub) {
+      if (!githubController && typeof window.ppMountGithubRepo === "function") {
+        githubController = window.ppMountGithubRepo(githubPane, user, id);
+      }
+      githubController?.load(false);
+    }
   }
+  function switchView(tasks) { switchTab(tasks ? "tasks" : "overview"); }
   function board(member) {
     selected = member?.id || "";
     label.textContent = member ? "Tasks assigned to @" + member.username : "";
     search.value = "";
-    switchView(true);
+    switchTab("tasks");
     filterTasks();
   }
-  const home = button("Overview", () => switchView(false));
+  const home = button("Overview", () => switchTab("overview"));
   const tasksTab = button("Task board", () => board());
-  tabbar.append(home, tasksTab);
+  const githubTab = button("GitHub Activity", () => switchTab("github"));
+  tabbar.append(home, tasksTab, githubTab);
   nav.append(tabbar, indicator, share);
   overview.append(people, upcoming);
   search.addEventListener("input", () => {
     selected = "";
-    switchView(true);
+    switchTab("tasks");
   });
-  switchView(location.hash === "#tasks");
+  switchTab(location.hash === "#tasks" ? "tasks" : location.hash === "#github" ? "github" : "overview");
   function update(data) {
     const { members, tasks, completed } = data;
     if (!members.some(m => m.id === selected)) {
@@ -64,6 +80,10 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
     const links = make("div", "", "pulse-links");
     links.append(details);
     if (owner?.id === user.id && !completed) links.append(invite);
+    const ghQuick = make("button", "GitHub Activity →", "link-btn");
+    ghQuick.type = "button";
+    ghQuick.onclick = () => switchTab("github");
+    links.append(ghQuick);
     hero.append(make("small", completed ? "COMPLETED PROJECT" : "PROJECT WORKSPACE"), title, links);
     const ring = make("div", "", "pulse-ring");
     ring.style.setProperty("--angle", percent * 3.6 + "deg");
@@ -125,5 +145,5 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
     upcoming.append(button("View all tasks →", () => board()));
   }
   return { status, indicator, update, board, matches: task => !selected || selected === task.assignee,
-    elements: [controls, banner, nav, privacy, overview, scope, lanes] };
+    elements: [controls, banner, nav, privacy, overview, scope, lanes, githubPane] };
 }
