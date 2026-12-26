@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./pages.css" />
   <link rel="stylesheet" href="./board.css" />
   <link rel="stylesheet" href="./overview.css" />
+  <link rel="stylesheet" href="./github-repo.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -162,6 +163,7 @@
 
           <div class="segmented-tabs" role="tablist" aria-label="Workspace tabs">
             <button type="button" class="seg-tab is-active" data-ws-tab="overview">Overview</button>
+            <button type="button" class="seg-tab" data-ws-tab="github">GitHub Activity</button>
             <button type="button" class="seg-tab" data-ws-tab="milestones">Milestones</button>
             <button type="button" class="seg-tab" data-ws-tab="team">Team</button>
             <button type="button" class="seg-tab" data-ws-tab="resources">Resources</button>
@@ -179,6 +181,10 @@
               <article class="metric-card"><div class="metric-head"><span>Team Size</span></div><p class="metric-value">3</p></article>
               <article class="metric-card"><div class="metric-head"><span>Resources</span></div><p class="metric-value">4</p></article>
             </div>
+          </section>
+
+          <section class="panel" data-ws-pane="github" id="wsGithubPane" hidden>
+            <div class="empty-inline"><span>Open this tab to view connected GitHub commits and contributor activity.</span></div>
           </section>
 
           <section class="panel" data-ws-pane="milestones" hidden>
@@ -233,6 +239,7 @@
   <script src="./workspace.js"></script>
   <script src="./overview.js"></script>
   <script src="./board.js"></script>
+  <script src="./github-repo.js"></script>
   <script src="./pages.js"></script>
   <script>
     document.querySelectorAll("[data-ws-tab]").forEach((tab) => {

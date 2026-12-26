@@ -138,7 +138,12 @@ function setupProjects(user) {
       else action(foot, "Accept invitation", { action: "accept-invite", id: p.id });
       action(foot, "Decline", { action: "decline-invite", id: p.id }, false);
     } else if (p.completed && p.status === "pending") foot.append(make("span", "Request paused"));
-    else if (mine || p.status) foot.append(make("span", mine ? role : "Request " + p.status));
+    else if (mine) {
+      foot.append(make("span", role));
+      const openWs = make("a", "Open Workspace →", "btn btn-primary btn-xs");
+      openWs.href = "./workspace.html?id=" + encodeURIComponent(p.id);
+      foot.append(openWs);
+    } else if (p.status) foot.append(make("span", "Request " + p.status));
     else action(foot, "Request to join", { action: "join", id: p.id });
     item.append(team, foot);
   }
