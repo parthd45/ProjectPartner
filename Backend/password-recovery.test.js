@@ -13,10 +13,12 @@ Object.assign(process.env, {
 });
 let limited = false;
 let account;
-require.cache[require.resolve("./db")] = { exports: async (sql, params) => {
-  if (sql.includes("from auth.users")) return account?.id === params[0] ? [account] : [];
-  return limited ? [] : [{ hits: 1 }];
-} };
+require.cache[require.resolve("./db")] = {
+  exports: async (sql, params) => {
+    if (sql.includes("from auth.users")) return account?.id === params[0] ? [account] : [];
+    return limited ? [] : [{ hits: 1 }];
+  }
+};
 const handler = require("./server");
 const email = "member@example.com";
 const token = "a".repeat(56);
