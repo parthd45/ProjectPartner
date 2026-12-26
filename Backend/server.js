@@ -246,7 +246,8 @@ async function requestHandler(req, res) {
         return sendJson(res, 200, { ok: true, ...data });
       }
       if (projects) {
-        const data = await projectRequest(result.user, post ? body : undefined, undefined, searchParams.get("id"));
+        const data = await projectRequest(result.user, post ? body : undefined, undefined, searchParams.get("id"),
+          searchParams.get("directory") === "1");
         return sendJson(res, 200, { ok: true, ...data });
       }
       if (profileRoute) {

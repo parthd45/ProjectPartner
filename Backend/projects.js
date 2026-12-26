@@ -1,4 +1,5 @@
 const db = require("./db");
+const { directory, teamAction } = require("./teams");
 const { fail } = require("./supabase-auth");
 const categories = ["Web Development", "AI & ML", "UI/UX Design", "Mobile App", "Open Source", "Academic"];
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -18,16 +19,21 @@ function projectFields(body) {
   return [title, body.category, field("description", 3000), field("skills", 400), field("roles", 400), date || null];
 }
 
-async function projectRequest(user, body, query = db, projectId = null) {
+async function projectRequest(user, body, query = db, projectId = null, listPeople = false) {
   if (!user) fail(401, "Please sign in.");
   const id = user.id;
   if (body !== undefined && body?.accountId !== id) fail(409, "Account changed. Reload the page.");
   const [profile] = await query("select id from public.profiles where id=$1 and onboarded_at is not null", [id]);
   if (!profile) fail(403, "Finish onboarding first.");
+  if (body === undefined && listPeople) return directory(id, query);
   if (body === undefined) {
     if (projectId !== null && !uuid.test(projectId)) fail(422, "Invalid project link.");
     const projects = await query(`select p.id, p.title, p.category, p.description, p.skills, p.roles,
       p.completed_at is not null as completed, p.due_date::text as "dueDate", o.username as owner, p.owner_id=$1 as owned, r.status,
+      case when p.owner_id=$1 then (select json_agg(json_build_object(
+        'id',a.id,'username',a.username,'status',s.status) order by a.username)
+        from app_private.project_requests s join public.profiles a on a.id=s.applicant_id
+        where s.project_id=p.id and s.status in ('accepted','invited')) end as roster,
       (select json_agg(m.username order by m.username) from app_private.project_requests t
         join public.profiles m on m.id=t.applicant_id
         where t.project_id=p.id and t.status='accepted') as members
@@ -68,6 +74,8 @@ async function projectRequest(user, body, query = db, projectId = null) {
     if (!row) fail(404, "Project unavailable or you are not its owner.");
     return row;
   }
+  if (["invite", "cancel-invite", "accept-invite", "decline-invite", "leave", "remove"].includes(body.action))
+    return teamAction(id, body, query);
   if (body.action === "join") {
     const [row] = await query(`insert into app_private.project_requests(project_id,applicant_id)
       select id,$1 from app_private.projects where id=$2 and owner_id<>$1 and completed_at is null for share
