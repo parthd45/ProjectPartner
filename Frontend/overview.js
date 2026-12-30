@@ -103,25 +103,28 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
     const deadlines = open.filter(t => t.dueDate).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
     const today = new Date().setHours(0,0,0,0);
     const overdue = t => new Date(t.dueDate + "T00:00:00") < today;
+    const heroTop = make("div", "", "pulse-banner-top");
     const hero = make("div");
     const meta = make("div", "", "pulse-hero-meta");
     const chip = make("span", "", "pulse-status-chip" + (completed ? " is-done" : ""));
     chip.append(make("span", "", "pulse-status-dot"), document.createTextNode(completed ? "Completed" : "Active"));
     meta.append(chip, make("small", "Project Workspace", "pulse-kicker"));
     const title = make("h1", data.title);
+    hero.append(meta, title);
+
     const links = make("div", "", "pulse-links");
     links.append(details);
     if (owner?.id === user.id && !completed) links.append(invite);
-    const ghQuick = make("button", "GitHub Repository →", "link-btn");
+    const ghQuick = make("button", "GitHub Insights →", "link-btn");
     ghQuick.type = "button";
     ghQuick.onclick = () => switchTab("github");
     links.append(ghQuick);
-    hero.append(meta, title, links);
+    heroTop.append(hero, links);
 
     const summary = make("div", "", "pulse-summary-box");
     const progBlock = make("div", "", "pulse-prog-block");
     const progTop = make("div", "", "pulse-prog-top");
-    progTop.append(make("span", "Progress"), make("strong", percent + "%"));
+    progTop.append(make("span", "Completion"), make("strong", percent + "%"));
     const track = make("div", "", "pulse-prog-track");
     const fill = make("span");
     fill.style.width = percent + "%";
@@ -135,7 +138,7 @@ function workspaceOverview({ user, id, make, button, select, lanes, controls, de
       figures.append(tile);
     }
     summary.append(progBlock, make("div", "", "pulse-divider"), figures);
-    banner.replaceChildren(hero, summary);
+    banner.replaceChildren(heroTop, summary);
     const todoCount = open.filter(t => t.status === "todo").length;
     const overdueCount = deadlines.filter(overdue).length;
     const onlineCount = members.filter(m => m.state && m.state !== "off").length;
