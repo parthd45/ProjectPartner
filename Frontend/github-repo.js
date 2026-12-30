@@ -30,6 +30,11 @@
   const demoData = {
     project: { owner: true },
     repo: { owner: "parthd45", name: "ProjectPartner", defaultBranch: "main", url: "https://github.com/parthd45/ProjectPartner" },
+    members: [
+      { id: "demo-owner", username: "parthd45", owner: true, githubLogin: "parthd45" },
+      { id: "demo-member", username: "harsh27d", owner: false, githubLogin: "harsh27d" }
+    ],
+    repoAccess: { connected: true, canManage: true, byLogin: { harsh27d: "none" } },
     contributors: [
       { key: "harsh27d", authorLogin: "harsh27d", authorName: "Harshdeep Damodhar", commits: 3, lastCommitAt: new Date(Date.now() - 12 * 60000).toISOString(), teamMember: "harsh27d" },
       { key: "parthd45", authorLogin: "parthd45", authorName: "Parth Deshmukh", commits: 2, lastCommitAt: new Date(Date.now() - 4 * 3600000).toISOString(), teamMember: "parthd45" }
@@ -130,6 +135,72 @@
       if (state?.error) banner.append(el("p", "ghx-notice is-error", state.error));
       pane.append(banner);
       if (!repo) return;
+
+      // 1b. Owner-only Team GitHub Collaborator Access
+      const teammates = (state?.members || []).filter(m => !m.owner);
+      if (state?.project?.owner) {
+        const acc = el("section", "ghx-panel ghx-access-panel");
+        const accHead = el("div", "ghx-panel-head");
+        accHead.append(el("h3", "", "Team GitHub Access"), el("small", "", `${teammates.length} member${teammates.length === 1 ? "" : "s"}`));
+        acc.append(accHead);
+
+        if (!isDemo && !state?.repoAccess?.connected) {
+          const hint = el("p", "ghx-access-hint", "Authorize GitHub repo access in ");
+          const link = el("a", "link-btn", "Profile Settings");
+          link.href = "./settings.html";
+          hint.append(link, " to invite joined teammates with 1 click.");
+          acc.append(hint);
+        }
+
+        if (!teammates.length) {
+          const empty = el("div", "empty-inline");
+          empty.append(el("span", "", "Invite teammates to your project first—joined members appear here."));
+          acc.append(empty);
+        } else {
+          const list = el("div", "ghx-access-list");
+          for (const m of teammates) {
+            const row = el("div", "ghx-access-row");
+            const who = el("div", "ghx-access-who");
+            who.append(el("strong", "", `@${m.username}`), el("small", "", m.githubLogin ? `GitHub: @${m.githubLogin}` : "GitHub not linked"));
+            row.append(who);
+
+            const ctrl = el("div", "ghx-access-ctrl");
+            if (!m.githubLogin) {
+              ctrl.append(el("span", "ghx-role-tag is-ext", "Unlinked"));
+            } else {
+              const status = state?.repoAccess?.byLogin?.[m.githubLogin.toLowerCase()] || "none";
+              if (status === "collaborator") {
+                ctrl.append(el("span", "ghx-role-tag", "✓ Collaborator"));
+                const rm = el("button", "btn btn-outline btn-xs", "Remove");
+                rm.type = "button";
+                rm.onclick = () => updateCollaborator("remove-collaborator", m, undefined, rm);
+                ctrl.append(rm);
+              } else if (status === "invited") {
+                ctrl.append(el("span", "ghx-pct-chip", "Invite sent"));
+                const cancel = el("button", "btn btn-outline btn-xs", "Cancel");
+                cancel.type = "button";
+                cancel.onclick = () => updateCollaborator("remove-collaborator", m, undefined, cancel);
+                ctrl.append(cancel);
+              } else {
+                const sel = el("select", "ghx-access-select");
+                sel.setAttribute("aria-label", `Permission for ${m.username}`);
+                for (const [val, label] of [["push", "Write"], ["pull", "Read"], ["maintain", "Maintain"]]) {
+                  const opt = el("option", "", label); opt.value = val; sel.append(opt);
+                }
+                const addBtn = el("button", "btn btn-primary btn-xs", "Add to Repo");
+                addBtn.type = "button";
+                addBtn.disabled = !isDemo && !state?.repoAccess?.connected;
+                addBtn.onclick = () => updateCollaborator("add-collaborator", m, sel.value, addBtn);
+                ctrl.append(sel, addBtn);
+              }
+            }
+            row.append(ctrl);
+            list.append(row);
+          }
+          acc.append(list);
+        }
+        pane.append(acc);
+      }
 
       // 2. Two-Column Split: Contributor Cards (left) | Commit Timeline (right)
       const grid = el("div", "ghx-grid");
@@ -296,6 +367,24 @@
       try {
         await accountApi(`repos?id=${encodeURIComponent(projectId)}`, { accountId: user.id, action: "disconnect" });
         filterKey = null; query = ""; setNotice("Repository disconnected."); await load(true);
+      } catch (err) { setNotice(err.message, true); render(); }
+    }
+    async function updateCollaborator(action, member, permission, btn) {
+      if (isDemo) {
+        state.repoAccess.byLogin[member.githubLogin.toLowerCase()] = action === "add-collaborator" ? "invited" : "none";
+        setNotice(action === "add-collaborator" ? `Demo: GitHub invite sent to @${member.githubLogin}.` : `Demo: Removed @${member.githubLogin}.`);
+        return render();
+      }
+      if (!user) return setNotice("Please sign in again.", true);
+      btn.disabled = true;
+      setNotice(action === "add-collaborator" ? `Sending GitHub invite to @${member.githubLogin}…` : `Removing @${member.githubLogin}…`);
+      render();
+      try {
+        const res = await accountApi(`repos?id=${encodeURIComponent(projectId)}`, {
+          accountId: user.id, action, targetUserId: member.id, ...(permission ? { permission } : {})
+        });
+        setNotice(res.message || "Updated GitHub access.");
+        await load(true);
       } catch (err) { setNotice(err.message, true); render(); }
     }
     if (isDemo) { state = demoData; render(); }
