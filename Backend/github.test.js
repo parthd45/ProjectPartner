@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
-const { githubSettings, finishGithub } = require("./github");
+const { githubSettings, finishGithub, decryptToken } = require("./github");
 
 Object.assign(process.env, { GITHUB_CLIENT_ID: "test-client", GITHUB_CLIENT_SECRET: "test-secret",
   APP_ORIGIN: "https://app.example.com", NODE_ENV: "production" });
@@ -17,6 +17,7 @@ async function start() {
   assert.equal(target.searchParams.get("code_challenge"), createHash("sha256")
     .update(cookie.split(".")[1]).digest("base64url"));
   assert.equal(target.searchParams.get("code_challenge_method"), "S256");
+  assert.equal(target.searchParams.get("scope"), "repo");
   assert.ok(!url.includes("test-secret"));
   return { cookie, params: new URLSearchParams({ code: "sample", state: target.searchParams.get("state") }) };
 }
@@ -43,14 +44,18 @@ test("verified identity comes from GitHub and conflicts never overwrite an accou
   t.mock.method(globalThis, "fetch", async (url, options) => {
     if (url === "https://github.com/login/oauth/access_token") {
       assert.equal(options.body.get("code_verifier"), cookie.split(".")[1]);
-      return Response.json({ access_token: "mock-token" });
+      return Response.json({ access_token: "mock-token", scope: "repo" });
     }
     assert.equal(url, "https://api.github.com/user");
     assert.equal(options.headers.Authorization, "Bearer mock-token");
     return Response.json({ login: "alex", id: 42 });
   });
   const query = async (sql, args) => {
-    assert.deepEqual(args, [user.id, 42, "alex"]);
+    assert.equal(args[0], user.id);
+    assert.equal(args[1], 42);
+    assert.equal(args[2], "alex");
+    assert.equal(decryptToken(args[3]), "mock-token");
+    assert.equal(args[4], "repo");
     return [{ member_id: user.id }];
   };
   assert.equal(await finishGithub(user, params, cookie, origin, query), "linked");

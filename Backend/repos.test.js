@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parseRepoInput, summarizeCommits, repoRequest } = require("./repos");
+const { encryptToken } = require("./github");
 
 const projectId = "11111111-1111-4111-8111-111111111111";
 const ownerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -34,7 +35,7 @@ test("summarizeCommits groups commits and tags verified team members", () => {
   assert.equal(contributors[1].commits, 1);
 });
 
-function makeFakeDb(savedRepo = null) {
+function makeFakeDb(savedRepo = null, ownerToken = null) {
   let repo = savedRepo;
   const transaction = async fn => fn(async (sql, params) => {
     if (sql.includes("from app_private.projects")) return [{ title: "Demo", owner_id: ownerId, completed: false }];
@@ -42,6 +43,9 @@ function makeFakeDb(savedRepo = null) {
       { id: ownerId, username: "parth", owner: true, githubLogin: "parthd45" },
       { id: memberId, username: "harsh", owner: false, githubLogin: "harsh27d" }
     ];
+    if (sql.includes("select access_token_enc as enc from app_private.github_accounts")) {
+      return ownerToken ? [{ enc: encryptToken(ownerToken) }] : [];
+    }
     if (sql.startsWith("delete from app_private.project_repositories")) { repo = null; return []; }
     if (sql.startsWith("insert into app_private.project_repositories")) {
       repo = { owner: params[1], name: params[2], repoId: params[3], url: params[4], defaultBranch: params[5], visibility: params[6], linkedAt: "2026-12-26T12:00:00Z" };
@@ -79,4 +83,31 @@ test("repoRequest enforces auth, team read access, and owner-only connect/discon
   const disconnected = await repoRequest({ id: ownerId }, projectId, { accountId: ownerId, action: "disconnect" }, { transaction: fake.transaction });
   assert.equal(disconnected.repo, null);
   assert.equal(fake.getRepo(), null);
+});
+
+test("owner can invite and remove accepted GitHub-linked teammates", async () => {
+  process.env.GITHUB_CLIENT_SECRET = "test-secret";
+  const linked = { owner: "parthd45", name: "ProjectPartner", repoId: 42, url: "https://github.com/parthd45/ProjectPartner", defaultBranch: "main", visibility: "public" };
+  const noTok = makeFakeDb(linked, null);
+  await assert.rejects(() => repoRequest({ id: memberId }, projectId, { accountId: memberId, action: "add-collaborator", targetUserId: memberId }, { transaction: noTok.transaction }), { httpStatus: 403 });
+  await assert.rejects(() => repoRequest({ id: ownerId }, projectId, { accountId: ownerId, action: "add-collaborator", targetUserId: memberId }, { transaction: noTok.transaction }), { httpStatus: 403 });
+
+  const withTok = makeFakeDb(linked, "gho_owner_secret");
+  const fetchImpl = async (url, opts = {}) => {
+    assert.equal(opts.headers?.Authorization, "Bearer gho_owner_secret");
+    if (opts.method === "PUT") {
+      assert.equal(url, "https://api.github.com/repos/parthd45/ProjectPartner/collaborators/harsh27d");
+      return new Response("", { status: 201 });
+    }
+    if (opts.method === "DELETE") {
+      return new Response(null, { status: 204 });
+    }
+    return new Response("[]", { status: 200 });
+  };
+  const added = await repoRequest({ id: ownerId }, projectId, { accountId: ownerId, action: "add-collaborator", targetUserId: memberId, permission: "push" }, { transaction: withTok.transaction, fetchImpl });
+  assert.equal(added.status, "invited");
+  assert.equal(added.githubLogin, "harsh27d");
+
+  const removed = await repoRequest({ id: ownerId }, projectId, { accountId: ownerId, action: "remove-collaborator", targetUserId: memberId }, { transaction: withTok.transaction, fetchImpl });
+  assert.equal(removed.status, "removed");
 });
