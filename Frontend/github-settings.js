@@ -69,7 +69,9 @@ function setupGithub(user) {
       link.rel = "noopener noreferrer";
       state.replaceChildren(link, " · Verified " + new Date(account.verifiedAt).toLocaleDateString());
       if (user.profile.githubVerified && outcome !== "conflict") {
-        info.textContent = "Your public profile link matches this verified account.";
+        info.textContent = account.hasRepoAccess
+          ? "Your public profile link matches this verified account, and repo collaborator access is enabled."
+          : "Profile verified. Click Reconnect to grant repository collaborator invite access.";
       } else {
         info.textContent = "Save the verified URL in your profile to display the badge.";
         button("Use verified URL", () => {
@@ -79,7 +81,7 @@ function setupGithub(user) {
           notice.textContent = "Choose Save changes to update your profile.";
         }, true);
       }
-      if (configured) button("Verify again", () => change("connect"));
+      if (configured) button(account.hasRepoAccess ? "Verify again" : "Grant repo access", () => change("connect"));
       button("Disconnect", () => change("disconnect"));
     } catch (err) {
       state.textContent = "Could not load GitHub settings";
