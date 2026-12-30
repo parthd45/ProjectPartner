@@ -31,7 +31,7 @@ async function fetchGithub(url, fetchImpl = fetch, options = {}) {
     Accept: "application/vnd.github+json",
     "User-Agent": "ProjectPartner",
     ...(token ? { Authorization: "Bearer " + token } : {}),
-    ...(body !== undefined ? { "Content-Type": "application/json" } : {})
+    ...(body !== undefined ? { "Content-Type": "application/json" } : (method === "PUT" ? { "Content-Length": "0" } : {}))
   };
   return fetchImpl(url, {
     method,
@@ -213,11 +213,27 @@ async function repoRequest(user, id, body, { transaction = db.transaction, fetch
     }
 
     const permission = VALID_PERMISSIONS.has(body.permission) ? body.permission : "push";
-    const ghRes = await fetchGithub(apiUrl, fetchImpl, { method: "PUT", token: ownerToken, body: { permission } });
+    let ghRes = await fetchGithub(apiUrl, fetchImpl, { method: "PUT", token: ownerToken, body: { permission } });
+    // Personal user repos reject explicit `permission` on some GitHub setups; retry with default (push) if so.
+    if (ghRes.status === 422 && permission === "push") {
+      const errData = await ghRes.json().catch(() => ({}));
+      const msg = [errData?.message, ...(Array.isArray(errData?.errors) ? errData.errors.map(e => e?.message || e?.code) : [])]
+        .filter(Boolean).join(" — ");
+      if (!msg || /permission/i.test(msg)) {
+        ghRes = await fetchGithub(apiUrl, fetchImpl, { method: "PUT", token: ownerToken });
+      } else {
+        fail(422, `GitHub: ${msg}`);
+      }
+    }
     if (ghRes.status === 401) fail(403, "GitHub access expired. Reconnect GitHub in Settings.");
     if (ghRes.status === 403) fail(403, "Your GitHub account lacks admin permission on this repository (or missing repo scope — reconnect in Settings).");
     if (ghRes.status === 404) fail(404, "Repository or GitHub user not found.");
-    if (ghRes.status === 422) fail(422, "GitHub rejected this collaborator request.");
+    if (ghRes.status === 422) {
+      const errData = await ghRes.json().catch(() => ({}));
+      const detail = [errData?.message, ...(Array.isArray(errData?.errors) ? errData.errors.map(e => e?.message || e?.code) : [])]
+        .filter(Boolean).join(" — ");
+      fail(422, detail ? `GitHub: ${detail}` : "GitHub rejected this collaborator request.");
+    }
     if (!ghRes.ok) fail(502, "Could not add collaborator on GitHub.");
     const status = ghRes.status === 204 ? "collaborator" : "invited";
     return {
