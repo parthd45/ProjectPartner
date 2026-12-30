@@ -110,4 +110,20 @@ test("owner can invite and remove accepted GitHub-linked teammates", async () =>
 
   const removed = await repoRequest({ id: ownerId }, projectId, { accountId: ownerId, action: "remove-collaborator", targetUserId: memberId }, { transaction: withTok.transaction, fetchImpl });
   assert.equal(removed.status, "removed");
+
+  // Retry without permission body when GitHub rejects explicit permission on a user-owned repo
+  let putCalls = 0;
+  const retryFetch = async (url, opts = {}) => {
+    if (opts.method === "PUT") {
+      putCalls += 1;
+      if (putCalls === 1) return new Response(JSON.stringify({ message: "Validation Failed", errors: [{ message: "Cannot specify permission on user-owned repo" }] }), { status: 422 });
+      assert.equal(opts.body, undefined);
+      assert.equal(opts.headers?.["Content-Length"], "0");
+      return new Response(JSON.stringify({ id: 99 }), { status: 201 });
+    }
+    return new Response("[]", { status: 200 });
+  };
+  const retried = await repoRequest({ id: ownerId }, projectId, { accountId: ownerId, action: "add-collaborator", targetUserId: memberId, permission: "push" }, { transaction: withTok.transaction, fetchImpl: retryFetch });
+  assert.equal(retried.status, "invited");
+  assert.equal(putCalls, 2);
 });
