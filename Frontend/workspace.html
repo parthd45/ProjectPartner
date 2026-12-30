@@ -149,17 +149,35 @@
 
       <div class="dashboard-scroll">
         <main class="dashboard-content">
-          <div class="page-header-row">
-            <div>
-              <div class="req-title-row">
-                <h1 class="page-title">Project Workspace</h1>
-                <span class="status-pill success">On Track</span>
-                <span class="demo-banner">DEMO WORKSPACE</span>
+          <section class="pulse-banner" aria-label="Workspace summary">
+            <div class="pulse-banner-top">
+              <div>
+                <div class="pulse-hero-meta">
+                  <span class="pulse-status-chip"><span class="pulse-status-dot"></span>On Track</span>
+                  <small class="pulse-kicker">Demo Workspace</small>
+                </div>
+                <h1>ProjectPartner Workspace</h1>
               </div>
-              <p class="page-sub">Manage overview, tasks, milestones, team, resources, discussion, and reviews in one place.</p>
+              <div class="pulse-links">
+                <a href="./project-details.html?demo=1" class="link-btn">Project details</a>
+                <a href="./my-tasks.html?demo=1" class="link-btn">Kanban Board</a>
+                <button type="button" class="link-btn" data-jump-tab="github">GitHub Insights →</button>
+              </div>
             </div>
-            <a href="./my-tasks.html" class="btn btn-primary btn-sm">Open Kanban Board</a>
-          </div>
+            <div class="pulse-summary-box">
+              <div class="pulse-prog-block">
+                <div class="pulse-prog-top"><span>Completion</span><strong>75%</strong></div>
+                <div class="pulse-prog-track"><span style="width:75%"></span></div>
+              </div>
+              <div class="pulse-divider"></div>
+              <div class="pulse-figures">
+                <div><span>Tasks</span><strong>6/8</strong></div>
+                <div><span>Milestones</span><strong>2/3</strong></div>
+                <div><span>Team Online</span><strong>3/3</strong></div>
+                <div><span>Resources</span><strong>4</strong></div>
+              </div>
+            </div>
+          </section>
 
           <div class="segmented-tabs" role="tablist" aria-label="Workspace tabs">
             <button type="button" class="seg-tab is-active" data-ws-tab="overview">Overview</button>
@@ -171,15 +189,67 @@
             <button type="button" class="seg-tab" data-ws-tab="reviews">Reviews</button>
           </div>
 
-          <section class="panel" data-ws-pane="overview">
-            <h2 class="panel-title">Workspace Progress</h2>
-            <div class="progress-track"><span style="width:75%"></span></div>
-            <p class="page-sub">6 of 8 tasks completed · Next target: Beta feedback round</p>
-            <div class="req-stats-grid" style="margin-top:8px;">
-              <article class="metric-card"><div class="metric-head"><span>Tasks Done</span></div><p class="metric-value">6/8</p></article>
-              <article class="metric-card"><div class="metric-head"><span>Milestones</span></div><p class="metric-value">2/3</p></article>
-              <article class="metric-card"><div class="metric-head"><span>Team Size</span></div><p class="metric-value">3</p></article>
-              <article class="metric-card"><div class="metric-head"><span>Resources</span></div><p class="metric-value">4</p></article>
+          <section data-ws-pane="overview" style="display:flex;flex-direction:column;gap:18px;">
+            <div class="ov-kpi-row">
+              <article class="ov-kpi is-success"><span>Completion</span><strong>75%</strong><small>6 of 8 tasks completed</small></article>
+              <article class="ov-kpi"><span>Active Milestones</span><strong>2/3</strong><small>Next: Beta feedback round</small></article>
+              <article class="ov-kpi"><span>Team Online</span><strong>3/3</strong><small>All partners active</small></article>
+              <article class="ov-kpi"><span>Shared Resources</span><strong>4</strong><small>Docs, designs &amp; links</small></article>
+            </div>
+
+            <div class="pulse-grid">
+              <div class="ov-side-stack">
+                <section class="panel">
+                  <h2>Task Distribution</h2>
+                  <p class="page-sub">Live snapshot across your Kanban columns.</p>
+                  <div class="ov-stack-bar">
+                    <span class="ov-seg-done" style="width:75%"></span>
+                    <span class="ov-seg-doing" style="width:12.5%"></span>
+                    <span class="ov-seg-todo" style="width:12.5%"></span>
+                  </div>
+                  <div class="ov-legend">
+                    <span class="ov-legend-item"><i class="ov-dot done"></i>Done · 6</span>
+                    <span class="ov-legend-item"><i class="ov-dot doing"></i>In progress · 1</span>
+                    <span class="ov-legend-item"><i class="ov-dot todo"></i>To do · 1</span>
+                  </div>
+                </section>
+
+                <section class="panel">
+                  <h2>Partner Progress</h2>
+                  <p class="page-sub">Based on tasks assigned to each team member.</p>
+                  <article class="partner-row">
+                    <div class="partner-line"><span class="partner-face">PD</span><strong>@parthd45</strong><small>Owner · Full-Stack</small><span class="partner-state">Focused</span></div>
+                    <div class="partner-line"><progress max="4" value="3"></progress><small>3/4 done</small></div>
+                  </article>
+                  <article class="partner-row">
+                    <div class="partner-line"><span class="partner-face">HD</span><strong>@harsh27d</strong><small>Frontend &amp; UI</small><span class="partner-state">Available</span></div>
+                    <div class="partner-line"><progress max="3" value="2"></progress><small>2/3 done</small></div>
+                  </article>
+                  <article class="partner-row">
+                    <div class="partner-line"><span class="partner-face">MC</span><strong>@maya_ui</strong><small>Product Designer</small><span class="partner-state">Reviewing</span></div>
+                    <div class="partner-line"><progress max="1" value="1"></progress><small>1/1 done</small></div>
+                  </article>
+                </section>
+              </div>
+
+              <div class="ov-side-stack">
+                <section class="ov-gh-snap">
+                  <div class="ov-gh-snap-head">
+                    <h3>GitHub Repository</h3>
+                    <span class="ov-gh-pill">✓ Demo Linked</span>
+                  </div>
+                  <p><strong>parthd45 / ProjectPartner</strong> (main) · 5 recent commits across 2 contributors.</p>
+                  <button type="button" class="btn btn-outline btn-sm" data-jump-tab="github">Open GitHub Insights →</button>
+                </section>
+
+                <section class="panel">
+                  <h2>Upcoming Deadlines</h2>
+                  <p class="page-sub">Keep key milestones on schedule.</p>
+                  <div class="pulse-due"><small>Aug 21 · In Progress</small><strong>Beta Feedback Round</strong><span>Owner: @maya_ui</span></div>
+                  <div class="pulse-due"><small>Sep 2 · Upcoming</small><strong>Final Release &amp; Review</strong><span>Owner: @parthd45</span></div>
+                  <button type="button" class="btn btn-outline btn-sm" data-jump-tab="milestones">View all milestones →</button>
+                </section>
+              </div>
             </div>
           </section>
 
@@ -213,21 +283,101 @@
             </div>
           </section>
 
-          <section class="panel" data-ws-pane="discussion" hidden>
-            <h2 class="panel-title">Team Discussion</h2>
-            <div class="row-list" id="wsChatList">
-              <div class="row-card"><div class="row-main"><span class="person-avatar">MC</span><div><strong>Maya Chen</strong><small>Uploaded updated spacing tokens for the dashboard header — ready for review!</small></div></div><span class="req-time">2h ago</span></div>
+          <section data-ws-pane="discussion" hidden style="display:flex;flex-direction:column;gap:18px;">
+            <div class="ed-header">
+              <div>
+                <p class="ed-kicker">ProjectPartner · Async Threads</p>
+                <h2>Team Discussion</h2>
+              </div>
+              <div class="segmented-tabs"><span class="seg-tab is-active">All Threads</span><span class="seg-tab">Decisions</span><span class="seg-tab">Design</span></div>
             </div>
-            <form class="inline-field-row" id="wsPostForm" style="display:flex;gap:8px;margin-top:8px;">
-              <input type="text" class="filter-input" style="max-width:none;" id="wsPostInput" placeholder="Post a quick update to the team…" />
-              <button type="submit" class="btn btn-primary btn-sm">Post</button>
-            </form>
+            <div class="ed-two-col">
+              <div class="ov-side-stack" id="wsChatList">
+                <article class="ed-thread-card">
+                  <div class="ed-meta-row"><span class="ed-av is-wine">PD</span><strong>Parth D.</strong><span>2h ago</span><span class="ed-pill is-ok" style="margin-left:auto;">Decision</span><span class="ed-pill is-soft">Pinned</span></div>
+                  <h3>Kanban column sync with GitHub PR labels</h3>
+                  <p>Merged PRs tagged ready-for-qa now update task status cleanly, keeping our 6/8 completion count accurate without manual board updates.</p>
+                  <div class="ed-reply-box"><span class="ed-av is-blue">AR</span><span><strong>Anya R.:</strong> Confirmed on the workspace overview — commit stream reflects the transition cleanly.</span></div>
+                  <div class="ed-foot"><span>4 replies · 3 participants</span><button type="button" class="btn btn-outline btn-xs" data-toast="Thread opened (demo)">Open Thread →</button></div>
+                </article>
+                <article class="ed-thread-card">
+                  <div class="ed-meta-row"><span class="ed-av is-blue">AR</span><strong>Anya R.</strong><span>5h ago</span><span class="ed-pill is-info" style="margin-left:auto;">Design</span></div>
+                  <h3>Beta Feedback Round: workspace overview simplification</h3>
+                  <p>Consolidated the top telemetry cards into a single horizontal strip so velocity and deadlines sit above the fold on laptop screens.</p>
+                  <div class="ed-foot"><span>3 replies · Aug 21 milestone</span><button type="button" class="btn btn-outline btn-xs" data-toast="Thread opened (demo)">Open Thread →</button></div>
+                </article>
+              </div>
+              <div class="ov-side-stack">
+                <section class="panel">
+                  <h3 style="margin:0 0 12px;font-size:15px;">Start a Thread</h3>
+                  <form id="wsPostForm" style="display:flex;flex-direction:column;gap:10px;">
+                    <input type="text" class="filter-input" style="max-width:none;" id="wsPostTitle" placeholder="Topic title…" />
+                    <textarea class="filter-input" style="max-width:none;min-height:86px;resize:vertical;" id="wsPostInput" placeholder="Share an update, blocker, or decision…"></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm">Post Thread</button>
+                  </form>
+                </section>
+                <section class="panel">
+                  <div class="ov-gh-snap-head" style="margin-bottom:10px;"><h3 style="margin:0;font-size:15px;">Recent Decisions</h3><span class="ed-pill is-soft">2 locked</span></div>
+                  <div class="ov-side-stack" style="gap:8px;">
+                    <div class="ed-decision"><strong>Auto-sync PR labels to Kanban</strong><small>Approved · Parth D.</small></div>
+                    <div class="ed-decision"><strong>Aug 21 Beta Feedback scope</strong><small>Approved · All partners</small></div>
+                  </div>
+                </section>
+              </div>
+            </div>
           </section>
 
-          <section class="panel" data-ws-pane="reviews" hidden>
-            <h2 class="panel-title">Peer Reviews</h2>
-            <p class="page-sub">Peer feedback unlocks once the project is marked complete.</p>
-            <div class="empty-inline"><span>No peer reviews submitted yet.</span></div>
+          <section data-ws-pane="reviews" hidden style="display:flex;flex-direction:column;gap:18px;">
+            <div class="ed-header">
+              <div>
+                <p class="ed-kicker">ProjectPartner · Sign-Off Queue</p>
+                <h2>Reviews &amp; Approvals</h2>
+              </div>
+              <div class="ed-meta-row">
+                <div class="segmented-tabs"><span class="seg-tab is-active">Needs Review</span><span class="seg-tab">Approved</span></div>
+                <button type="button" class="btn btn-primary btn-sm" data-toast="Review request opened (demo)">Request Review</button>
+              </div>
+            </div>
+            <div class="ed-strip">
+              <div class="ed-strip-item"><span>Pending Sign-Off</span><strong>2<small>Awaiting partner review</small></strong></div>
+              <div class="ed-strip-item"><span>Approved This Sprint</span><strong style="color:var(--color-success-text);">4<small>Merged or signed off</small></strong></div>
+              <div class="ed-strip-item"><span>Next Milestone Gate</span><strong>Aug 21<small>Beta Feedback Round</small></strong></div>
+            </div>
+            <article class="ed-review-card">
+              <div class="ed-review-main">
+                <div class="ed-meta-row"><span class="ed-pill is-info">Needs Review</span><span>PR #42 · feat/github-insights</span></div>
+                <h3>GitHub Insights contributor cards &amp; commit timeline</h3>
+                <p>Requested by Parth D. · Updated contributor cards, live search, and responsive grid</p>
+              </div>
+              <div class="ed-meta-row">
+                <span class="ed-avatar-stack"><span class="ed-av is-blue">AR</span><span class="ed-av is-green">DU</span></span>
+                <button type="button" class="btn btn-outline btn-xs" data-toast="Diff viewer opened (demo)">View Diff</button>
+                <button type="button" class="btn btn-xs ed-btn-approve" data-toast="Approved (demo)">Approve</button>
+              </div>
+            </article>
+            <article class="ed-review-card">
+              <div class="ed-review-main">
+                <div class="ed-meta-row"><span class="ed-pill is-info">Needs Review</span><span>Design Spec · v2.1</span></div>
+                <h3>Workspace editorial layout &amp; telemetry strip</h3>
+                <p>Requested by Anya R. · Updated Overview, Discussion &amp; Reviews shells</p>
+              </div>
+              <div class="ed-meta-row">
+                <span class="ed-avatar-stack"><span class="ed-av is-wine">PD</span><span class="ed-av is-green">DU</span></span>
+                <button type="button" class="btn btn-outline btn-xs" data-toast="Spec opened (demo)">Inspect Spec</button>
+                <button type="button" class="btn btn-xs ed-btn-approve" data-toast="Approved (demo)">Approve</button>
+              </div>
+            </article>
+            <article class="ed-review-card">
+              <div class="ed-review-main">
+                <div class="ed-meta-row"><span class="ed-pill is-ok">Approved</span><span>Milestone Sign-Off</span></div>
+                <h3>Beta Feedback Round acceptance criteria</h3>
+                <p>Signed off by Parth D., Anya R. &amp; Devon U. · 3/3 approvals</p>
+              </div>
+              <div class="ed-meta-row">
+                <span style="color:var(--color-success-text);font-weight:700;">3/3 approved</span>
+                <button type="button" class="btn btn-outline btn-xs" data-toast="Summary opened (demo)">View Summary</button>
+              </div>
+            </article>
           </section>
         </main>
       </div>
@@ -247,6 +397,11 @@
         const key = tab.dataset.wsTab;
         document.querySelectorAll("[data-ws-tab]").forEach((t) => t.classList.toggle("is-active", t === tab));
         document.querySelectorAll("[data-ws-pane]").forEach((p) => (p.hidden = p.dataset.wsPane !== key));
+      });
+    });
+    document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelector(`[data-ws-tab="${btn.dataset.jumpTab}"]`)?.click();
       });
     });
     document.getElementById("wsPostForm")?.addEventListener("submit", (e) => {
