@@ -1,4 +1,4 @@
-const { randomBytes, createHash, createHmac } = require("node:crypto");
+const { randomBytes, createCipheriv, createDecipheriv, createHash, createHmac } = require("node:crypto");
 const db = require("./db");
 const { fail } = require("./supabase-auth");
 
@@ -6,6 +6,29 @@ const path = "/api/auth/github/callback";
 const client = () => process.env.GITHUB_CLIENT_ID?.trim();
 const secret = () => process.env.GITHUB_CLIENT_SECRET?.trim();
 const configured = () => !!(client() && secret());
+const tokenKey = () => {
+  const raw = process.env.GITHUB_TOKEN_SECRET?.trim() || process.env.OTP_SECRET?.trim() || secret();
+  if (!raw) fail(500, "Token encryption key missing.");
+  return createHash("sha256").update("github-token:" + raw).digest();
+};
+const encryptToken = token => {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", tokenKey(), iv);
+  const enc = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
+  return `${iv.toString("base64url")}.${cipher.getAuthTag().toString("base64url")}.${enc.toString("base64url")}`;
+};
+const decryptToken = packed => {
+  if (typeof packed !== "string") return null;
+  const [ivB64, tagB64, encB64] = packed.split(".");
+  if (!ivB64 || !tagB64 || !encB64) return null;
+  try {
+    const decipher = createDecipheriv("aes-256-gcm", tokenKey(), Buffer.from(ivB64, "base64url"));
+    decipher.setAuthTag(Buffer.from(tagB64, "base64url"));
+    return Buffer.concat([decipher.update(Buffer.from(encB64, "base64url")), decipher.final()]).toString("utf8");
+  } catch {
+    return null;
+  }
+};
 const digest = text => createHash("sha256").update(text).digest("base64url");
 const stateFor = (member, proof) => createHmac("sha256", secret())
   .update("github-link:" + member + ":" + proof).digest("base64url");
@@ -13,7 +36,8 @@ const stateFor = (member, proof) => createHmac("sha256", secret())
 async function githubSettings(user, body, origin, setProof, query = db) {
   if (!user) fail(401, "Sign in to manage GitHub.");
   if (body === undefined) {
-    const [account] = await query(`select login, verified_at as "verifiedAt"
+    const [account] = await query(`select login, verified_at as "verifiedAt",
+      access_token_enc is not null as "hasRepoAccess"
       from app_private.github_accounts where member_id=$1`, [user.id]);
     return { configured: configured(), account: account || null };
   }
@@ -30,6 +54,7 @@ async function githubSettings(user, body, origin, setProof, query = db) {
   const url = new URL("https://github.com/login/oauth/authorize");
   url.search = new URLSearchParams({
     client_id: client(), redirect_uri: origin() + path, state: stateFor(user.id, proof),
+    scope: process.env.GITHUB_OAUTH_SCOPE?.trim() || "repo",
     code_challenge: digest(verifier), code_challenge_method: "S256", allow_signup: "false"
   });
   setProof(proof);
@@ -62,10 +87,16 @@ async function finishGithub(user, params, proof, origin, query = db) {
   });
   if (!Number.isSafeInteger(id) || id <= 0 || typeof login !== "string" || !/^[\w-]{1,100}$/.test(login))
     return "failed";
+  // Store only an AES-256-GCM encrypted token server-side; never expose it to clients.
+  const encrypted = encryptToken(token.access_token);
+  const scope = typeof token.scope === "string" ? token.scope : "";
   try {
-    const [row] = await query(`insert into app_private.github_accounts as a(member_id,github_id,login)
-      values ($1,$2,$3) on conflict(member_id) do update set login=excluded.login,verified_at=now()
-      where a.github_id=excluded.github_id returning member_id`, [user.id, id, login]);
+    const [row] = await query(`insert into app_private.github_accounts as a
+      (member_id,github_id,login,access_token_enc,token_scope)
+      values ($1,$2,$3,$4,$5) on conflict(member_id) do update set
+        login=excluded.login, verified_at=now(),
+        access_token_enc=excluded.access_token_enc, token_scope=excluded.token_scope
+      where a.github_id=excluded.github_id returning member_id`, [user.id, id, login, encrypted, scope]);
     return row ? "linked" : "conflict";
   } catch (error) {
     if (error.code === "23505") return "conflict";
@@ -73,4 +104,12 @@ async function finishGithub(user, params, proof, origin, query = db) {
   }
 }
 
-module.exports = { githubSettings, finishGithub };
+async function getOwnerGithubToken(memberId, query = db) {
+  const [row] = await query(
+    "select access_token_enc as enc from app_private.github_accounts where member_id=$1",
+    [memberId]
+  );
+  return row?.enc ? decryptToken(row.enc) : null;
+}
+
+module.exports = { githubSettings, finishGithub, getOwnerGithubToken, encryptToken, decryptToken };
