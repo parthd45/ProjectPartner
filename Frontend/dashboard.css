@@ -1432,3 +1432,46 @@ ul {
     padding: 18px;
   }
 }
+
+/* Smooth page switching & view transitions across workspace pages */
+@view-transition {
+  navigation: auto;
+}
+
+.sidebar { view-transition-name: ws-sidebar; }
+.topbar { view-transition-name: ws-topbar; }
+.dashboard-scroll { view-transition-name: ws-content; }
+
+::view-transition-old(ws-sidebar),
+::view-transition-new(ws-sidebar),
+::view-transition-old(ws-topbar),
+::view-transition-new(ws-topbar) {
+  animation: none;
+}
+
+::view-transition-old(ws-content) {
+  animation: ws-fade-out 100ms ease-out both;
+}
+
+::view-transition-new(ws-content) {
+  animation: ws-fade-in 160ms ease-out both;
+}
+
+@keyframes ws-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes ws-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dashboard-content {
+  transition: opacity 0.16s ease;
+}
+
+html.ws-loading .dashboard-content {
+  opacity: 0;
+  pointer-events: none;
+}
