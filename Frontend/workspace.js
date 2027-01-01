@@ -5,7 +5,9 @@ try {
     document.documentElement.setAttribute("data-theme", "dark");
   }
 } catch { /* Storage may be disabled. */ }
-if (!isDemoUrl) {
+if (isDemoUrl) {
+  document.documentElement.classList.add("is-demo", "ws-ready");
+} else {
   document.documentElement.classList.add("ws-loading");
 }
 
@@ -22,6 +24,7 @@ window.ppContentReady = () => {
   wsAsyncHold = false;
   clearTimeout(wsHoldTimer);
   document.documentElement.classList.remove("ws-loading");
+  document.documentElement.classList.add("ws-ready");
 };
 window.ppSaveCounts = (projectsCount, requestsCount) => {
   try {
@@ -110,7 +113,7 @@ async function loadWorkspace(render) {
     }
     label.textContent = "Exit demo";
     logout.href = "./index.html";
-    document.documentElement.classList.remove("ws-loading");
+    window.ppContentReady();
     render(null);
     return;
   }
@@ -165,7 +168,7 @@ async function loadWorkspace(render) {
       }
       if (error.status === 401) return location.replace("./login.html");
       if (!onboarding && error.status === 403) return location.replace("./onboarding.html");
-      document.documentElement.classList.remove("ws-loading");
+      window.ppContentReady();
       document.body.hidden = false;
       const message = document.createElement("p");
       message.textContent = "Couldn’t load your profile. ";
@@ -226,7 +229,7 @@ async function loadWorkspace(render) {
   document.body.hidden = false;
   if (!usedCache && !editing && !member && data?.user?.profile?.complete) writeWsCache(data);
   render(user, data);
-  if (!wsAsyncHold) document.documentElement.classList.remove("ws-loading");
+  if (!wsAsyncHold) window.ppContentReady();
 }
 
 function showAvatar(element, src) {

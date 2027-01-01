@@ -1471,7 +1471,12 @@ ul {
   transition: opacity 0.16s ease;
 }
 
+html:not(.ws-ready) .dashboard-content,
 html.ws-loading .dashboard-content {
   opacity: 0;
   pointer-events: none;
+}
+
+html:not(.ws-ready) .nav-count {
+  opacity: 0;
 }
