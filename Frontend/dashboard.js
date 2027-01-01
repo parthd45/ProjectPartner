@@ -592,6 +592,7 @@ openWorkspace((user, STORAGE_KEY) => {
   });
 
   if (user) {
+    window.ppHoldContent?.();
     document.querySelectorAll("[data-req-tab]").forEach(el => el.remove());
     const review = document.createElement("a");
     review.href = "./requests.html";
@@ -603,8 +604,15 @@ openWorkspace((user, STORAGE_KEY) => {
         .map(p => ({ ...p, roleType: p.owned ? "owned" : "joined", milestone: p.roles }));
       state.requests = incoming.concat(projects.filter(p => p.status === "invited" && !p.completed));
       review.textContent = "Requests and invitations (" + state.requests.length + " pending)";
+      window.ppSaveCounts?.(state.projects.length, state.requests.length);
       renderAll();
-    }).catch(err => showToast(err.message));
+    }).catch(err => {
+      renderAll();
+      showToast(err.message);
+    }).finally(() => {
+      window.ppContentReady?.();
+    });
+  } else {
+    renderAll();
   }
-  renderAll();
 });

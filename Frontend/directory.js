@@ -1,4 +1,5 @@
 async function setupDirectory(user) {
+  window.ppHoldContent?.();
   const byId = id => document.getElementById(id);
   const hint = byId("directoryHint");
   const grid = byId("demoPeople");
@@ -10,8 +11,6 @@ async function setupDirectory(user) {
   const requested = new URLSearchParams(location.search).get("project");
   toolbar.replaceChildren(search, filter);
   byId("memberLookup").hidden = true;
-  byId("sidebarProjectsCount")?.remove();
-  document.querySelector('a[href="./requests.html"] .nav-count')?.remove();
   grid.replaceChildren();
   hint.textContent = "Finding members open to collaboration…";
   const make = (tag, text, cls) => {
@@ -91,5 +90,7 @@ async function setupDirectory(user) {
     render();
   } catch (err) {
     hint.textContent = err.message + " Reload the page to try again.";
+  } finally {
+    window.ppContentReady?.();
   }
 }

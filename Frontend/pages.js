@@ -1,4 +1,5 @@
 openWorkspace((user, STORAGE_KEY, data) => {
+  if (user) document.querySelectorAll(".demo-banner").forEach(el => el.remove());
   if (document.getElementById("passwordSettings") && user) setupPasswordSettings(user.id);
 
   // Load saved profile/counts if present
