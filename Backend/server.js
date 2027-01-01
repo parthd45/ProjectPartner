@@ -228,7 +228,7 @@ async function requestHandler(req, res) {
       let result;
       if (callback) {
         res.setHeader("Set-Cookie", clearVerifier);
-        const session = await finishGoogle(searchParams, cookies.pp_google_pkce);
+        const session = await finishGoogle(searchParams, cookies.pp_google_pkce, appOrigin(secure));
         if (!session) return redirect(res, "/login.html?error=google");
         result = { session };
       } else {

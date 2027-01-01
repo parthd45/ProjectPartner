@@ -83,3 +83,44 @@ test("verified email signup supplies the server-controlled marker", async t => {
   assert.equal(options.headers.apikey, "sb_secret_test");
   assert.deepEqual(JSON.parse(options.body).app_metadata, { brevo_verified: true });
 });
+
+test("direct Google OAuth bypasses supabase.co in browser and exchanges id_token server-side", async t => {
+  process.env.GOOGLE_CLIENT_ID = "google-client-id";
+  process.env.GOOGLE_CLIENT_SECRET = "google-client-secret";
+  t.after(() => {
+    delete process.env.GOOGLE_CLIENT_ID;
+    delete process.env.GOOGLE_CLIENT_SECRET;
+  });
+
+  const { location, cookies } = await get(start);
+  const url = new URL(location);
+  assert.equal(url.origin + url.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
+  assert.equal(url.searchParams.get("client_id"), "google-client-id");
+  assert.equal(url.searchParams.get("redirect_uri"), process.env.APP_ORIGIN + callback);
+  assert.equal(url.searchParams.get("code_challenge_method"), "S256");
+
+  const cookie = cookies.split(";")[0];
+  const [, nonce] = cookie.split("=")[1].split(".");
+  assert.equal(url.searchParams.get("nonce"), createHash("sha256").update(nonce).digest("hex"));
+
+  const badState = await get(callback + "?code=g_code&state=tampered", cookie);
+  assert.equal(badState.location, "/login.html?error=google");
+
+  const fetchMock = t.mock.method(global, "fetch", async (endpoint) => {
+    if (String(endpoint) === "https://oauth2.googleapis.com/token") {
+      return Response.json({ id_token: "google.jwt.token" });
+    }
+    assert.equal(endpoint.href, "https://example.supabase.co/auth/v1/token?grant_type=id_token");
+    return Response.json({
+      access_token: "supa-access", refresh_token: "supa-refresh", expires_in: 3600, user: { id: "u-1" }
+    });
+  });
+
+  const state = url.searchParams.get("state");
+  const okRes = await get(callback + "?code=g_code&state=" + encodeURIComponent(state), cookie);
+  assert.equal(okRes.location, "/dashboard.html");
+  assert.equal(fetchMock.mock.callCount(), 2);
+  const [, supaOpts] = fetchMock.mock.calls[1].arguments;
+  assert.deepEqual(JSON.parse(supaOpts.body), { provider: "google", id_token: "google.jwt.token", nonce });
+  assert.match(okRes.cookies[0], /^pp_access=supa-access;/);
+});

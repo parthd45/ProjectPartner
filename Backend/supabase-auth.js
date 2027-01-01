@@ -1,4 +1,4 @@
-const { randomBytes, createHash } = require("node:crypto");
+const { randomBytes, createHash, createHmac, timingSafeEqual } = require("node:crypto");
 
 function authUrl(path) {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
@@ -79,8 +79,35 @@ async function session(cookies, logout = false) {
   return { user: { id, full_name }, session: rotated };
 }
 
+function googleOauthConfig() {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  return clientId && clientSecret ? { clientId, clientSecret } : null;
+}
+
+function googleStateFor(verifier, nonce, secret) {
+  return createHmac("sha256", secret).update(`google-oauth:${verifier}:${nonce}`).digest("base64url");
+}
+
 function startGoogle(origin) {
   const verifier = randomBytes(32).toString("base64url");
+  const google = googleOauthConfig();
+  if (google) {
+    const nonce = randomBytes(24).toString("base64url");
+    const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    url.search = new URLSearchParams({
+      client_id: google.clientId,
+      redirect_uri: origin + "/api/auth/google/callback",
+      response_type: "code",
+      scope: "openid email profile",
+      state: googleStateFor(verifier, nonce, google.clientSecret),
+      nonce: createHash("sha256").update(nonce).digest("hex"),
+      code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+      code_challenge_method: "S256",
+      prompt: "select_account"
+    });
+    return { verifier: `${verifier}.${nonce}`, location: url.href };
+  }
   const url = authUrl("authorize");
   url.search = new URLSearchParams({
     provider: "google",
@@ -91,12 +118,45 @@ function startGoogle(origin) {
   return { verifier, location: url.href };
 }
 
-async function finishGoogle(params, verifier) {
+async function finishGoogle(params, verifierCookie, origin) {
   const code = params.get("code");
-  if (params.has("error") || params.getAll("code").length !== 1 || !code ||
-      !/^[A-Za-z0-9_-]{43}$/.test(verifier || "")) return null;
+  if (params.has("error") || params.getAll("code").length !== 1 || !code) return null;
+  const google = googleOauthConfig();
+  if (google && typeof verifierCookie === "string" && verifierCookie.includes(".")) {
+    const [verifier, nonce] = verifierCookie.split(".");
+    const state = params.get("state") || "";
+    if (!/^[A-Za-z0-9_-]{43}$/.test(verifier || "") || !/^[A-Za-z0-9_-]{32}$/.test(nonce || "")) return null;
+    const expected = Buffer.from(googleStateFor(verifier, nonce, google.clientSecret));
+    const actual = Buffer.from(state);
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
+
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: new URLSearchParams({
+        code,
+        client_id: google.clientId,
+        client_secret: google.clientSecret,
+        redirect_uri: origin + "/api/auth/google/callback",
+        grant_type: "authorization_code",
+        code_verifier: verifier
+      }),
+      redirect: "error",
+      signal: AbortSignal.timeout(10000)
+    });
+    const tokenData = await tokenRes.json().catch(() => null);
+    if (!tokenRes.ok || typeof tokenData?.id_token !== "string") return null;
+
+    const { ok, data } = await request("token?grant_type=id_token", {
+      body: { provider: "google", id_token: tokenData.id_token, nonce }
+    });
+    if (!ok || !data?.access_token || !data.refresh_token || !(data.expires_in > 0) || !data.user?.id) return null;
+    return data;
+  }
+
+  if (!/^[A-Za-z0-9_-]{43}$/.test(verifierCookie || "")) return null;
   const { ok, data } = await request("token?grant_type=pkce", {
-    body: { auth_code: code, code_verifier: verifier }
+    body: { auth_code: code, code_verifier: verifierCookie }
   });
   if (!ok || !data?.access_token || !data.refresh_token || !(data.expires_in > 0) ||
       !data.user?.id) return null;
