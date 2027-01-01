@@ -1,12 +1,36 @@
-// Apply saved theme immediately to prevent white flash between pages
+// Apply saved theme and hide hardcoded demo HTML immediately on non-demo loads
+const isDemoUrl = new URLSearchParams(location.search).get("demo") === "1";
 try {
   if (localStorage.getItem("pp-theme") === "dark") {
     document.documentElement.setAttribute("data-theme", "dark");
   }
 } catch { /* Storage may be disabled. */ }
+if (!isDemoUrl) {
+  document.documentElement.classList.add("ws-loading");
+}
 
 const WS_CACHE_KEY = "pp_ws_cache_v1";
 const WS_CACHE_TTL_MS = 45000;
+let wsAsyncHold = false;
+let wsHoldTimer = null;
+window.ppHoldContent = () => {
+  wsAsyncHold = true;
+  clearTimeout(wsHoldTimer);
+  wsHoldTimer = setTimeout(() => window.ppContentReady(), 6000);
+};
+window.ppContentReady = () => {
+  wsAsyncHold = false;
+  clearTimeout(wsHoldTimer);
+  document.documentElement.classList.remove("ws-loading");
+};
+window.ppSaveCounts = (projectsCount, requestsCount) => {
+  try {
+    const cur = JSON.parse(window.sessionStorage.getItem("pp_ws_counts_v1") || "{}");
+    if (projectsCount !== undefined) cur.projects = projectsCount;
+    if (requestsCount !== undefined) cur.requests = requestsCount;
+    window.sessionStorage.setItem("pp_ws_counts_v1", JSON.stringify(cur));
+  } catch { /* Ignore. */ }
+};
 
 function readWsCache() {
   try {
@@ -86,6 +110,7 @@ async function loadWorkspace(render) {
     }
     label.textContent = "Exit demo";
     logout.href = "./index.html";
+    document.documentElement.classList.remove("ws-loading");
     render(null);
     return;
   }
@@ -104,7 +129,13 @@ async function loadWorkspace(render) {
       el.textContent = cname.split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "U";
       showAvatar(el, cu.profile?.avatar);
     });
-    if (!canUseFastData) document.documentElement.classList.add("ws-loading");
+    try {
+      const counts = JSON.parse(window.sessionStorage.getItem("pp_ws_counts_v1") || "{}");
+      const pEl = document.getElementById("sidebarProjectsCount");
+      const rEl = document.querySelector('a[href="./requests.html"] .nav-count');
+      if (pEl && counts.projects !== undefined) pEl.textContent = String(counts.projects);
+      if (rEl) rEl.textContent = counts.requests !== undefined ? String(counts.requests) : "";
+    } catch { /* Ignore. */ }
   } else {
     document.body.hidden = true;
   }
@@ -193,9 +224,9 @@ async function loadWorkspace(render) {
     }
   });
   document.body.hidden = false;
-  document.documentElement.classList.remove("ws-loading");
   if (!usedCache && !editing && !member && data?.user?.profile?.complete) writeWsCache(data);
   render(user, data);
+  if (!wsAsyncHold) document.documentElement.classList.remove("ws-loading");
 }
 
 function showAvatar(element, src) {

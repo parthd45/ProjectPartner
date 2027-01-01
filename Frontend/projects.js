@@ -151,8 +151,11 @@ function setupProjects(user) {
     try {
       const { projects, incoming } = await accountApi("projects");
       grid.replaceChildren();
-      if (badge) badge.textContent = incoming.length + projects.filter(p => p.status === "invited" && !p.completed).length;
-      byId("sidebarProjectsCount").textContent = projects.filter(p => p.owned || p.status === "accepted").length;
+      const reqTotal = incoming.length + projects.filter(p => p.status === "invited" && !p.completed).length;
+      const projTotal = projects.filter(p => p.owned || p.status === "accepted").length;
+      if (badge) badge.textContent = reqTotal;
+      byId("sidebarProjectsCount").textContent = projTotal;
+      window.ppSaveCounts?.(projTotal, reqTotal);
       if (requests) for (const { id, title, applicant, username } of incoming) {
         const item = card(title, "", "Incoming", id);
         const row = make("div", "", "row-actions");
@@ -170,7 +173,10 @@ function setupProjects(user) {
       const retry = make("button", "Retry", "btn btn-outline btn-xs");
       retry.onclick = load;
       message.append(" ", retry);
+    } finally {
+      window.ppContentReady?.();
     }
   }
+  window.ppHoldContent?.();
   load();
 }

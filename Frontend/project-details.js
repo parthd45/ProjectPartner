@@ -1,4 +1,5 @@
 async function showProjectDetails(user) {
+  window.ppHoldContent?.();
   const main = document.querySelector("main");
   const id = new URLSearchParams(location.search).get("id");
   const make = (tag, text, cls) => {
@@ -22,6 +23,7 @@ async function showProjectDetails(user) {
   document.title = "Project details | ProjectPartner";
   if (!id) {
     message.textContent = "Choose a project in Explore or My Projects to see its details.";
+    window.ppContentReady?.();
     return;
   }
   const button = (label, cls, click) => {
@@ -132,6 +134,8 @@ async function showProjectDetails(user) {
     } catch (err) {
       message.textContent = err.message;
       main.replaceChildren(back, message, button("Retry", "btn-outline", load));
+    } finally {
+      window.ppContentReady?.();
     }
   }
   await load();
